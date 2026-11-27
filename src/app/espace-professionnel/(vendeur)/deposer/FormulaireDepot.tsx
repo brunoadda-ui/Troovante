@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CircleAlert, ImagePlus, LoaderCircle, Ticket, X } from "lucide-react";
+import { ArrowRight, CircleAlert, ImagePlus, LoaderCircle, Sparkles, Ticket, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { ChoiceCard, Field, FieldLabel, FieldRow, FormSection, Input, Select, Textarea } from "@/components/ui/Field";
 import f from "@/components/ui/form.module.css";
@@ -14,6 +14,7 @@ import {
   TAILLE_PHOTO_MAX,
   listesDeClassement,
 } from "@/lib/depot";
+import { proposerDescriptionModele } from "@/lib/descriptionModele";
 import { cleSous } from "@/lib/filtres";
 import { supabase } from "@/lib/supabase";
 import { alleger } from "@/lib/imagesNavigateur";
@@ -38,7 +39,11 @@ export default function FormulaireDepot({ univers }: Props) {
   const [erreur, setErreur] = useState<string | null>(null);
   // Des fichiers sont en train d’être glissés au-dessus de la zone des photos.
   const [survol, setSurvol] = useState(false);
+  const [description, setDescription] = useState("");
+  // Nombre de propositions déjà faites : chaque clic donne une autre variante du texte.
+  const [propositions, setPropositions] = useState(0);
   const hautDePage = useRef<HTMLDivElement>(null);
+  const formulaireRef = useRef<HTMLFormElement>(null);
 
   const ajouter = async (fichiers: FileList | null) => {
     if (!fichiers) return;
@@ -108,6 +113,8 @@ export default function FormulaireDepot({ univers }: Props) {
       photos.forEach((p) => URL.revokeObjectURL(p.apercu));
       setPhotos([]);
       setUniversSlug("");
+      setDescription("");
+      setPropositions(0);
       setPhase("termine");
       hautDePage.current?.scrollIntoView({ block: "start" });
     } catch {
@@ -140,9 +147,38 @@ export default function FormulaireDepot({ univers }: Props) {
   const choisi = univers.find((u) => u.slug === universSlug);
   const listes = choisi ? listesDeClassement(choisi.slug, choisi.filtres) : [];
 
+  /** Propose une description, sans IA, d'après la catégorie, les listes choisies et l'époque. */
+  const proposer = () => {
+    const formulaire = formulaireRef.current;
+    if (!formulaire || !choisi) return;
+    if (description.trim() && !window.confirm("Remplacer le texte actuel par une nouvelle proposition ?")) return;
+
+    const saisie = new FormData(formulaire);
+    const valeur = (nom: string) => {
+      const brute = String(saisie.get(nom) ?? "").trim();
+      return brute === CHOIX_AUTRE ? "" : brute;
+    };
+    const valeurs: Record<string, string> = {};
+    for (const groupe of listes) {
+      valeurs[groupe.cle] = valeur(`attribut:${groupe.cle}`);
+      valeurs[cleSous(groupe.cle)] = valeur(`attribut:${cleSous(groupe.cle)}`);
+    }
+
+    setDescription(
+      proposerDescriptionModele({
+        universSlug: choisi.slug,
+        valeurs,
+        clePrecision: cleSous("categories"),
+        origine: valeur("origine"),
+        variante: propositions,
+      }),
+    );
+    setPropositions((n) => n + 1);
+  };
+
   return (
     <div ref={hautDePage}>
-      <form className={s.form} onSubmit={soumettre}>
+      <form ref={formulaireRef} className={s.form} onSubmit={soumettre}>
         {/* Piège à robots : invisible et à laisser vide. */}
         <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className={f.trap} aria-hidden="true" />
 
@@ -238,15 +274,34 @@ export default function FormulaireDepot({ univers }: Props) {
           </FieldRow>
 
           <Field>
-            <FieldLabel htmlFor="depot-description">Description</FieldLabel>
+            <div className={s.descriptionTete}>
+              <FieldLabel htmlFor="depot-description">Description</FieldLabel>
+              <button
+                type="button"
+                className={s.proposer}
+                onClick={proposer}
+                disabled={!choisi || enEnvoi}
+                title={choisi ? undefined : "Choisissez d’abord la catégorie"}
+              >
+                <Sparkles size={15} strokeWidth={1.75} aria-hidden="true" />
+                {propositions > 0 ? "Proposer une autre description" : "Proposer une description"}
+              </button>
+            </div>
             <Textarea
               id="depot-description"
               name="description"
               required
               rows={5}
               maxLength={4000}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
               placeholder="Son histoire, sa fabrication, ce qui le rend singulier. Quelques lignes suffisent."
             />
+            <p className={s.descriptionAide}>
+              {propositions > 0
+                ? "Texte à personnaliser : ajoutez ce qui rend votre objet unique (matière, histoire, détails, marques)."
+                : "Le bouton propose un premier texte d’après la catégorie, le style et l’époque : choisissez-les d’abord, puis personnalisez-le."}
+            </p>
           </Field>
 
           <FieldRow>

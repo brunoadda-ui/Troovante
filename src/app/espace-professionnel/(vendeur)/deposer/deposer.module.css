@@ -359,3 +359,49 @@
     width: 100%;
   }
 }
+
+/* ---------- Description proposée (phrases modèles) ---------- */
+
+.descriptionTete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.proposer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  font: var(--weight-medium) 13px / 1 var(--font-ui);
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-full);
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.04);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.proposer:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.proposer:disabled {
+  color: var(--stone);
+  cursor: not-allowed;
+}
+
+
+.descriptionAide {
+  margin: 0;
+  font: var(--weight-regular) 12.5px / 1.5 var(--font-ui);
+  color: var(--mute);
+  text-wrap: pretty;
+}
+

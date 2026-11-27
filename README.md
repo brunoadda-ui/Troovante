@@ -78,6 +78,12 @@ Depuis la fiche d’un vendeur : créer un nouveau code (l’ancien cesse de fon
 
 Le code d’accès est le mot de passe du compte Supabase du vendeur (**Authentication → Users**) : il n’est conservé nulle part en clair. Une adresse de `ADMIN_EMAILS` ne peut pas devenir vendeur ; pour un compte de test, ajouter « +test » avant le @ (les e-mails arrivent dans la même boîte). Un **compte de test** a des tickets illimités et ses objets publiés restent invisibles du public.
 
+## La description proposée
+
+Dans le formulaire de dépôt, le bouton **Proposer une description** remplit le champ avec un premier texte de 3 ou 4 phrases, ton galerie, que le vendeur personnalise. Version **gratuite, sans IA** : des phrases toutes faites choisies selon la catégorie, le style, la matière, la technique (Galerie d'art) et l'époque saisis. Chaque clic propose une autre variante. Les phrases sont dans `src/lib/descriptionModele.ts` : on peut les modifier ou en ajouter librement. Elles parlent toujours de « la pièce » ou de « l'œuvre » et n'affirment rien d'invérifiable (auteur, provenance, rareté) ; le nom du créateur choisi dans la liste n'est volontairement pas repris.
+
+**En réserve, une version par IA (OpenAI)** : `src/lib/descriptionIA.ts` et `src/app/espace-professionnel/actionsDescription.ts` rédigent un texte sur mesure à partir des mêmes informations et de la photo principale (modèle `gpt-5.4-mini`, moins d'un centime par texte). Elle n'est pas branchée sur le bouton : le compte OpenAI n'avait plus de crédit le 27 novembre 2026. Pour l'activer, il faudra du crédit sur le compte OpenAI, la clé `OPENAI_API_KEY` dans `.env.local` et dans Vercel, et rebrancher le bouton.
+
 ## La mise en situation par IA (Photoroom)
 
 La mise en situation est facultative : le formulaire de dépôt propose une case, décochée par défaut. Si le professionnel la coche, la photo principale est envoyée au service Photoroom, qui détoure l'objet et génère une pièce autour. Sinon, TROOVANTE peut toujours la lancer à la main depuis la page du dépôt. L'objet n'est pas redessiné : seules sa lumière et sa netteté sont ajustées. L'image arrive dans la page du dépôt, où l'on peut en générer d'autres avec un autre décor, puis choisir celles à publier. Sur la fiche publique, elle porte l'étiquette « Mise en situation » et la photo d'origine reste visible.
