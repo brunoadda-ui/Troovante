@@ -1,0 +1,431 @@
+"use client";
+
+import Image from "next/image";
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowRight, CircleAlert, ImagePlus, LoaderCircle, Ticket, X } from "lucide-react";
+import Button from "@/components/ui/Button";
+import { ChoiceCard, Field, FieldLabel, FieldRow, FormSection, Input, Select, Textarea } from "@/components/ui/Field";
+import f from "@/components/ui/form.module.css";
+import {
+  CHOIX_AUTRE,
+  FORMATS_PHOTO,
+  PHOTOS_MAX,
+  STOCKAGE_DEPOTS,
+  TAILLE_PHOTO_MAX,
+  listesDeClassement,
+} from "@/lib/depot";
+import { cleSous } from "@/lib/filtres";
+import { supabase } from "@/lib/supabase";
+import { alleger } from "@/lib/imagesNavigateur";
+import type { GroupeFiltres } from "@/lib/types";
+import { LIEN_ESPACE_VENDEUR } from "@/lib/liensVendeur";
+import { enregistrerDepot, preparerEnvoi } from "../../actions";
+import s from "./deposer.module.css";
+
+type PhotoChoisie = { fichier: File; apercu: string };
+
+type Props = {
+  univers: { slug: string; nom: string; filtres: GroupeFiltres[] }[];
+};
+
+export default function FormulaireDepot({ univers }: Props) {
+  const [universSlug, setUniversSlug] = useState("");
+  // Valeur choisie dans chaque déroulant qui a des sous-catégories (la catégorie de la Galerie d’art…).
+  const [choix, setChoix] = useState<Record<string, string>>({});
+  const [photos, setPhotos] = useState<PhotoChoisie[]>([]);
+  const [phase, setPhase] = useState<"saisie" | "envoi" | "termine">("saisie");
+  const [avancement, setAvancement] = useState("");
+  const [erreur, setErreur] = useState<string | null>(null);
+  // Des fichiers sont en train d’être glissés au-dessus de la zone des photos.
+  const [survol, setSurvol] = useState(false);
+  const hautDePage = useRef<HTMLDivElement>(null);
+
+  const ajouter = async (fichiers: FileList | null) => {
+    if (!fichiers) return;
+    setErreur(null);
+    const places = PHOTOS_MAX - photos.length;
+    const nouvelles: PhotoChoisie[] = [];
+    for (const fichier of Array.from(fichiers).slice(0, places)) {
+      if (!FORMATS_PHOTO[fichier.type]) {
+        setErreur("Les photos doivent être au format JPEG, PNG ou WebP.");
+        continue;
+      }
+      const allegee = await alleger(fichier);
+      if (allegee.size > TAILLE_PHOTO_MAX) {
+        setErreur("Une photo dépasse la taille maximale de 15 Mo.");
+        continue;
+      }
+      nouvelles.push({ fichier: allegee, apercu: URL.createObjectURL(allegee) });
+    }
+    if (fichiers.length > places) setErreur(`Vous pouvez envoyer ${PHOTOS_MAX} photos au maximum.`);
+    setPhotos((actuelles) => [...actuelles, ...nouvelles].slice(0, PHOTOS_MAX));
+  };
+
+  const retirer = (rang: number) => {
+    URL.revokeObjectURL(photos[rang].apercu);
+    setPhotos((actuelles) => actuelles.filter((_, i) => i !== rang));
+  };
+
+  const mettreEnPremier = (rang: number) =>
+    setPhotos((actuelles) => [actuelles[rang], ...actuelles.filter((_, i) => i !== rang)]);
+
+  const soumettre = async (evenement: FormEvent<HTMLFormElement>) => {
+    evenement.preventDefault();
+    const formulaire = evenement.currentTarget;
+    if (photos.length === 0) {
+      setErreur("Ajoutez au moins une photo de l’objet.");
+      return;
+    }
+
+    setErreur(null);
+    setPhase("envoi");
+    const echec = (message: string) => {
+      setErreur(message);
+      setPhase("saisie");
+    };
+
+    try {
+      setAvancement("Préparation de l’envoi…");
+      const preparation = await preparerEnvoi(photos.map((p) => ({ type: p.fichier.type, taille: p.fichier.size })));
+      if (!preparation.ok) return echec(preparation.message);
+
+      // Les photos partent directement du navigateur vers le stockage, une par une.
+      const stockage = supabase().storage.from(STOCKAGE_DEPOTS);
+      for (const [rang, envoi] of preparation.envois.entries()) {
+        setAvancement(`Envoi de la photo ${rang + 1} sur ${photos.length}…`);
+        const { error } = await stockage.uploadToSignedUrl(envoi.chemin, envoi.jeton, photos[rang].fichier, {
+          contentType: photos[rang].fichier.type,
+        });
+        if (error) return echec("Une photo n’a pas pu être envoyée. Vérifiez votre connexion et réessayez.");
+      }
+
+      setAvancement("Enregistrement de votre dépôt…");
+      const donnees = new FormData(formulaire);
+      donnees.set("depotId", preparation.depotId);
+      const reponse = await enregistrerDepot(donnees);
+      if (!reponse.ok) return echec(reponse.message);
+
+      photos.forEach((p) => URL.revokeObjectURL(p.apercu));
+      setPhotos([]);
+      setUniversSlug("");
+      setPhase("termine");
+      hautDePage.current?.scrollIntoView({ block: "start" });
+    } catch {
+      echec("Votre dépôt n’a pas pu être envoyé. Vérifiez votre connexion et réessayez.");
+    }
+  };
+
+  if (phase === "termine") {
+    return (
+      <div ref={hautDePage} className={s.done} role="status">
+        <h2 className={s.doneTitle}>Merci, votre objet est bien reçu.</h2>
+        <p>
+          Nous retouchons vos photos, puis nos experts relisent la fiche. Un ticket est réservé pour cet objet : il ne
+          sera décompté qu’à la publication.
+        </p>
+        <div className={s.doneActions}>
+          {/* Un nouvel affichage de la page recalcule les tickets restants. */}
+          <Button href="/espace-professionnel/deposer" onClick={() => setPhase("saisie")}>
+            Déposer un autre objet
+          </Button>
+          <Button variant="secondary" href={LIEN_ESPACE_VENDEUR}>
+            Retour à mon espace
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const enEnvoi = phase === "envoi";
+  const choisi = univers.find((u) => u.slug === universSlug);
+  const listes = choisi ? listesDeClassement(choisi.slug, choisi.filtres) : [];
+
+  return (
+    <div ref={hautDePage}>
+      <form className={s.form} onSubmit={soumettre}>
+        {/* Piège à robots : invisible et à laisser vide. */}
+        <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className={f.trap} aria-hidden="true" />
+
+        <FormSection numero={1} titre="L’objet">
+          <FieldRow>
+            <Field>
+              <FieldLabel htmlFor="depot-titre">Nom de l’objet</FieldLabel>
+              <Input
+                id="depot-titre"
+                name="titre"
+                required
+                maxLength={160}
+                placeholder="Commode en noyer à façade galbée"
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-univers">Catégorie</FieldLabel>
+              <Select
+                id="depot-univers"
+                name="univers"
+                required
+                value={universSlug}
+                onChange={(e) => {
+                  setUniversSlug(e.target.value);
+                  setChoix({});
+                }}
+              >
+                <option value="" disabled>
+                  Choisir…
+                </option>
+                {univers.map((u) => (
+                  <option key={u.slug} value={u.slug}>
+                    {u.nom}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </FieldRow>
+
+          {/* Les listes de la catégorie choisie : celles du menu de l'accueil, la sous-catégorie en premier. */}
+          <FieldRow>
+            {listes.length === 0 ? (
+              <Field>
+                <FieldLabel htmlFor="depot-sous-categorie">Sous-catégorie</FieldLabel>
+                <Select id="depot-sous-categorie" disabled defaultValue="">
+                  <option value="">Choisissez d’abord la catégorie</option>
+                </Select>
+              </Field>
+            ) : (
+              listes.map((groupe, rang) => {
+                const precisions = groupe.sousOptions?.[choix[groupe.cle] ?? ""] ?? [];
+                const id = `depot-${groupe.cle}`;
+                return [
+                  <Field key={`${universSlug}-${groupe.cle}`}>
+                    <FieldLabel htmlFor={id}>{rang === 0 ? "Sous-catégorie" : groupe.label}</FieldLabel>
+                    <Select
+                      id={id}
+                      name={`attribut:${groupe.cle}`}
+                      required
+                      defaultValue=""
+                      onChange={(e) => setChoix((avant) => ({ ...avant, [groupe.cle]: e.target.value }))}
+                    >
+                      <option value="" disabled>
+                        Choisir…
+                      </option>
+                      {groupe.options.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                      <option value={CHOIX_AUTRE}>Autre / je ne sais pas</option>
+                    </Select>
+                  </Field>,
+                  precisions.length > 0 && (
+                    <Field key={`${universSlug}-${groupe.cle}-${choix[groupe.cle]}`}>
+                      <FieldLabel htmlFor={`${id}-precision`}>Précision</FieldLabel>
+                      <Select id={`${id}-precision`} name={`attribut:${cleSous(groupe.cle)}`} required defaultValue="">
+                        <option value="" disabled>
+                          Choisir…
+                        </option>
+                        {precisions.map((precision) => (
+                          <option key={precision} value={precision}>
+                            {precision}
+                          </option>
+                        ))}
+                        <option value={CHOIX_AUTRE}>Autre / je ne sais pas</option>
+                      </Select>
+                    </Field>
+                  ),
+                ];
+              })
+            )}
+          </FieldRow>
+
+          <Field>
+            <FieldLabel htmlFor="depot-description">Description</FieldLabel>
+            <Textarea
+              id="depot-description"
+              name="description"
+              required
+              rows={5}
+              maxLength={4000}
+              placeholder="Son histoire, sa fabrication, ce qui le rend singulier. Quelques lignes suffisent."
+            />
+          </Field>
+
+          <FieldRow>
+            <Field>
+              <FieldLabel htmlFor="depot-origine">Époque et origine</FieldLabel>
+              <Input id="depot-origine" name="origine" required maxLength={200} placeholder="France, vers 1760" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-signature" optionnel>
+                Signature ou estampille
+              </FieldLabel>
+              <Input id="depot-signature" name="signature" maxLength={200} placeholder="Telle qu’elle figure sur l’objet" />
+            </Field>
+          </FieldRow>
+
+          <Field>
+            <FieldLabel htmlFor="depot-etat">État</FieldLabel>
+            <Textarea
+              id="depot-etat"
+              name="etat"
+              required
+              rows={3}
+              maxLength={2000}
+              placeholder="Restaurations, manques, traces d’usage."
+            />
+          </Field>
+        </FormSection>
+
+        <FormSection
+          numero={2}
+          titre="Dimensions et prix"
+          description="Les mesures hors tout, et le prix tel qu’il sera affiché sur le site."
+        >
+          <FieldRow cols={4}>
+            <Field>
+              <FieldLabel htmlFor="depot-hauteur">Hauteur</FieldLabel>
+              <Input id="depot-hauteur" inputMode="decimal" name="hauteur" required maxLength={12} suffixe="cm" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-largeur">Largeur</FieldLabel>
+              <Input id="depot-largeur" inputMode="decimal" name="largeur" required maxLength={12} suffixe="cm" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-profondeur">Profondeur</FieldLabel>
+              <Input id="depot-profondeur" inputMode="decimal" name="profondeur" maxLength={12} suffixe="cm" placeholder="Facultatif" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-poids">Poids</FieldLabel>
+              <Input id="depot-poids" inputMode="decimal" name="poids" maxLength={12} suffixe="kg" placeholder="Facultatif" />
+            </Field>
+          </FieldRow>
+          <FieldRow>
+            <Field>
+              <FieldLabel htmlFor="depot-prix">Prix de vente souhaité</FieldLabel>
+              <Input id="depot-prix" inputMode="numeric" name="prix" required maxLength={12} suffixe="€" />
+            </Field>
+          </FieldRow>
+        </FormSection>
+
+        <FormSection
+          numero={3}
+          titre="Les photos"
+          description={`De 1 à ${PHOTOS_MAX} photos. La première est la photo principale : l’objet en entier, net, en lumière naturelle si possible.`}
+        >
+          {photos.length < PHOTOS_MAX && (
+            <label
+              className={`${s.dropzone} ${survol ? s.dropzoneActive : ""} ${photos.length > 0 ? s.dropzoneCompact : ""}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setSurvol(true);
+              }}
+              onDragLeave={() => setSurvol(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setSurvol(false);
+                void ajouter(e.dataTransfer.files);
+              }}
+            >
+              <span className={s.dropzoneIcon}>
+                <ImagePlus size={20} strokeWidth={1.5} aria-hidden="true" />
+              </span>
+              <span className={s.dropzoneText}>
+                <span className={s.dropzoneTitle}>
+                  Glissez vos photos ici ou <span className={s.dropzoneLink}>parcourez vos fichiers</span>
+                </span>
+                <span className={s.dropzoneHint}>
+                  JPEG, PNG ou WebP · 15 Mo maximum · {photos.length} / {PHOTOS_MAX} ajoutée
+                  {photos.length > 1 ? "s" : ""}
+                </span>
+              </span>
+              <input
+                type="file"
+                accept={Object.keys(FORMATS_PHOTO).join(",")}
+                multiple
+                className="visually-hidden"
+                onChange={(e) => {
+                  void ajouter(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          )}
+          {photos.length > 0 && (
+            <div className={s.photos}>
+              {photos.map((photo, rang) => (
+                <div key={photo.apercu} className={s.photo}>
+                  <Image src={photo.apercu} alt={`Photo ${rang + 1}`} fill unoptimized className={s.photoImg} />
+                  {rang === 0 ? (
+                    <span className={s.photoMain}>Principale</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={s.photoFirst}
+                      title="Mettre cette photo en premier"
+                      onClick={() => mettreEnPremier(rang)}
+                    >
+                      En principale
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={s.photoRemove}
+                    aria-label={`Retirer la photo ${rang + 1}`}
+                    onClick={() => retirer(rang)}
+                  >
+                    <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+          <ChoiceCard
+            name="mise_en_situation"
+            titre="Mise en situation de l’objet"
+            badge="Facultatif"
+            description="Un décor créé par ordinateur autour de la photo principale, pour aider l’acheteur à se projeter."
+          />
+        </FormSection>
+
+        <FormSection
+          numero={4}
+          titre="Votre engagement"
+          description="Rien n’est publié sans la validation de nos experts."
+        >
+          <ChoiceCard
+            name="droit_de_vendre"
+            required
+            titre="J’ai le droit de vendre cet objet"
+            description="Et la description que j’en donne est exacte."
+          />
+        </FormSection>
+
+        {erreur && (
+          <p className={s.erreur} role="alert">
+            <CircleAlert size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>{erreur}</span>
+          </p>
+        )}
+
+        <div className={s.submit}>
+          <p className={s.privacy}>
+            <Ticket size={15} strokeWidth={1.5} aria-hidden="true" />
+            <span>Un ticket est réservé à l’envoi, et décompté seulement si l’objet est publié.</span>
+          </p>
+          <button type="submit" className={s.submitButton} disabled={enEnvoi}>
+            {enEnvoi ? (
+              <>
+                <LoaderCircle size={17} strokeWidth={1.75} aria-hidden="true" className={s.spin} />
+                {avancement || "Envoi…"}
+              </>
+            ) : (
+              <>
+                Envoyer mon objet
+                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

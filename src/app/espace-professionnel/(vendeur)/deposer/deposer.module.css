@@ -1,0 +1,361 @@
+.page {
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-section);
+}
+
+/* Une seule colonne centrée : le formulaire, sans marge latérale. */
+.colonne {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+/* Fil d’Ariane à gauche, compteur de tickets à droite. */
+.haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-bottom: var(--space-xxl);
+}
+
+.breadcrumb {
+  font: var(--type-caption-md);
+  color: var(--mute);
+}
+
+.breadcrumb a {
+  color: var(--mute);
+  transition: color 0.15s ease;
+}
+
+.breadcrumb a:hover {
+  color: var(--ink);
+}
+
+.breadcrumbCurrent {
+  color: var(--ink);
+}
+
+/* ---------- Encadré du formulaire ---------- */
+
+/* Gris très clair qui s'éclaircit vers le bas, ombre à peine marquée. */
+.form {
+  display: flex;
+  flex-direction: column;
+  padding: 48px 52px 40px;
+  background: linear-gradient(170deg, #f1f1f1 0%, #f7f7f7 45%, #fcfcfc 100%);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgb(17 17 17 / 0.03),
+    0 12px 32px -12px rgb(17 17 17 / 0.08);
+}
+
+/* ---------- Photos ---------- */
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: 36px var(--space-xl);
+  text-align: center;
+  background: rgb(255 255 255 / 0.7);
+  border: 1px dashed var(--hairline);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.dropzone:hover,
+.dropzone:focus-within,
+.dropzoneActive {
+  background: var(--canvas);
+  border-color: var(--ink);
+}
+
+/* Quand des photos sont déjà là, la zone se resserre sur une ligne. */
+.dropzoneCompact {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl);
+  text-align: left;
+}
+
+.dropzoneIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-full);
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.05);
+}
+
+.dropzoneText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dropzoneTitle {
+  font: var(--weight-medium) var(--text-size-sm) / 1.45 var(--font-ui);
+  color: var(--ink);
+}
+
+.dropzoneLink {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--stone);
+}
+
+.dropzoneHint {
+  font: var(--weight-regular) 12.5px / 1.5 var(--font-ui);
+  color: var(--mute);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--soft-cloud);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 10px;
+}
+
+.photoImg {
+  object-fit: cover;
+}
+
+.photoMain,
+.photoFirst {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 3px 8px;
+  font: var(--weight-medium) 11px / 1.3 var(--font-ui);
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.92);
+  border: none;
+  border-radius: var(--radius-full);
+  box-shadow: 0 1px 3px rgb(17 17 17 / 0.12);
+  white-space: nowrap;
+}
+
+.photoMain {
+  color: var(--canvas);
+  background: var(--ink);
+}
+
+/* Sur une petite vignette, le libellé se coupe proprement plutôt que de déborder. */
+.photoFirst {
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.photoFirst:hover {
+  color: var(--canvas);
+  background: var(--ink);
+}
+
+.photoRemove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.92);
+  border: none;
+  border-radius: var(--radius-full);
+  box-shadow: 0 1px 3px rgb(17 17 17 / 0.12);
+  cursor: pointer;
+}
+
+/* ---------- Erreur et envoi ---------- */
+
+.erreur {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin: 0 0 var(--space-xl);
+  padding: var(--space-md) var(--space-lg);
+  font: var(--weight-regular) var(--text-size-sm) / 1.5 var(--font-ui);
+  color: #8a2a1f;
+  background: #fdf4f2;
+  border: 1px solid #f1d0ca;
+  border-radius: 10px;
+}
+
+.erreur svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  padding-top: 28px;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 46ch;
+  margin: 0;
+  font: var(--weight-regular) 13px / 1.5 var(--font-ui);
+  color: var(--mute);
+}
+
+.privacy svg {
+  flex: 0 0 auto;
+}
+
+.submitButton {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 26px;
+  font: var(--weight-medium) 15px / 1 var(--font-ui);
+  color: var(--canvas);
+  background: var(--ink);
+  border: none;
+  border-radius: var(--radius-full);
+  box-shadow: 0 6px 16px -6px rgb(17 17 17 / 0.45);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #2a2a2a;
+}
+
+.submitButton:hover:not(:disabled) svg {
+  transform: translateX(2px);
+}
+
+.submitButton svg {
+  transition: transform 0.15s ease;
+}
+
+.submitButton:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.submitButton:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.spin {
+  animation: tourne 0.9s linear infinite;
+}
+
+@keyframes tourne {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Dépôt reçu, plus de ticket ---------- */
+
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  padding: 48px 52px;
+  color: var(--charcoal);
+  background: linear-gradient(170deg, #f1f1f1 0%, #f7f7f7 45%, #fcfcfc 100%);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 16px;
+  /* Laisse l'en-tête respirer quand la page remonte sur ce bloc. */
+  scroll-margin-top: var(--space-xl);
+}
+
+.done p {
+  max-width: 60ch;
+  margin: 0;
+  font: var(--weight-regular) 15px / 1.6 var(--font-body);
+}
+
+.doneTitle {
+  margin: 0;
+  font: var(--weight-medium) 22px / 1.3 var(--font-ui);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+
+.doneActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .form,
+  .done {
+    padding: 36px 32px 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  .form,
+  .done {
+    padding: var(--space-xl) var(--space-lg);
+    border-radius: 12px;
+  }
+
+  .photos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dropzoneCompact {
+    padding: var(--space-md) var(--space-lg);
+  }
+
+  .submit {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+}

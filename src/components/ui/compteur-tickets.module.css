@@ -1,0 +1,38 @@
+/* Pastille fine : icône, chiffre, unité en petites capitales. */
+.compteur {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: 34px;
+  padding: 0 var(--space-md) 0 10px;
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.icone {
+  flex: 0 0 auto;
+  color: var(--mute);
+}
+
+.nombre {
+  font: var(--weight-medium) 15px / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.unite {
+  font: var(--type-caption-sm);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* Plus de ticket : le chiffre passe à la couleur d'accent. */
+.vide .nombre,
+.vide .icone {
+  color: var(--accent);
+}

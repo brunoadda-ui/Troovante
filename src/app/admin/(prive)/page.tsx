@@ -5,6 +5,7 @@ import { PROFILS } from "@/lib/depot";
 import { STATUTS_DEPOT, compterDepots, liensPhotosPrivees, listerDepots, type StatutDepot } from "@/lib/depots";
 import { formatPrix } from "@/lib/format";
 import s from "../admin.module.css";
+import SupprimerDepot from "./depots/SupprimerDepot";
 
 type Props = { searchParams: Promise<{ statut?: string }> };
 
@@ -52,23 +53,26 @@ export default async function PageDepots({ searchParams }: Props) {
             const vignette = vignettes[depot.photosOrigine[0]];
             const profil = PROFILS.find((p) => p.valeur === depot.profil)?.label ?? depot.profil;
             return (
-              <Link key={depot.id} href={`/admin/depots/${depot.id}`} className={s.row}>
-                <div className={s.thumb}>
-                  {vignette && <Image src={vignette} alt="" fill unoptimized sizes="72px" className={s.thumbImg} />}
-                </div>
-                <div>
-                  <div className={s.rowTitle}>{depot.titre}</div>
-                  <div className={s.rowMeta}>Reçu le {dateHeure.format(new Date(depot.creeLe))}</div>
-                </div>
-                <div className={s.rowPro}>
-                  <div>{depot.societe ?? depot.nom}</div>
-                  <div className={s.rowMeta}>
-                    {profil}
-                    {depot.ville ? ` · ${depot.ville}` : ""}
+              <div key={depot.id} className={s.ligne}>
+                <Link href={`/admin/depots/${depot.id}`} className={s.row}>
+                  <div className={s.thumb}>
+                    {vignette && <Image src={vignette} alt="" fill unoptimized sizes="72px" className={s.thumbImg} />}
                   </div>
-                </div>
-                <div className={s.rowPrice}>{formatPrix(depot.prixSouhaite)}</div>
-              </Link>
+                  <div>
+                    <div className={s.rowTitle}>{depot.titre}</div>
+                    <div className={s.rowMeta}>Reçu le {dateHeure.format(new Date(depot.creeLe))}</div>
+                  </div>
+                  <div className={s.rowPro}>
+                    <div>{depot.societe ?? depot.nom}</div>
+                    <div className={s.rowMeta}>
+                      {profil}
+                      {depot.ville ? ` · ${depot.ville}` : ""}
+                    </div>
+                  </div>
+                  <div className={s.rowPrice}>{formatPrix(depot.prixSouhaite)}</div>
+                </Link>
+                <SupprimerDepot depotId={depot.id} titre={depot.titre} statut={depot.statut} compact />
+              </div>
             );
           })}
         </div>

@@ -391,6 +391,19 @@
   gap: var(--space-sm) var(--space-lg);
 }
 
+/* Précisions (sous-catégories) d'une catégorie, sous la liste des catégories. */
+.sousGroupe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-left: var(--space-lg);
+}
+
+.sousGroupeLabel {
+  font: var(--type-caption-md);
+  color: var(--mute);
+}
+
 .option {
   display: inline-flex;
   align-items: center;
@@ -443,6 +456,102 @@
   width: 100%;
 }
 
+/* ---------- Vendeurs ---------- */
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.rowVendeur {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-md) 0;
+  color: var(--ink);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.rowVendeur:hover .rowTitle {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.formulaireEtroit {
+  max-width: 720px;
+}
+
+.champCourt {
+  max-width: 220px;
+}
+
+.succes {
+  margin: 0;
+  font: var(--type-caption-md);
+  color: var(--ink);
+}
+
+.codeBloc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  background: var(--soft-cloud);
+}
+
+.codeBloc p {
+  margin: 0;
+}
+
+.codeValeur {
+  font: var(--weight-medium) 28px / 1.2 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.08em;
+  user-select: all;
+}
+
+.codeMessage {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-md);
+  font: var(--type-caption-md);
+  white-space: pre-wrap;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+}
+
+.historique {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.historique li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  font: var(--type-caption-md);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.historique a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.historiqueQuantite {
+  font: var(--type-body-strong);
+}
+
 @media (max-width: 899px) {
   .detail {
     grid-template-columns: minmax(0, 1fr);
@@ -470,7 +579,135 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .rowVendeur {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+  }
+
+  .rowVendeur .rowPrice {
+    text-align: left;
+  }
+
+  .historique li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
   .title {
     font-size: 28px;
+  }
+}
+
+/* ---------- Suppression d'un dépôt ou d'un objet ---------- */
+
+/* Ligne de la liste : le lien vers le dépôt, puis le bouton corbeille. */
+.ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ligne > .row {
+  flex: 1;
+  min-width: 0;
+  border-bottom: none;
+}
+
+.supprimerCompact {
+  flex: 0 0 auto;
+}
+
+.supprimerIcone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--mute);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.supprimerIcone:hover:not(:disabled),
+.supprimerIcone:focus-visible {
+  color: #a3261b;
+  background: #fdf4f2;
+  border-color: #f1d0ca;
+}
+
+.supprimerIcone:disabled {
+  cursor: progress;
+}
+
+.zoneSuppression {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid #f1d0ca;
+  border-radius: 8px;
+}
+
+.zoneSuppression p {
+  margin: 0;
+}
+
+.supprimer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.supprimerBouton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 40px;
+  padding: 0 var(--space-lg);
+  font: var(--type-button-sm);
+  color: #a3261b;
+  background: var(--canvas);
+  border: 1px solid #e3aaa2;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.supprimerBouton:hover:not(:disabled) {
+  color: var(--canvas);
+  background: #a3261b;
+  border-color: #a3261b;
+}
+
+.supprimerBouton:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.supprimerErreur {
+  margin: 0;
+  font: var(--type-caption-md);
+  color: #8a2a1f;
+}
+
+.tourne {
+  animation: tourne 0.9s linear infinite;
+}
+
+@keyframes tourne {
+  to {
+    transform: rotate(360deg);
   }
 }

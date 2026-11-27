@@ -1,0 +1,377 @@
+/*
+ * Champs façon shadcn/ui (field-04) aux couleurs de TROOVANTE :
+ * libellé au-dessus, saisie dans un cadre fin aux coins légèrement arrondis,
+ * anneau d'encre au focus.
+ */
+
+.fieldSet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* La légende d'un fieldset échappe au « gap » : ses marges règlent l'écart. */
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-sm);
+  /* Même police que les libellés des champs, en plus grand. */
+  font: var(--weight-medium) 19px / 1.3 var(--font-ui);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.legend + :not(.description) {
+  margin-top: var(--space-md);
+}
+
+.description {
+  max-width: 62ch;
+  margin: 0;
+  font: var(--weight-regular) var(--text-size-sm) / var(--leading-body) var(--font-body);
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xl) var(--space-lg);
+  align-items: start;
+}
+
+.row4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.horizontal {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.label {
+  font: var(--weight-medium) var(--text-size-sm) / 1.4 var(--font-ui);
+  color: var(--ink);
+}
+
+.horizontal .label {
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  color: var(--charcoal);
+  cursor: pointer;
+  text-wrap: pretty;
+}
+
+.optional {
+  font-weight: var(--weight-regular);
+  color: var(--mute);
+}
+
+.separator {
+  width: 100%;
+  height: 1px;
+  margin: var(--space-sm) 0;
+  background: var(--hairline-soft);
+  border: none;
+}
+
+/* ---------- Saisie ---------- */
+
+.control {
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--space-md);
+  font: var(--weight-regular) 15px / var(--leading-body) var(--font-body);
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.04);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.input,
+.select {
+  height: 42px;
+}
+
+.textarea {
+  padding-block: 10px;
+  resize: vertical;
+}
+
+.control::placeholder {
+  color: var(--stone);
+}
+
+.control:hover:not(:disabled) {
+  border-color: var(--stone);
+}
+
+.control:focus-visible {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--canvas),
+    0 0 0 4px rgb(17 17 17 / 0.14);
+}
+
+.control:disabled {
+  color: var(--mute);
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ---------- Déroulant ---------- */
+
+.selectWrap {
+  position: relative;
+  min-width: 0;
+}
+
+.select {
+  padding-right: 38px;
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+/* Tant que rien n'est choisi, « Choisir… » s'affiche en gris, comme une indication. */
+.select:invalid {
+  color: var(--stone);
+}
+
+.select option {
+  color: var(--ink);
+}
+
+.selectIcon {
+  position: absolute;
+  top: 50%;
+  right: var(--space-md);
+  color: var(--mute);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* ---------- Case à cocher ---------- */
+
+.checkWrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  background: var(--canvas);
+  border: 1px solid var(--ash);
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.checkbox:checked {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.checkbox:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--canvas),
+    0 0 0 4px rgb(17 17 17 / 0.2);
+}
+
+.checkIcon {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  color: var(--canvas);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.checkbox:checked + .checkIcon {
+  opacity: 1;
+}
+
+/* ---------- Rubrique en deux colonnes ---------- */
+
+.section {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--space-xl) 48px;
+  padding-block: 36px;
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.section:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.step {
+  margin-bottom: var(--space-xs);
+  font: var(--weight-medium) 11px / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.16em;
+  color: var(--stone);
+}
+
+.sectionTitle {
+  margin: 0;
+  font: var(--weight-medium) 17px / 1.3 var(--font-ui);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.sectionDescription {
+  margin: 0;
+  font: var(--weight-regular) 13.5px / 1.55 var(--font-body);
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
+/* ---------- Unité dans le champ ---------- */
+
+.affix {
+  position: relative;
+  min-width: 0;
+}
+
+.inputAffixed {
+  padding-right: 40px;
+}
+
+.affixText {
+  position: absolute;
+  top: 50%;
+  right: var(--space-md);
+  font: var(--weight-regular) 13px / 1 var(--font-ui);
+  color: var(--stone);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* ---------- Option en carte ---------- */
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: 16px 18px;
+  background: var(--canvas);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.04);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.choice:hover {
+  border-color: var(--hairline);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.choice .checkWrap {
+  margin-top: 2px;
+}
+
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.choiceTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  font: var(--weight-medium) var(--text-size-sm) / 1.45 var(--font-ui);
+  color: var(--ink);
+}
+
+.choiceDescription {
+  font: var(--weight-regular) 13.5px / 1.5 var(--font-body);
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.badge {
+  padding: 2px 8px;
+  font: var(--weight-medium) 10.5px / 1.4 var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  background: var(--soft-cloud);
+  border-radius: var(--radius-full);
+}
+
+@media (max-width: 899px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    padding-block: 28px;
+  }
+}
+
+@media (max-width: 639px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

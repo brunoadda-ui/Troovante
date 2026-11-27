@@ -125,13 +125,15 @@ export const DECORS: Decor[] = [
 
 /** Décor proposé d'office selon la sous-catégorie ou la discipline choisie au dépôt. */
 const DECOR_PAR_ATTRIBUT: Record<string, string> = {
+  Miroir: "mur-moulures",
   Miroirs: "mur-moulures",
   Applique: "mur-moulures",
-  "Huile sur toile": "mur-moulures",
-  "Aquarelle & dessin": "mur-moulures",
-  "Gravure & estampe": "mur-moulures",
+  Peinture: "mur-moulures",
+  "Dessin et illustration": "mur-moulures",
+  "Estampe et gravure": "mur-moulures",
   Photographie: "mur-moulures",
-  "Cadre ancien": "mur-moulures",
+  "Décoration murale": "mur-moulures",
+  Tapis: "salon-parisien",
   Lustre: "plafond-moulures",
   Plafonnier: "plafond-moulures",
   Suspension: "plafond-moulures",
@@ -151,6 +153,7 @@ const DECOR_PAR_UNIVERS: Record<string, string> = {
   galerie: "mur-moulures",
   createurs: "console-travertin",
   curiosites: "console-travertin",
+  decoration: "console-travertin",
 };
 
 export function decorParDefaut({ universSlug, attributs, hauteurCm }: Pick<Depot, "universSlug" | "attributs" | "hauteurCm">): Decor {

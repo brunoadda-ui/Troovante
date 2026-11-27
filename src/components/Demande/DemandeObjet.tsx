@@ -4,6 +4,8 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { envoyerDemande, type EtatDemande } from "@/app/actions";
 import Button from "@/components/ui/Button";
+import { useCompte } from "@/lib/compteClient";
+import { lienConnexion, lienInscription } from "@/lib/liensAcheteur";
 import f from "@/components/ui/form.module.css";
 import s from "./Demande.module.css";
 
@@ -20,17 +22,36 @@ const TEXTES: Record<Mode, { titre: string; intro: string; envoyer: string }> = 
   achat: {
     titre: "Acheter cette pièce",
     intro:
-      "Laissez-nous vos coordonnées : nous vous rappelons sous 24 heures ouvrées pour organiser le paiement et vous indiquer les frais de livraison, qui s’ajoutent au prix. La pièce n’est réservée qu’après cet échange.",
+      "Le vendeur de la pièce reçoit votre demande et vous recontacte pour organiser le paiement et vous indiquer les frais de livraison, qui s’ajoutent au prix. La pièce n’est réservée qu’après cet échange.",
     envoyer: "Envoyer ma demande d’achat",
   },
   question: {
-    titre: "Poser une question au marchand",
-    intro: "Écrivez votre question : nous la transmettons au marchand et revenons vers vous sous 24 heures ouvrées.",
+    titre: "Poser une question au vendeur",
+    intro: "Le vendeur reçoit votre question et vous répond directement.",
     envoyer: "Envoyer ma question",
   },
 };
 
 const INITIAL: EtatDemande = { statut: "initial" };
+
+/** Pas encore connecté : il faut un compte pour écrire à un vendeur. */
+function Invitation({ slug }: { slug: string }) {
+  const retour = `/objets/${slug}`;
+  return (
+    <div className={s.form}>
+      <p className={s.intro}>
+        Pour acheter une pièce ou écrire à un vendeur, connectez-vous à votre compte TROOVANTE. La création d’un compte
+        prend une minute.
+      </p>
+      <Button href={lienConnexion(retour)} size="lg" full>
+        Se connecter
+      </Button>
+      <Button href={lienInscription(retour)} variant="secondary" size="lg" full>
+        Créer mon compte
+      </Button>
+    </div>
+  );
+}
 
 /** Le formulaire est un composant à part : il repart de zéro à chaque ouverture de la fenêtre. */
 function Formulaire({ mode, slug, fermer }: { mode: Mode; slug: string; fermer: () => void }) {
@@ -42,7 +63,7 @@ function Formulaire({ mode, slug, fermer }: { mode: Mode; slug: string; fermer: 
     return (
       <div className={s.done}>
         <p className={s.doneTitle}>Merci{etat.prenom ? `, ${etat.prenom}` : ""}. Votre demande est bien partie.</p>
-        <p>Nous revenons vers vous sous 24 heures ouvrées, du lundi au samedi.</p>
+        <p>Le vendeur vous recontacte directement. Vous retrouvez votre demande dans « Mon compte ».</p>
         <Button variant="secondary" onClick={fermer}>
           Fermer
         </Button>
@@ -54,36 +75,15 @@ function Formulaire({ mode, slug, fermer }: { mode: Mode; slug: string; fermer: 
     <form action={envoyer} className={s.form}>
       <input type="hidden" name="type" value={mode} />
       <input type="hidden" name="objet" value={slug} />
-      {/* Piège à robots : invisible et à laisser vide. */}
-      <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className={f.trap} aria-hidden="true" />
 
       <p className={s.intro}>{textes.intro}</p>
 
       {/* Après un refus, le formulaire se réaffiche avec ce qui avait été saisi. */}
       <label className={f.field}>
-        Votre prénom
-        <input
-          type="text"
-          name="prenom"
-          required
-          maxLength={80}
-          autoComplete="given-name"
-          defaultValue={saisie?.prenom}
-        />
-      </label>
-      <label className={f.field}>
-        Votre e-mail
-        <input type="email" name="email" maxLength={160} autoComplete="email" defaultValue={saisie?.email} />
-      </label>
-      <label className={f.field}>
-        Votre téléphone
-        <input type="tel" name="telephone" maxLength={30} autoComplete="tel" defaultValue={saisie?.telephone} />
-      </label>
-      <label className={f.field}>
-        {mode === "question" ? "Votre question" : "Un mot pour nous (facultatif)"}
+        {mode === "question" ? "Votre question" : "Un mot pour le vendeur (facultatif)"}
         <textarea
           name="message"
-          rows={4}
+          rows={5}
           maxLength={2000}
           required={mode === "question"}
           defaultValue={saisie?.message}
@@ -100,7 +100,8 @@ function Formulaire({ mode, slug, fermer }: { mode: Mode; slug: string; fermer: 
         {enCours ? "Envoi…" : textes.envoyer}
       </Button>
       <p className={s.privacy}>
-        Un e-mail ou un téléphone suffit. Vos coordonnées servent uniquement à répondre à cette demande.
+        Votre prénom, votre nom, votre e-mail et votre téléphone (s’il figure dans votre compte) sont transmis au vendeur de
+        cette pièce, uniquement pour répondre à votre demande.
       </p>
     </form>
   );
@@ -112,6 +113,7 @@ export default function DemandeObjet({ slug, nom, prix }: Props) {
   // Change à chaque ouverture, pour repartir d'un formulaire vierge.
   const [ouverture, setOuverture] = useState(0);
   const fenetre = useRef<HTMLDialogElement>(null);
+  const compte = useCompte();
 
   const ouvrir = (choix: Mode) => {
     setMode(choix);
@@ -131,7 +133,7 @@ export default function DemandeObjet({ slug, nom, prix }: Props) {
         Acheter — {prix}
       </Button>
       <Button variant="secondary" size="lg" full onClick={() => ouvrir("question")}>
-        Poser une question au marchand
+        Poser une question au vendeur
       </Button>
 
       <dialog
@@ -157,7 +159,13 @@ export default function DemandeObjet({ slug, nom, prix }: Props) {
             <p className={s.recap}>
               {nom} · <strong>{prix}</strong>
             </p>
-            <Formulaire key={ouverture} mode={mode} slug={slug} fermer={() => setMode(null)} />
+            {!compte.charge ? (
+              <p className={s.intro}>Un instant…</p>
+            ) : compte.connecte ? (
+              <Formulaire key={ouverture} mode={mode} slug={slug} fermer={() => setMode(null)} />
+            ) : (
+              <Invitation slug={slug} />
+            )}
           </div>
         )}
       </dialog>

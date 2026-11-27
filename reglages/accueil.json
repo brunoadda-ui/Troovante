@@ -16,6 +16,14 @@
         "hauteur": 940,
         "cadrageX": 50,
         "cadrageY": 50
+      },
+      {
+        "src": "/images/accueil-interieur4.webp",
+        "alt": "Séjour campagne aux poutres apparentes, canapé clair et cheminée allumée",
+        "largeur": 1672,
+        "hauteur": 941,
+        "cadrageX": 50,
+        "cadrageY": 50
       }
     ],
     "diaporama": {
@@ -147,37 +155,42 @@
       {
         "cle": "mobilier",
         "afficher": true,
-        "libelle": "MOBILIER"
+        "libelle": "Mobilier"
       },
       {
         "cle": "luminaires",
         "afficher": true,
-        "libelle": "LUMINAIRES"
+        "libelle": "Luminaires"
       },
       {
         "cle": "arts-de-la-table",
         "afficher": true,
-        "libelle": "ARTS DE LA TABLE"
+        "libelle": "Arts de la table"
+      },
+      {
+        "cle": "decoration",
+        "afficher": true,
+        "libelle": "Décoration"
       },
       {
         "cle": "galerie",
         "afficher": true,
-        "libelle": "GALERIE D’ART"
+        "libelle": "Galerie d’art"
       },
       {
         "cle": "createurs",
-        "afficher": true,
-        "libelle": "CREATEURS"
+        "afficher": false,
+        "libelle": "Créateurs"
       },
       {
         "cle": "curiosites",
         "afficher": true,
-        "libelle": "CURIOSITES"
+        "libelle": "Curiosités"
       },
       {
         "cle": "espace-professionnel",
         "afficher": true,
-        "libelle": "ESPACE PRO"
+        "libelle": "Espace pro"
       }
     ],
     "nom": {
@@ -185,12 +198,12 @@
       "taille": 29,
       "graisse": 500,
       "espacement": 21,
-      "decalage": 100
+      "decalage": 0
     },
     "liensStyle": {
-      "police": "jost",
-      "taille": 17,
-      "graisse": 400
+      "police": "inter",
+      "taille": 18,
+      "graisse": 500
     }
   }
 }

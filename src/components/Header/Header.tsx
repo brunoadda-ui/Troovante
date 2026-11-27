@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { ChevronRight, Heart, Menu, Search, X } from "lucide-react";
-import Button from "@/components/ui/Button";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { ArrowRight, ChevronDown, Heart, Menu, Search, User, X } from "lucide-react";
 import IconButton from "@/components/ui/IconButton";
 import Photo from "@/components/ui/Photo";
 import SearchPill from "@/components/ui/SearchPill";
+import { useCompte } from "@/lib/compteClient";
 import { useFavoris } from "@/lib/favoris";
+import { LIEN_COMPTE } from "@/lib/liensAcheteur";
 import s from "./Header.module.css";
 
 export type EntreeMenu = {
@@ -24,7 +25,8 @@ export type EntreeMenu = {
   image?: string;
   /** Photos cliquables, à droite des colonnes : chacune mène à une catégorie. */
   photos: { label: string; image?: string; href: string }[];
-  colonnes: { label: string; liens: { label: string; href: string }[] }[];
+  /** Listes du menu ; « pastilles » : affichée en petites étiquettes (les styles). */
+  colonnes: { label: string; pastilles?: boolean; liens: { label: string; href: string }[] }[];
 };
 
 /** Réglages de la barre (voir /admin/reglages). */
@@ -66,14 +68,11 @@ const PLACEHOLDER_RECHERCHE = "Rechercher un objet, un style, une époque";
 
 /** Au-delà, les liens d'une colonne du grand menu se répartissent sur deux colonnes. */
 const LIENS_SUR_UNE_COLONNE = 10;
-const estLongue = (colonne: EntreeMenu["colonnes"][number]) => colonne.liens.length > LIENS_SUR_UNE_COLONNE;
+const estLongue = (colonne: EntreeMenu["colonnes"][number]) =>
+  !colonne.pastilles && colonne.liens.length > LIENS_SUR_UNE_COLONNE;
 
-/**
- * Colonnes du grand menu : les listes, puis deux emplacements de photo. Sans photos
- * cliquables, une liste longue s'étend sur l'emplacement libre à côté de la photo d'ambiance.
- */
-const nombreDeColonnes = ({ colonnes, photos }: EntreeMenu) =>
-  colonnes.length + 2 + (photos.length > 0 ? colonnes.filter(estLongue).length : 0);
+/** Nombre de colonnes de listes : une liste longue en occupe deux. */
+const nombreDeColonnes = ({ colonnes }: EntreeMenu) => colonnes.length + colonnes.filter(estLongue).length;
 
 /** Vrai dès que la page a défilé de quelques pixels. Faux côté serveur. */
 function useADefile(): boolean {
@@ -88,26 +87,63 @@ function useADefile(): boolean {
 }
 
 export default function Header({ menu, telephone, lienTelephone, barre }: Props) {
-  // Univers dont le grand menu est déplié (ordinateur).
+  // Univers dont le grand menu est déplié (ordinateur), ou dont la liste est dépliée (téléphone).
   const [ouvert, setOuvert] = useState<string | null>(null);
-  // Menu plein écran (mobile et tablette).
+  // Dernier univers ouvert : il reste affiché le temps que le menu se replie.
+  const [affiche, setAffiche] = useState<string | null>(null);
+  // Menu déplié sous la barre (téléphone et tablette).
   const [tiroir, setTiroir] = useState(false);
+  const carteRef = useRef<HTMLDivElement>(null);
   const nombreFavoris = useFavoris().length;
+  const compte = useCompte();
   const chemin = usePathname();
   const aDefile = useADefile();
 
   // Sur l'accueil, la barre est posée sur la photo, transparente, en blanc.
-  // Elle redevient blanche dès qu'on fait défiler la page ou qu'un menu s'ouvre.
+  // Elle redevient une carte blanche dès qu'on fait défiler la page ou qu'un menu s'ouvre.
   const accueil = chemin === "/";
-  const transparente = accueil && barre.transparente && !aDefile && !ouvert;
+  const transparente = accueil && barre.transparente && !aDefile && !ouvert && !tiroir;
   const liens = liensAffiches(menu, barre.liens);
 
   const fermer = () => setOuvert(null);
-  const fermerTiroir = () => setTiroir(false);
-  const entree = menu.find((m) => m.slug === ouvert);
+  const toutFermer = () => {
+    setOuvert(null);
+    setTiroir(false);
+  };
+  /** Un clic sur un univers ouvre son menu ; un second clic le referme. */
+  const basculer = (cle: string) => {
+    setAffiche(cle);
+    setOuvert((actuel) => (actuel === cle ? null : cle));
+  };
+  const entree = menu.find((m) => m.slug === affiche);
+
+  // Un changement de page (y compris par le bouton « retour ») referme tout.
+  const [cheminVu, setCheminVu] = useState(chemin);
+  if (cheminVu !== chemin) {
+    setCheminVu(chemin);
+    setOuvert(null);
+    setTiroir(false);
+  }
+
+  // Un clic en dehors de la barre, ou la touche Échap, referme le menu.
+  useEffect(() => {
+    if (!ouvert && !tiroir) return;
+    const surClic = (e: PointerEvent) => {
+      if (carteRef.current && !carteRef.current.contains(e.target as Node)) toutFermer();
+    };
+    const surTouche = (e: KeyboardEvent) => {
+      if (e.key === "Escape") toutFermer();
+    };
+    document.addEventListener("pointerdown", surClic);
+    window.addEventListener("keydown", surTouche);
+    return () => {
+      document.removeEventListener("pointerdown", surClic);
+      window.removeEventListener("keydown", surTouche);
+    };
+  }, [ouvert, tiroir]);
 
   // Tant que le menu mobile est ouvert, la page derrière ne défile pas.
-  // Il se referme avec Échap, ou si la fenêtre redevient assez large pour la barre complète.
+  // Il se referme si la fenêtre redevient assez large pour la barre complète.
   useEffect(() => {
     if (!tiroir) return;
     const precedent = document.body.style.overflow;
@@ -117,61 +153,55 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
     const surElargissement = () => {
       if (ecranLarge.matches) setTiroir(false);
     };
-    const surTouche = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setTiroir(false);
-    };
     ecranLarge.addEventListener("change", surElargissement);
-    window.addEventListener("keydown", surTouche);
 
     return () => {
       document.body.style.overflow = precedent;
       ecranLarge.removeEventListener("change", surElargissement);
-      window.removeEventListener("keydown", surTouche);
     };
   }, [tiroir]);
 
   return (
     <header
-      className={[s.header, accueil && barre.transparente ? s.headerAccueil : "", transparente ? s.transparent : ""]
+      className={[
+        s.header,
+        accueil && barre.transparente ? s.headerAccueil : "",
+        transparente ? s.transparent : "",
+        ouvert || tiroir ? s.ouvert : "",
+      ]
         .filter(Boolean)
         .join(" ")}
       style={barre.style}
     >
-      <div
-        className={s.navWrap}
-        onMouseLeave={fermer}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") fermer();
-        }}
-      >
+      <div ref={carteRef} className={s.carte}>
+        {/* ---------- La barre ---------- */}
         <div className={s.bar}>
-          <Link href="/" className={s.logo} onClick={fermer} aria-label="TROOVANTE — accueil">
+          <Link href="/" className={s.logo} onClick={toutFermer} aria-label="TROOVANTE — accueil">
             <span className={s.wordmark}>TROOVANTE</span>
           </Link>
 
           <nav className={s.links} aria-label="Univers">
             {liens.map((lien) =>
               lien.entree ? (
-                <Link
+                <button
                   key={lien.cle}
-                  href={lien.href}
+                  type="button"
                   className={s.navLink}
                   data-open={ouvert === lien.cle}
                   aria-expanded={ouvert === lien.cle}
+                  aria-controls="grand-menu"
                   aria-current={chemin.startsWith(lien.href) ? "page" : undefined}
-                  onMouseEnter={() => setOuvert(lien.cle)}
-                  onFocus={() => setOuvert(lien.cle)}
-                  onClick={fermer}
+                  onClick={() => basculer(lien.cle)}
                 >
                   {lien.label}
-                </Link>
+                  <ChevronDown size={14} strokeWidth={1.75} className={s.chevron} aria-hidden="true" />
+                </button>
               ) : (
                 <Link
                   key={lien.cle}
                   href={lien.href}
                   className={s.navLink}
-                  onMouseEnter={fermer}
-                  onFocus={fermer}
+                  onClick={fermer}
                   aria-current={chemin.startsWith(lien.href) ? "page" : undefined}
                 >
                   {lien.label}
@@ -183,133 +213,179 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
           <div className={s.tools}>
             <SearchPill placeholder={PLACEHOLDER_RECHERCHE} className={s.searchDesktop} />
             {/* Sur téléphone et tablette, la loupe ouvre la page de recherche. */}
-            <Link href="/recherche" className={s.searchLink} aria-label="Rechercher" onClick={fermer}>
+            <Link href="/recherche" className={s.searchLink} aria-label="Rechercher" onClick={toutFermer}>
               <Search size={20} strokeWidth={1.5} aria-hidden="true" />
             </Link>
             <Link
               href="/favoris"
               className={s.favoris}
               aria-label={nombreFavoris > 0 ? `Mes favoris (${nombreFavoris})` : "Mes favoris"}
-              onClick={fermer}
+              onClick={toutFermer}
             >
               <Heart size={20} strokeWidth={1.5} aria-hidden="true" />
               {nombreFavoris > 0 && <span className={s.count}>{nombreFavoris}</span>}
             </Link>
-            <IconButton label="Ouvrir le menu" className={s.burger} onClick={() => setTiroir(true)}>
-              <Menu size={22} strokeWidth={1.5} aria-hidden="true" />
-            </IconButton>
-          </div>
-
-        </div>
-
-        {entree && (
-          <div className={s.panel}>
-            {/* Les colonnes de liens, puis deux emplacements de photo à droite. */}
-            <div
-              className={s.panelInner}
-              style={{
-                gridTemplateColumns: `repeat(${nombreDeColonnes(entree)}, minmax(0, 1fr))`,
+            <Link
+              href={LIEN_COMPTE}
+              className={s.favoris}
+              aria-label={compte.connecte ? `Mon compte (${compte.prenom ?? "connecté"})` : "Se connecter ou créer un compte"}
+              title={compte.connecte ? "Mon compte" : "Se connecter"}
+              onClick={toutFermer}
+            >
+              <User size={20} strokeWidth={1.5} aria-hidden="true" />
+              {compte.connecte && <span className={s.pointConnecte} aria-hidden="true" />}
+            </Link>
+            <IconButton
+              label={tiroir ? "Fermer le menu" : "Ouvrir le menu"}
+              className={s.burger}
+              onClick={() => {
+                setOuvert(null);
+                setTiroir((v) => !v);
               }}
             >
-              {entree.colonnes.map((col, i) => (
-                <div
-                  key={`${entree.slug}-${col.label}`}
-                  className={s.col}
-                  style={{ animationDelay: `${60 + i * 50}ms`, gridColumn: estLongue(col) ? "span 2" : undefined }}
-                >
-                  <div className={s.colLabel}>{col.label}</div>
-                  <div
-                    className={estLongue(col) ? s.colLiensDouble : s.colLiens}
-                    style={estLongue(col) ? { gridTemplateRows: `repeat(${Math.ceil(col.liens.length / 2)}, auto)` } : undefined}
-                  >
-                    {col.liens.map((lien) => (
-                      <Link key={lien.label} href={lien.href} className={s.colLink} onClick={fermer}>
-                        {lien.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              {entree.photos.length > 0 ? (
-                <div key={`${entree.slug}-photos`} className={s.visuels} style={{ animationDelay: "120ms" }}>
-                  {entree.photos.map((photo) => (
-                    <Link key={photo.label} href={photo.href} className={s.photoLien} onClick={fermer}>
-                      <Photo
-                        src={photo.image}
-                        alt=""
-                        legende={photo.label}
-                        ratio="4 / 3"
-                        sizes="(min-width: 1024px) 25vw, 100vw"
-                      />
-                      <span className={s.photoLabel}>{photo.label}</span>
-                    </Link>
-                  ))}
-                  <div className={s.visuelsPied}>
-                    <div className={s.promo}>{entree.accroche}</div>
-                    <Button href={`/univers/${entree.slug}`} onClick={fermer}>
-                      {entree.voirTout}
-                    </Button>
-                  </div>
-                </div>
+              {tiroir ? (
+                <X size={22} strokeWidth={1.5} aria-hidden="true" />
               ) : (
-                <div
-                  key={`${entree.slug}-promo`}
-                  className={`${s.col} ${s.colPromo}`}
-                  style={{ animationDelay: "120ms" }}
-                >
-                  <Photo
-                    src={entree.image}
-                    alt={`${entree.titre} — photo d’ambiance`}
-                    legende={entree.titre}
-                    ratio="4 / 3"
-                    sizes="(min-width: 1024px) 25vw, 100vw"
-                  />
-                  <div className={s.promo}>{entree.accroche}</div>
-                  <div>
-                    <Button href={`/univers/${entree.slug}`} onClick={fermer}>
-                      {entree.voirTout}
-                    </Button>
-                  </div>
-                </div>
+                <Menu size={22} strokeWidth={1.5} aria-hidden="true" />
               )}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {tiroir && (
-        <div className={s.drawer} role="dialog" aria-modal="true" aria-label="Menu">
-          <div className={s.drawerTop}>
-            <Link href="/" className={s.logo} onClick={fermerTiroir} aria-label="TROOVANTE — accueil">
-              <span className={s.wordmark}>TROOVANTE</span>
-            </Link>
-            <IconButton label="Fermer le menu" onClick={fermerTiroir}>
-              <X size={22} strokeWidth={1.5} aria-hidden="true" />
             </IconButton>
           </div>
+        </div>
 
-          <nav className={s.drawerNav} aria-label="Univers">
-            {liens.map((lien) => (
-              <Link key={lien.cle} href={lien.href} className={s.drawerLink} onClick={fermerTiroir}>
-                <span>
-                  {lien.label}
-                  {lien.entree && <span className={s.drawerCount}>{lien.entree.nombreObjets}</span>}
-                </span>
-                <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" />
-              </Link>
-            ))}
-          </nav>
+        {/* ---------- Grand menu (ordinateur) : il se déplie dans la carte ---------- */}
+        <div id="grand-menu" className={s.deroulant} data-ouvert={!tiroir && ouvert !== null} inert={!ouvert}>
+          <div className={s.deroulantInterieur}>
+            {entree && (
+              <div key={entree.slug} className={s.panelInner}>
+                <div className={s.panelGauche}>
+                  <div
+                    className={s.colonnes}
+                    style={{ gridTemplateColumns: `repeat(${nombreDeColonnes(entree)}, minmax(0, 1fr))` }}
+                  >
+                    {entree.colonnes.map((col, i) => (
+                      <div
+                        key={col.label}
+                        className={s.col}
+                        style={{ animationDelay: `${40 + i * 50}ms`, gridColumn: estLongue(col) ? "span 2" : undefined }}
+                      >
+                        <span className={s.colLabel}>{col.label}</span>
+                        <div
+                          className={col.pastilles ? s.pastilles : estLongue(col) ? s.colLiensDouble : s.colLiens}
+                          style={
+                            estLongue(col)
+                              ? { gridTemplateRows: `repeat(${Math.ceil(col.liens.length / 2)}, auto)` }
+                              : undefined
+                          }
+                        >
+                          {col.liens.map((lien) => (
+                            <Link
+                              key={lien.label}
+                              href={lien.href}
+                              className={col.pastilles ? s.pastille : s.colLink}
+                              aria-current={chemin === lien.href ? "page" : undefined}
+                              onClick={fermer}
+                            >
+                              {lien.label}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
 
-          <div className={s.drawerFoot}>
-            <span>Nos experts</span>
-            <span>Aide</span>
-            <span>Se connecter</span>
-            <a href={lienTelephone} className={s.drawerPhone}>
-              {telephone}
-            </a>
+                  {/* Sous les colonnes, comme les petits liens du modèle : l'accroche et « Voir tout ». */}
+                  <div className={s.panelPied}>
+                    <p className={s.promo}>{entree.accroche}</p>
+                    <Link href={`/univers/${entree.slug}`} className={s.voirTout} onClick={fermer}>
+                      {entree.voirTout}
+                      <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* À droite : les photos cliquables, ou la photo d'ambiance, légende posée dessus. */}
+                <div className={s.visuels}>
+                  {(entree.photos.length > 0
+                    ? entree.photos
+                    : [{ label: entree.titre, image: entree.image, href: `/univers/${entree.slug}` }]
+                  ).map((photo) => (
+                    <Link key={photo.label} href={photo.href} className={s.photoLien} onClick={fermer}>
+                      <Photo src={photo.image} alt="" legende={photo.label} sizes="260px" className={s.photoCadre} />
+                      {photo.image && <span className={s.photoLegende}>{photo.label}</span>}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
-      )}
+
+        {/* ---------- Menu mobile : il se déplie aussi dans la carte ---------- */}
+        <div className={s.deroulantMobile} data-ouvert={tiroir} inert={!tiroir}>
+          <div className={s.deroulantInterieur}>
+            <div className={s.mobile}>
+              <nav className={s.mobileNav} aria-label="Univers">
+                {liens.map((lien) =>
+                  lien.entree ? (
+                    <div key={lien.cle}>
+                      <button
+                        type="button"
+                        className={s.mobileLien}
+                        aria-expanded={ouvert === lien.cle}
+                        onClick={() => basculer(lien.cle)}
+                      >
+                        <span>
+                          {lien.label}
+                          <span className={s.mobileCompte}>{lien.entree.nombreObjets}</span>
+                        </span>
+                        <ChevronDown size={18} strokeWidth={1.75} className={s.chevron} aria-hidden="true" />
+                      </button>
+                      {ouvert === lien.cle && (
+                        <div className={s.mobileSous}>
+                          {lien.entree.colonnes.map((col) => (
+                            <div key={col.label} className={s.mobileGroupe}>
+                              <span className={s.mobileGroupeTitre}>{col.label}</span>
+                              <div className={col.pastilles ? s.pastilles : s.mobileGroupeLiens}>
+                                {col.liens.map((sous) => (
+                                  <Link
+                                    key={sous.label}
+                                    href={sous.href}
+                                    className={col.pastilles ? s.pastille : undefined}
+                                    onClick={toutFermer}
+                                  >
+                                    {sous.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                          <Link href={lien.href} className={s.mobileVoirTout} onClick={toutFermer}>
+                            {lien.entree.voirTout}
+                            <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <Link key={lien.cle} href={lien.href} className={s.mobileLien} onClick={toutFermer}>
+                      {lien.label}
+                    </Link>
+                  ),
+                )}
+              </nav>
+
+              <div className={s.mobilePied}>
+                <span>Nos experts</span>
+                <span>Aide</span>
+                <span>Se connecter</span>
+                <a href={lienTelephone} className={s.mobileTelephone}>
+                  {telephone}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </header>
   );
 }

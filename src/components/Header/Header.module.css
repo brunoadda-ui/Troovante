@@ -1,10 +1,17 @@
 /* ---------- En-tête ---------- */
 
-/* La barre reste visible en haut de l'écran quand on fait défiler la page. */
+/* La barre est une carte blanche aux coins arrondis, qui flotte en haut de l'écran
+   et reste visible quand on fait défiler la page. Les menus se déplient dans la carte. */
 .header {
+  --zone-survol: #f4f4f5;
+  --zone-ouverte: #ededee;
+  --ease-carte: cubic-bezier(0.22, 1, 0.36, 1);
+
   position: sticky;
   top: 0;
   z-index: 40;
+  padding: 10px var(--gutter-page) 0;
+  transition: background-color 200ms ease;
 }
 
 /* Sur l'accueil, elle est posée sur la photo au lieu de la précéder. */
@@ -14,29 +21,104 @@
   right: 0;
 }
 
-.navWrap {
+/* Effet « verre dépoli » : la carte est translucide et floute ce qui passe derrière,
+   on devine donc les couleurs de la photo ou de la page. Un fin reflet clair en haut
+   imite l'épaisseur du verre. */
+.carte {
   position: relative;
-  z-index: 30;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: var(--radius-md);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 32px -8px rgb(0 0 0 / 0.14);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  overflow: hidden;
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    color 300ms ease;
+}
+
+/* Au repos sur la photo de l'accueil : verre clair, presque transparent, avec un
+   contour blanc visible ; le texte passe en blanc. Un léger voile sombre en haut
+   de la photo le garde lisible sur les zones claires. */
+.transparent {
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0));
+}
+
+.transparent .carte {
+  --zone-survol: rgb(255 255 255 / 0.16);
+  --zone-ouverte: rgb(255 255 255 / 0.22);
+
+  color: var(--canvas);
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.45);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 8px 32px -8px rgb(0 0 0 / 0.25);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+}
+
+/* Menu ouvert : verre grisé, très transparent mais fortement flouté : les couleurs
+   de derrière restent bien visibles sans gêner la lecture. */
+.ouvert .carte {
+  --zone-survol: rgb(0 0 0 / 0.06);
+  --zone-ouverte: rgb(0 0 0 / 0.09);
+
+  color: var(--ink);
+  background: rgb(222 222 224 / 0.6);
+  border-color: rgb(255 255 255 / 0.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 20px 48px -12px rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: blur(28px) saturate(150%);
+  backdrop-filter: blur(28px) saturate(150%);
+}
+
+/* Sur le verre grisé, les textes gris sont un peu foncés pour rester lisibles. */
+.ouvert .colLabel {
+  color: #2e2e30;
+  border-color: rgb(0 0 0 / 0.14);
+}
+
+.ouvert .promo,
+.ouvert .mobileCompte,
+.ouvert .mobileSous,
+.ouvert .mobilePied {
+  color: #2e2e30;
+}
+
+.ouvert .mobileSous,
+.ouvert .mobilePied {
+  border-color: rgb(0 0 0 / 0.12);
+}
+
+/* Navigateurs sans flou d'arrière-plan : on revient à une carte pleine, lisible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .carte,
+  .ouvert .carte {
+    background: var(--canvas);
+  }
+
+  .transparent .carte {
+    background: rgb(0 0 0 / 0.25);
+  }
 }
 
 .bar {
   display: flex;
   align-items: center;
-  gap: var(--space-sm) var(--space-xl);
-  min-height: 64px;
-  padding: var(--space-sm) var(--gutter-page);
-  color: var(--ink);
-  background: var(--canvas);
-  transition:
-    background-color 200ms ease,
-    color 200ms ease;
-}
-
-/* Barre transparente : texte blanc, et un léger voile sombre en haut de la
-   photo pour qu'il reste lisible sur les zones claires. */
-.transparent .bar {
-  color: var(--canvas);
-  background: linear-gradient(to bottom, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0));
+  gap: var(--space-sm) var(--space-lg);
+  min-height: 62px;
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-xl);
 }
 
 /* Le nom est décalé vers la droite selon les réglages (--nom-decalage). */
@@ -61,51 +143,54 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-xl);
+  gap: 2px;
   flex: 1 1 auto;
   min-width: 0;
-  padding: var(--space-xs) 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
+/* Chaque lien est une pastille : grisée au survol, plus marquée quand son menu est ouvert. */
 .navLink {
-  position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  padding: 6px 0;
+  gap: 3px;
+  padding: 8px 12px;
   font: var(--liens-graisse, 400) var(--liens-taille, 15px) / 1.4 var(--liens-police, var(--font-ui));
   color: inherit;
   white-space: nowrap;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color 180ms ease;
 }
 
-/* Un trait fin sous le lien survolé ou la page en cours : il se dessine de
-   gauche à droite à l'arrivée de la souris, et se retire vers la droite à son départ. */
-.navLink::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+.navLink:hover,
+.navLink:focus-visible {
+  background: var(--zone-survol);
 }
 
-.navLink:hover::after,
-.navLink:focus-visible::after,
-.navLink[data-open="true"]::after,
-.navLink[aria-current="page"]::after {
-  transform: scaleX(1);
-  transform-origin: left center;
+.navLink[data-open="true"] {
+  background: var(--zone-ouverte);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .navLink::after {
-    transition: none;
-  }
+/* La page en cours : un trait fin sous le libellé. */
+.navLink[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+/* La flèche se retourne quand le menu est ouvert. */
+.chevron {
+  flex: 0 0 auto;
+  opacity: 0.7;
+  transition: transform 300ms var(--ease-carte);
+}
+
+[aria-expanded="true"] > .chevron {
+  transform: rotate(180deg);
 }
 
 .tools {
@@ -137,7 +222,14 @@
   height: 40px;
   color: inherit;
   border-radius: var(--radius-full);
-  transition: opacity var(--duration-press) var(--ease-press);
+  transition:
+    background-color 180ms ease,
+    opacity var(--duration-press) var(--ease-press);
+}
+
+.favoris:hover,
+.searchLink:hover {
+  background: var(--zone-survol);
 }
 
 .favoris:active,
@@ -166,8 +258,7 @@
   background: var(--canvas);
 }
 
-/* La recherche se réduit à sa loupe, comme sur le modèle, et se déplie
-   par-dessus les liens quand on clique dessus. */
+/* La recherche se réduit à sa loupe et se déplie par-dessus les liens quand on clique dessus. */
 .tools .searchDesktop {
   justify-content: center;
   gap: 0;
@@ -176,6 +267,11 @@
   color: inherit;
   background: transparent;
   cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.tools .searchDesktop:hover {
+  background: var(--zone-survol);
 }
 
 .tools .searchDesktop input {
@@ -201,40 +297,79 @@
   width: 100%;
 }
 
-/* ---------- Grand menu déroulant ---------- */
+/* ---------- Dépliement dans la carte ---------- */
 
-.panel {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: var(--canvas);
-  border-bottom: 1px solid var(--hairline);
-  animation: panelIn 260ms var(--ease-menu) both;
-  will-change: transform, opacity;
+/* La hauteur passe de 0 à celle du contenu, en douceur. */
+.deroulant,
+.deroulantMobile {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 350ms var(--ease-carte),
+    opacity 250ms ease;
 }
 
-/* Le nombre de colonnes est fixé par le composant : liens, puis deux photos. */
+.deroulant[data-ouvert="true"],
+.deroulantMobile[data-ouvert="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.deroulantInterieur {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.deroulantMobile {
+  display: none;
+}
+
+/* ---------- Grand menu (ordinateur) ---------- */
+
+/* À gauche les colonnes de liens et leur pied ; à droite les photos. */
 .panelInner {
   display: grid;
-  gap: var(--space-xxl);
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: var(--space-xxl) var(--gutter-page);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-section);
+  padding: var(--space-sm) var(--space-xl) var(--space-xl) var(--space-xl);
+}
+
+.panelGauche {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+  min-width: 0;
+}
+
+.colonnes {
+  display: grid;
+  gap: var(--space-xl) var(--space-section);
 }
 
 .col {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-lg);
   min-width: 0;
-  animation: colIn 300ms var(--ease-menu) both;
+  animation: colIn 320ms var(--ease-carte) both;
+}
+
+/* L'intitulé de colonne, dans une pastille au contour fin. */
+.colLabel {
+  width: fit-content;
+  padding: 5px 14px;
+  font: var(--type-caption-sm);
+  letter-spacing: 0.06em;
+  color: var(--mute);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-full);
 }
 
 .colLiens,
 .colLiensDouble {
   display: grid;
-  gap: var(--space-md) var(--space-xxl);
+  gap: var(--space-md) var(--space-section);
 }
 
 /* Colonne longue : les liens descendent sur une colonne, puis sur la suivante. */
@@ -243,93 +378,139 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.colLabel {
-  font: var(--type-caption-md);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
-
+/* Les liens des listes, dans la police du nom TROOVANTE (Jost). */
 .colLink {
-  font: var(--type-body-md);
+  width: fit-content;
+  font: var(--weight-regular) 17px / 1.3 var(--font-wordmark);
   color: var(--ink);
-  transition:
-    transform 150ms ease,
-    color 150ms ease;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: color 150ms ease;
 }
 
 .colLink:hover {
-  transform: translateX(4px);
   color: var(--mute);
 }
 
-/* Sans photos cliquables, la photo d'ambiance reste seule, calée à droite. */
-.colPromo {
-  grid-column-end: -1;
+.colLink[aria-current="page"] {
+  text-decoration-line: underline;
 }
 
-/* Deux photos cliquables côte à côte ; l'accroche et le bouton en dessous. */
+/* Les styles, en petites étiquettes arrondies qui se rangent les unes à côté des autres. */
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.pastille {
+  padding: 6px 13px;
+  font: var(--weight-regular) 14px / 1.25 var(--font-ui);
+  color: var(--ink);
+  white-space: nowrap;
+  background: rgb(255 255 255 / 0.45);
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: var(--radius-full);
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.pastille:hover,
+.pastille[aria-current="page"] {
+  color: var(--canvas);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* Pied du menu : l'accroche en petit gris, et « Voir les N objets ». */
+.panelPied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-xl);
+  margin-top: auto;
+  animation: colIn 320ms var(--ease-carte) 160ms both;
+}
+
+.promo {
+  margin: 0;
+  max-width: 52ch;
+  font: var(--type-caption-md);
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.voirTout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 10px 20px;
+  font: var(--type-button-sm);
+  color: var(--canvas);
+  background: var(--ink);
+  border-radius: var(--radius-full);
+  transition: background-color 150ms ease;
+}
+
+.voirTout:hover {
+  background: #2a2a2a;
+}
+
+.voirTout svg {
+  transition: transform 200ms ease;
+}
+
+.voirTout:hover svg {
+  transform: translateX(3px);
+}
+
+/* Les photos, aux coins arrondis, avec leur légende posée sur un dégradé sombre. */
 .visuels {
-  grid-column: span 2 / -1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  gap: var(--space-lg) var(--space-xxl);
-  min-width: 0;
-  animation: colIn 300ms var(--ease-menu) both;
+  display: flex;
+  gap: var(--space-md);
+  animation: colIn 320ms var(--ease-carte) 100ms both;
 }
 
 .photoLien {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  min-width: 0;
-  color: var(--ink);
+  position: relative;
+  display: block;
+  width: 240px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  color: var(--canvas);
+}
+
+/* La photo occupe toute la hauteur du menu, à côté des colonnes. */
+.photoLien .photoCadre {
+  height: 100%;
+  min-height: 260px;
 }
 
 .photoLien img {
-  transition: transform 400ms var(--ease-menu);
+  transition: transform 500ms var(--ease-carte);
 }
 
 .photoLien:hover img {
   transform: scale(1.04);
 }
 
-.photoLabel {
+.photoLegende {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-xxl) var(--space-lg) var(--space-lg);
   font: var(--type-body-strong);
-}
-
-.visuelsPied {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md) var(--space-lg);
-}
-
-.promo {
-  font: var(--type-body-strong);
-  text-wrap: pretty;
-}
-
-@keyframes panelIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    clip-path: inset(0 0 0 0);
-  }
+  background: linear-gradient(to top, rgb(0 0 0 / 0.65), rgb(0 0 0 / 0));
 }
 
 @keyframes colIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -337,83 +518,140 @@
   }
 }
 
-/* ---------- Menu plein écran (mobile et tablette) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .deroulant,
+  .deroulantMobile,
+  .chevron {
+    transition: none;
+  }
 
-.drawer {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  background: var(--canvas);
+  .col,
+  .visuels,
+  .panelPied {
+    animation: none;
+  }
+}
+
+/* ---------- Menu mobile (téléphone et tablette) ---------- */
+
+/* Il se déplie sous la barre, dans la carte ; s'il est long, il défile à l'intérieur. */
+.mobile {
+  max-height: calc(100svh - 96px);
+  padding: 0 var(--space-lg) var(--space-lg);
   overflow-y: auto;
-  animation: drawerIn 220ms var(--ease-menu) both;
+  overscroll-behavior: contain;
 }
 
-.drawerTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--height-primary-nav);
-  padding: var(--space-sm) var(--gutter-page);
-  border-bottom: 1px solid var(--hairline-soft);
-}
-
-.drawerNav {
+.mobileNav {
   display: flex;
   flex-direction: column;
-  padding: 0 var(--gutter-page);
+  gap: 2px;
 }
 
-.drawerLink {
+.mobileLien {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-md);
-  padding: var(--space-lg) 0;
-  font: var(--type-heading-lg);
+  width: 100%;
+  padding: 12px;
+  font: var(--weight-medium) 17px / 1.3 var(--font-ui);
   color: var(--ink);
-  border-bottom: 1px solid var(--hairline-soft);
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: var(--space-md);
+  cursor: pointer;
 }
 
-.drawerCount {
+.mobileLien:hover {
+  background: var(--zone-survol);
+}
+
+.mobileCompte {
   display: block;
-  font: var(--type-caption-md);
+  margin-top: 2px;
+  font: var(--type-caption-sm);
   color: var(--mute);
 }
 
-.drawerFoot {
+/* Les sous-liens d'un univers, en retrait derrière un filet. */
+.mobileSous {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  margin: 2px 0 var(--space-md) var(--space-lg);
+  padding: var(--space-xs) 0 var(--space-xs) var(--space-lg);
+  font: var(--type-body-md);
+  color: var(--mute);
+  border-left: 1px solid var(--hairline-soft);
+  animation: colIn 250ms var(--ease-carte) both;
+}
+
+.mobileSous a {
+  color: inherit;
+}
+
+/* Dans un univers déplié : chaque liste sous son petit titre. */
+.mobileGroupe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.mobileGroupeTitre {
+  font: var(--type-caption-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mobileGroupeLiens {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  padding: var(--space-xl) var(--gutter-page) var(--space-section);
-  font: var(--type-caption-md);
-  color: var(--mute);
-}
-
-.drawerPhone {
-  margin-top: var(--space-sm);
-  font: var(--type-heading-lg);
   color: var(--ink);
 }
 
-@keyframes drawerIn {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.mobileSous .pastille {
+  color: var(--ink);
 }
 
-/* Sous 1280px, les sept liens ne tiennent plus sur une ligne : la navigation
-   passe dans le menu plein écran, et la loupe mène à la page de recherche. */
+.mobileSous .pastille:hover {
+  color: var(--canvas);
+}
+
+.mobileVoirTout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--space-xs);
+  font: var(--type-button-sm);
+  color: var(--ink) !important;
+}
+
+.mobilePied {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-lg) 12px 0;
+  font: var(--type-caption-md);
+  color: var(--mute);
+  border-top: 1px solid var(--hairline-soft);
+}
+
+.mobileTelephone {
+  margin-top: var(--space-xs);
+  font: var(--type-heading-md);
+  color: var(--ink);
+}
+
+/* Sous 1280px, les liens ne tiennent plus sur une ligne : la navigation
+   passe dans le menu mobile, et la loupe mène à la page de recherche. */
 @media (max-width: 1279px) {
   .links,
   .tools .searchDesktop,
-  .panel {
+  .deroulant {
     display: none;
   }
 
@@ -422,10 +660,15 @@
     display: inline-flex;
   }
 
+  .deroulantMobile {
+    display: grid;
+  }
+
   .bar {
     justify-content: space-between;
     gap: var(--space-sm);
     min-height: 56px;
+    padding-left: var(--space-lg);
   }
 
   .wordmark {
@@ -438,20 +681,71 @@
   }
 }
 
-/* Juste au-dessus du seuil, les sept liens tiennent de peu : on les resserre
-   et on réduit le décalage du nom. */
-@media (min-width: 1280px) and (max-width: 1349px) {
+@media (max-width: 639px) {
+  .header {
+    padding-top: 8px;
+  }
+
+  .carte {
+    border-radius: 20px;
+  }
+
+  /* Sur téléphone, la carte est plus étroite : le nom reprend sa place à gauche
+     pour laisser la loupe, le cœur et le menu visibles. */
+  .bar {
+    padding: 6px 4px 6px 14px;
+  }
+
+  .logo {
+    margin-left: 0;
+  }
+
+  .tools {
+    gap: 0;
+  }
+}
+
+/* Juste au-dessus du seuil, les liens tiennent de peu : on réduit le décalage du nom
+   et la largeur des photos. */
+@media (min-width: 1280px) and (max-width: 1535px) {
   .logo {
     margin-left: calc(var(--nom-decalage, 0px) / 2);
   }
 
-  .links {
-    gap: var(--space-lg);
+  .navLink {
+    padding-inline: 8px;
+    font-size: calc(var(--liens-taille, 15px) * 0.9);
+  }
+
+  .photoLien {
+    width: 200px;
   }
 }
 
-@media (min-width: 1280px) {
-  .drawer {
-    display: none;
+/* Au plus juste (1280 à 1365px) : les pastilles se resserrent encore. */
+@media (min-width: 1280px) and (max-width: 1365px) {
+  .bar {
+    column-gap: var(--space-md);
+    padding-left: var(--space-lg);
   }
+
+  .links {
+    gap: 0;
+  }
+
+  .navLink {
+    padding-inline: 6px;
+  }
+}
+
+/* Petit point sur l'icône « Mon compte » quand l'acheteur est connecté. */
+.pointConnecte {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  background: var(--accent, currentColor);
+  border: 1.5px solid var(--canvas);
+  border-radius: var(--radius-full);
 }

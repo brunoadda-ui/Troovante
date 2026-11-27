@@ -14,6 +14,8 @@ export type StatutDepot = (typeof STATUTS_DEPOT)[number];
 export type Depot = {
   id: string;
   creeLe: string;
+  /** Le vendeur de l'espace vendeur ; absent pour les dépôts reçus avant sa création. */
+  vendeurId?: string;
   profil: Profil;
   nom: string;
   societe?: string;
@@ -46,6 +48,7 @@ export type Depot = {
 type Ligne = {
   id: string;
   created_at: string;
+  vendeur_id: string | null;
   profil: Profil;
   nom: string;
   societe: string | null;
@@ -76,6 +79,7 @@ type Ligne = {
 const versDepot = (l: Ligne): Depot => ({
   id: l.id,
   creeLe: l.created_at,
+  vendeurId: l.vendeur_id ?? undefined,
   profil: l.profil,
   nom: l.nom,
   societe: l.societe ?? undefined,
@@ -111,6 +115,18 @@ export async function listerDepots(statut: StatutDepot): Promise<Depot[]> {
     .eq("statut", statut)
     .order("created_at", { ascending: false })
     .limit(200);
+  if (error) throw new Error(`Lecture des dépôts impossible : ${error.message}`);
+  return (data as Ligne[]).map(versDepot);
+}
+
+/** Tous les dépôts d'un vendeur, du plus récent au plus ancien. */
+export async function listerDepotsDuVendeur(vendeurId: string): Promise<Depot[]> {
+  const { data, error } = await supabaseAdmin()
+    .from("depots")
+    .select("*")
+    .eq("vendeur_id", vendeurId)
+    .order("created_at", { ascending: false })
+    .limit(500);
   if (error) throw new Error(`Lecture des dépôts impossible : ${error.message}`);
   return (data as Ligne[]).map(versDepot);
 }

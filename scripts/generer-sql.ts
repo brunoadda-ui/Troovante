@@ -30,7 +30,7 @@ lignes.push(
 
 demoUnivers.forEach((u, position) => {
   // La clé de chaque groupe se déduit de son libellé : inutile de la stocker.
-  const filtres = u.filtres.map(({ label, options }) => ({ label, options }));
+  const filtres = u.filtres.map(({ label, options, sousOptions }) => ({ label, options, ...(sousOptions ? { sousOptions } : {}) }));
   lignes.push(
     "insert into public.univers (slug, nom, titre, accroche, intro, image, tuiles, filtres, position) values",
     `  (${[texte(u.slug), texte(u.nom), texte(u.titre), texte(u.accroche), texte(u.intro), texte(u.image), json(u.tuiles), json(filtres), position].join(", ")})`,

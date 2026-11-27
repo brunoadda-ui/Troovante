@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import { ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
-import { aDesFiltres, lireEntier, urlListe, type EtatListe } from "@/lib/filtres";
+import { aDesFiltres, cleSous, lireEntier, urlListe, valeurSous, type EtatListe } from "@/lib/filtres";
 import { slugifier } from "@/lib/slug";
 import type { GroupeFiltres } from "@/lib/types";
 import s from "./univers.module.css";
@@ -31,15 +31,44 @@ export default function FilterPanel({ chemin, groupes, etat }: Props) {
   const aller = (suite: Partial<EtatListe>) =>
     router.replace(urlListe(chemin, { ...etat, ...suite, n: undefined }), { scroll: false });
 
-  const basculer = (cle: string, option: string) => {
-    const cochees = selection[cle] ?? [];
-    const suivantes = cochees.includes(option) ? cochees.filter((o) => o !== option) : [...cochees, option];
-    const suivante = { ...selection, [cle]: suivantes };
-    if (suivantes.length === 0) delete suivante[cle];
+  // Catégories dont les sous-catégories sont affichées.
+  const [deplies, setDeplies] = useState<Set<string>>(new Set());
+  const deplier = (valeur: string) =>
+    setDeplies((avant) => {
+      const apres = new Set(avant);
+      if (apres.has(valeur)) apres.delete(valeur);
+      else apres.add(valeur);
+      return apres;
+    });
+
+  const appliquer = (suivante: Record<string, string[]>) => {
+    for (const cle of Object.keys(suivante)) if (suivante[cle].length === 0) delete suivante[cle];
     demarrer(() => {
       setSelection(suivante);
       aller({ selection: suivante });
     });
+  };
+
+  const basculer = (cle: string, option: string, groupe?: GroupeFiltres) => {
+    const cochees = selection[cle] ?? [];
+    const coche = !cochees.includes(option);
+    const suivante = { ...selection, [cle]: coche ? [...cochees, option] : cochees.filter((o) => o !== option) };
+    // Cocher toute une catégorie remplace les sous-catégories qu'on y avait choisies.
+    if (coche && groupe?.sousOptions) {
+      const cleDetail = cleSous(cle);
+      suivante[cleDetail] = (selection[cleDetail] ?? []).filter((v) => !v.startsWith(`${option}--`));
+    }
+    appliquer(suivante);
+  };
+
+  // Cocher une sous-catégorie affine la recherche : sa catégorie entière n'est plus cochée.
+  const basculerSous = (cle: string, option: string, valeur: string) => {
+    const cleDetail = cleSous(cle);
+    const cochees = selection[cleDetail] ?? [];
+    const coche = !cochees.includes(valeur);
+    const suivante = { ...selection, [cleDetail]: coche ? [...cochees, valeur] : cochees.filter((v) => v !== valeur) };
+    if (coche) suivante[cle] = (selection[cle] ?? []).filter((o) => o !== option);
+    appliquer(suivante);
   };
 
   const appliquerPrix = (formulaire: HTMLFormElement) => {
@@ -87,15 +116,52 @@ export default function FilterPanel({ chemin, groupes, etat }: Props) {
             </div>
             {groupe.options.map((option) => {
               const valeur = slugifier(option);
-              return (
+              const sous = groupe.sousOptions?.[option] ?? [];
+              const caseOption = (
                 <label key={valeur} className={s.filterOption}>
                   <input
                     type="checkbox"
                     checked={(selection[groupe.cle] ?? []).includes(valeur)}
-                    onChange={() => basculer(groupe.cle, valeur)}
+                    onChange={() => basculer(groupe.cle, valeur, groupe)}
                   />
                   {option}
                 </label>
+              );
+              if (sous.length === 0) return caseOption;
+
+              const cleDetail = cleSous(groupe.cle);
+              const valeursSous = sous.map((precision) => valeurSous(option, precision));
+              const deplie =
+                deplies.has(valeur) || valeursSous.some((v) => (selection[cleDetail] ?? []).includes(v));
+              return (
+                <div key={valeur} className={s.filterBranche}>
+                  <div className={s.filterOptionLigne}>
+                    {caseOption}
+                    <button
+                      type="button"
+                      className={s.filterDeplier}
+                      aria-expanded={deplie}
+                      aria-label={`${deplie ? "Masquer" : "Afficher"} les sous-catégories de ${option}`}
+                      onClick={() => deplier(valeur)}
+                    >
+                      <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                  </div>
+                  {deplie && (
+                    <div className={s.filterSous}>
+                      {sous.map((precision, i) => (
+                        <label key={valeursSous[i]} className={s.filterOption}>
+                          <input
+                            type="checkbox"
+                            checked={(selection[cleDetail] ?? []).includes(valeursSous[i])}
+                            onChange={() => basculerSous(groupe.cle, valeur, valeursSous[i])}
+                          />
+                          {precision}
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>

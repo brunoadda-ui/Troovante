@@ -6,6 +6,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import f from "@/components/ui/form.module.css";
 import { listesDeClassement } from "@/lib/depot";
+import { cleSous } from "@/lib/filtres";
 import type { GroupeFiltres } from "@/lib/types";
 import { publierDepot, type EtatAction } from "../../../actions";
 import s from "../../../admin.module.css";
@@ -30,6 +31,8 @@ type Props = {
   initiale: FicheInitiale;
   univers: { slug: string; nom: string; filtres: GroupeFiltres[] }[];
   photos: { chemin: string; lien?: string; situation: boolean; cochee: boolean }[];
+  /** Nom public du vendeur, pour un dépôt de l'espace vendeur : il remplace la saisie du marchand. */
+  vendeur?: string;
 };
 
 const INITIAL: EtatAction = { statut: "initial" };
@@ -45,7 +48,7 @@ export const estRedirection = (probleme: unknown) =>
  * La fiche telle qu'elle paraîtra sur le site, préremplie avec la saisie du
  * professionnel. TROOVANTE la corrige, choisit les photos, puis publie.
  */
-export default function FichePublication({ depotId, initiale, univers, photos }: Props) {
+export default function FichePublication({ depotId, initiale, univers, photos, vendeur }: Props) {
   const [universSlug, setUniversSlug] = useState(initiale.universSlug);
   const [etat, setEtat] = useState<EtatAction>(INITIAL);
   const [enCours, demarrer] = useTransition();
@@ -123,6 +126,30 @@ export default function FichePublication({ depotId, initiale, univers, photos }:
               </label>
             ))}
           </div>
+          {groupe.sousOptions &&
+            groupe.options
+              .filter((option) => (groupe.sousOptions?.[option] ?? []).length > 0)
+              .map((option) => (
+                <div key={option} className={s.sousGroupe}>
+                  <span className={s.sousGroupeLabel}>{option} :</span>
+                  <div className={s.options}>
+                    {(groupe.sousOptions?.[option] ?? []).map((precision) => (
+                      <label key={precision} className={s.option}>
+                        <input
+                          type="checkbox"
+                          name={`attribut:${cleSous(groupe.cle)}`}
+                          value={`${option}||${precision}`}
+                          defaultChecked={
+                            choixDuPro[groupe.cle]?.includes(option) &&
+                            choixDuPro[cleSous(groupe.cle)]?.includes(precision)
+                          }
+                        />
+                        {precision}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
         </fieldset>
       ))}
 
@@ -153,6 +180,11 @@ export default function FichePublication({ depotId, initiale, univers, photos }:
         <textarea name="etat" rows={3} maxLength={2000} defaultValue={initiale.etat} />
       </label>
 
+      {vendeur ? (
+        <p className={s.muted}>
+          Publié au nom de « {vendeur} », le nom public du vendeur (modifiable depuis sa fiche, menu Vendeurs).
+        </p>
+      ) : (
       <div className={s.row2}>
         <label className={f.field}>
           Nom public du marchand ou du créateur
@@ -166,6 +198,7 @@ export default function FichePublication({ depotId, initiale, univers, photos }:
           <input type="text" name="marchand_ville" maxLength={120} defaultValue={initiale.marchandVille} />
         </label>
       </div>
+      )}
 
       <fieldset className={s.group}>
         <legend className={s.groupLabel}>

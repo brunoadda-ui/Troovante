@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Camera, Gem, Package, Percent, Ruler, ScrollText, Tag } from "lucide-react";
+import { Camera, Handshake, Package, Ruler, ScrollText, Tag, Ticket } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { lienTelephone, site } from "@/data/site";
+import { LIEN_CONNEXION_VENDEUR } from "@/lib/liensVendeur";
 import s from "./espace.module.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,6 @@ export const metadata: Metadata = {
     "Marchands et créateurs : déposez vos objets sur TROOVANTE. Nous retouchons les photos et publions la fiche, avec une mise en situation si vous le souhaitez.",
 };
 
-const LIEN_DEPOT = "/espace-professionnel/deposer";
 
 const PUBLICS = [
   {
@@ -30,7 +30,7 @@ const ETAPES = [
     num: "1",
     titre: "Vous déposez l’objet",
     texte:
-      "Quelques photos prises avec votre téléphone, les dimensions, le prix souhaité et ce que vous savez de la pièce. Le formulaire se remplit en quelques minutes, sans création de compte.",
+      "Quelques photos prises avec votre téléphone, les dimensions, le prix souhaité et ce que vous savez de la pièce. Depuis votre espace vendeur, le formulaire se remplit en quelques minutes.",
   },
   {
     num: "2",
@@ -48,21 +48,21 @@ const ETAPES = [
     num: "4",
     titre: "L’objet est en ligne",
     texte:
-      "Il rejoint le catalogue TROOVANTE. À la vente, vous emballez et expédiez la pièce à l’acheteur.",
+      "Il rejoint le catalogue TROOVANTE. Les acheteurs intéressés vous contactent, et vous expédiez la pièce à la vente.",
   },
 ];
 
 const CONDITIONS = [
   {
-    Icone: Percent,
-    titre: "5 % à la vente, rien avant",
-    texte: "Ni frais d’inscription ni abonnement. Notre commission de 5 % n’est prélevée que si l’objet est vendu.",
+    Icone: Ticket,
+    titre: "Un ticket par objet",
+    texte:
+      "Un ticket met un objet en ligne jusqu’à sa vente. Il n’est décompté qu’à la publication : un objet refusé ne vous coûte rien. Aucune commission sur la vente.",
   },
   {
-    Icone: Gem,
-    titre: "Une exclusivité",
-    texte:
-      "Tant qu’il est en ligne chez nous, l’objet n’est proposé à la vente nulle part ailleurs. C’est la promesse que nous faisons aux acheteurs.",
+    Icone: Handshake,
+    titre: "Vous vendez en direct",
+    texte: "Les acheteurs intéressés par un objet vous contactent : vous concluez la vente directement avec eux.",
   },
   {
     Icone: Package,
@@ -99,8 +99,8 @@ export default function PageEspaceProfessionnel() {
             de la fiche et de la mise en ligne, avec une mise en situation si vous le souhaitez.
           </p>
           <div className={s.heroActions}>
-            <Button href={LIEN_DEPOT} size="lg">
-              Déposer un objet
+            <Button href={LIEN_CONNEXION_VENDEUR} size="lg">
+              Accéder à mon espace vendeur
             </Button>
           </div>
         </div>
@@ -164,9 +164,9 @@ export default function PageEspaceProfessionnel() {
       <section className={`container ${s.section} ${s.sectionLast}`}>
         <div className={s.cta}>
           <div className={s.ctaText}>
-            <h2 className={s.ctaTitle}>Un premier objet à nous confier ?</h2>
+            <h2 className={s.ctaTitle}>Vous souhaitez vendre sur TROOVANTE ?</h2>
             <p className={s.ctaLead}>
-              Le dépôt se fait en ligne, en quelques minutes. Une question avant de vous lancer ? Appelez-nous au{" "}
+              L’espace vendeur est ouvert sur invitation. Pour recevoir votre code d’accès, appelez-nous au{" "}
               <a href={lienTelephone(site.telephone)} className={s.ctaLink}>
                 {site.telephone}
               </a>{" "}
@@ -178,8 +178,8 @@ export default function PageEspaceProfessionnel() {
             </p>
           </div>
           <div>
-            <Button href={LIEN_DEPOT} variant="inverse" size="lg">
-              Déposer un objet
+            <Button href={LIEN_CONNEXION_VENDEUR} variant="inverse" size="lg">
+              J’ai déjà un code
             </Button>
           </div>
         </div>

@@ -5,6 +5,11 @@ export type GroupeFiltres = {
   cle: string;
   label: string;
   options: string[];
+  /**
+   * Sous-catégories, rangées sous l'option qu'elles précisent :
+   * { "Peinture": ["Huile", "Acrylique"] }. Une option absente n'en a pas.
+   */
+  sousOptions?: Record<string, string[]>;
 };
 
 /** Raccourci illustré vers une option de filtre, en haut d'une page univers. */

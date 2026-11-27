@@ -135,6 +135,49 @@
   accent-color: var(--ink);
 }
 
+/* Catégorie avec sous-catégories : la case, la flèche pour déplier, puis la liste en retrait. */
+.filterBranche {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.filterOptionLigne {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.filterDeplier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.filterDeplier svg {
+  transition: transform 0.2s ease;
+}
+
+.filterDeplier[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.filterSous {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-left: 28px;
+}
+
 .priceRow {
   display: flex;
   align-items: center;

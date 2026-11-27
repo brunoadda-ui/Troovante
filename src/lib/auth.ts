@@ -55,6 +55,8 @@ export const adminConnecte = cache(async (): Promise<{ email: string } | null> =
   const email = data.user.email?.toLowerCase();
   // Une adresse non confirmée ne prouve rien : n'importe qui peut la saisir à l'inscription.
   if (!email || !data.user.email_confirmed_at) return null;
+  // Un compte acheteur, créé par le visiteur lui-même, n'ouvre jamais l'espace privé.
+  if (data.user.app_metadata?.role === "acheteur") return null;
   return ADMINS.includes(email) ? { email } : null;
 });
 

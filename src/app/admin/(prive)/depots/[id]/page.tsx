@@ -11,12 +11,14 @@ import { formatPrix } from "@/lib/format";
 import { lienTelephone } from "@/data/site";
 import { DECORS, decorParDefaut, photoroomConfigure } from "@/lib/miseEnSituation";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { lireVendeur, nomPublic } from "@/lib/vendeurs";
 import { changerStatutDepot } from "../../../actions";
 import s from "../../../admin.module.css";
 import ActionsPhoto from "./ActionsPhoto";
 import AjoutPhotos from "./AjoutPhotos";
 import FichePublication from "./FichePublication";
 import RelanceSituation from "./RelanceSituation";
+import SupprimerDepot from "../SupprimerDepot";
 
 // La génération d'une mise en situation peut durer une minute.
 export const maxDuration = 120;
@@ -46,9 +48,10 @@ export default async function PageDepot({ params }: Props) {
   const depot = await lireDepot((await params).id);
   if (!depot) notFound();
 
-  const [liens, univers] = await Promise.all([
+  const [liens, univers, vendeur] = await Promise.all([
     liensPhotosPrivees([...depot.photosOrigine, ...depot.photosSituation]),
     getUnivers(),
+    depot.vendeurId ? lireVendeur(depot.vendeurId) : undefined,
   ]);
 
   // Pour un dépôt publié : l'adresse de sa fiche sur le site.
@@ -181,10 +184,17 @@ export default async function PageDepot({ params }: Props) {
               </div>
               <a href={`mailto:${depot.email}`}>{depot.email}</a>
               <a href={lienTelephone(depot.telephone)}>{depot.telephone}</a>
-              <div className={s.muted}>
-                Prix souhaité : {formatPrix(depot.prixSouhaite)} · Exclusivité acceptée · Coordonnées jamais affichées
-                sur le site
-              </div>
+              <div className={s.muted}>Prix souhaité : {formatPrix(depot.prixSouhaite)}</div>
+              {vendeur ? (
+                <div className={s.muted}>
+                  Vendeur <Link href={`/admin/vendeurs/${vendeur.id}`}>{nomPublic(vendeur)}</Link> ·{" "}
+                  {vendeur.compteTest
+                    ? "compte de test, tickets illimités"
+                    : `${vendeur.tickets} ticket${vendeur.tickets > 1 ? "s" : ""} (un sera décompté à la publication)`}
+                </div>
+              ) : (
+                <div className={s.muted}>Dépôt reçu avant l’espace vendeur : aucun ticket décompté.</div>
+              )}
             </div>
           </div>
         </div>
@@ -202,8 +212,8 @@ export default async function PageDepot({ params }: Props) {
                   </p>
                   <Button href={`/objets/${fiche.slug}`}>Voir la fiche</Button>
                   <p className={s.muted}>
-                    Pour la corriger ou la retirer du site, modifier la ligne dans la table « objets » de Supabase
-                    (statut « vendu » pour la retirer).
+                    Pour la corriger, modifier la ligne dans la table « objets » de Supabase. Pour la retirer du site,
+                    utiliser « Supprimer l’objet du site » plus bas.
                   </p>
                 </>
               ) : (
@@ -251,6 +261,7 @@ export default async function PageDepot({ params }: Props) {
                   marchandVille: depot.ville ?? "",
                 }}
                 univers={univers.map((u) => ({ slug: u.slug, nom: u.nom, filtres: u.filtres }))}
+                vendeur={vendeur ? nomPublic(vendeur) : undefined}
                 photos={[
                   // Seule la mise en situation la plus récente est cochée d'office.
                   ...depot.photosSituation.map((chemin, rang) => ({
@@ -278,6 +289,22 @@ export default async function PageDepot({ params }: Props) {
               </form>
             </>
           )}
+
+          <div className={s.zoneSuppression}>
+            <h2 className={s.subtitle}>{depot.statut === "publie" ? "Supprimer l’objet" : "Supprimer le dépôt"}</h2>
+            <p className={s.muted}>
+              {depot.statut === "publie"
+                ? "L’objet disparaît du site, des favoris des acheteurs et de cette liste, avec ses photos. Le ticket déjà décompté n’est pas rendu au vendeur."
+                : "Le dépôt et ses photos sont effacés. S’il venait de l’espace vendeur, le ticket réservé redevient disponible."}{" "}
+              Suppression définitive.
+            </p>
+            <SupprimerDepot
+              depotId={depot.id}
+              titre={depot.titre}
+              statut={depot.statut}
+              ensuite={depot.statut === "nouveau" ? "/admin" : `/admin?statut=${depot.statut}`}
+            />
+          </div>
         </div>
       </div>
     </div>

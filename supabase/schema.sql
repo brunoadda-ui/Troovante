@@ -40,9 +40,9 @@ create table if not exists public.objets (
   origine       text not null default '',
   signature     text,
   prix          integer not null check (prix >= 0),
-  -- brouillon → en_validation → publie → vendu (ou refuse)
+  -- brouillon → en_validation → publie → vendu (ou refuse, ou retire par son vendeur)
   statut        text not null default 'brouillon'
-                check (statut in ('brouillon', 'en_validation', 'publie', 'vendu', 'refuse')),
+                check (statut in ('brouillon', 'en_validation', 'publie', 'vendu', 'refuse', 'retire')),
   -- { "categories": ["Commode"], "epoque": ["XVIIIe siècle"] }
   attributs     jsonb not null default '{}',
   -- [{ "src": "…", "alt": "…" }] — la première photo est la photo principale
@@ -55,6 +55,11 @@ create table if not exists public.objets (
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
+
+-- Statut « retire » (objet retiré de la vente par son vendeur) : complète une base déjà installée.
+alter table public.objets drop constraint if exists objets_statut_check;
+alter table public.objets add constraint objets_statut_check
+  check (statut in ('brouillon', 'en_validation', 'publie', 'vendu', 'refuse', 'retire'));
 
 create index if not exists objets_univers_idx on public.objets (univers_slug);
 create index if not exists objets_marchand_idx on public.objets (marchand_id);
@@ -101,8 +106,8 @@ create table if not exists public.depots (
   profondeur_cm     numeric(7, 1) check (profondeur_cm > 0),
   poids_kg          numeric(7, 1) check (poids_kg > 0),
   prix_souhaite     integer not null check (prix_souhaite > 0),
-  -- L'engagement d'exclusivité doit avoir été coché
-  exclusivite       boolean not null check (exclusivite),
+  -- Ancien engagement d'exclusivité, abandonné le 2026-11-10 (gardé pour les anciens dépôts)
+  exclusivite       boolean not null default false,
   -- Photos reçues : chemins dans l'espace de stockage privé « depots »
   photos_origine    jsonb not null default '[]',
   -- Mises en situation générées par IA : chemins dans le même espace privé
@@ -121,6 +126,123 @@ create table if not exists public.depots (
 alter table public.depots add column if not exists attributs jsonb not null default '{}';
 
 create index if not exists depots_suivi_idx on public.depots (statut, created_at desc);
+
+-- L'exclusivité n'est plus demandée aux professionnels.
+alter table public.depots drop constraint if exists depots_exclusivite_check;
+alter table public.depots alter column exclusivite set default false;
+
+-- Un marchand « masqué » (vendeur désactivé ou compte de test) n'a plus d'objet visible sur le site.
+alter table public.marchands add column if not exists masque boolean not null default false;
+
+-- ---------- Les vendeurs (comptes de l'espace vendeur) ----------
+-- Table privée. Un vendeur se connecte avec son e-mail et un code d'accès
+-- personnel, créé par TROOVANTE : c'est le mot de passe de son compte
+-- Supabase (Authentication → Users), jamais conservé en clair ici.
+create table if not exists public.vendeurs (
+  id                uuid primary key default gen_random_uuid(),
+  user_id           uuid unique references auth.users (id) on delete set null,
+  -- Son nom public sur le site (fiches des objets, page boutique)
+  marchand_id       uuid unique references public.marchands (id) on delete set null,
+  profil            text not null check (profil in ('marchand', 'createur')),
+  nom               text not null,
+  societe           text,
+  email             text not null unique,
+  telephone         text not null,
+  ville             text,
+  -- Tickets restants : un ticket est décompté à la publication de chaque objet
+  tickets           integer not null default 0 check (tickets >= 0),
+  -- Compte de test : tickets illimités, objets invisibles du public
+  compte_test       boolean not null default false,
+  actif             boolean not null default true,
+  note_interne      text,
+  code_cree_le      timestamptz,
+  created_at        timestamptz not null default now()
+);
+
+alter table public.depots add column if not exists vendeur_id uuid references public.vendeurs (id) on delete set null;
+create index if not exists depots_vendeur_idx on public.depots (vendeur_id, statut);
+
+-- ---------- L'historique des tickets de chaque vendeur ----------
+create table if not exists public.tickets_mouvements (
+  id          uuid primary key default gen_random_uuid(),
+  vendeur_id  uuid not null references public.vendeurs (id) on delete cascade,
+  -- + pour un ajout, − pour un retrait
+  quantite    integer not null check (quantite <> 0),
+  -- offert : ajouté par TROOVANTE ; publication : décompté à la mise en ligne d'un objet ; correction : retiré à la main
+  motif       text not null check (motif in ('offert', 'publication', 'correction')),
+  depot_id    uuid references public.depots (id) on delete set null,
+  note        text,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists tickets_mouvements_vendeur_idx on public.tickets_mouvements (vendeur_id, created_at desc);
+
+-- Ajoute (ou retire) des tickets et note le mouvement, en une seule opération.
+-- Refuse de passer sous zéro (règle « tickets >= 0 » de la table vendeurs).
+create or replace function public.mouvement_tickets(
+  p_vendeur uuid,
+  p_quantite integer,
+  p_motif text,
+  p_depot uuid default null,
+  p_note text default null
+) returns integer
+language plpgsql
+set search_path = public
+as $$
+declare
+  solde integer;
+begin
+  update public.vendeurs set tickets = tickets + p_quantite where id = p_vendeur returning tickets into solde;
+  if not found then
+    raise exception 'Vendeur introuvable';
+  end if;
+  insert into public.tickets_mouvements (vendeur_id, quantite, motif, depot_id, note)
+  values (p_vendeur, p_quantite, p_motif, p_depot, p_note);
+  return solde;
+end;
+$$;
+
+revoke all on function public.mouvement_tickets(uuid, integer, text, uuid, text) from public, anon, authenticated;
+
+-- ---------- Les acheteurs (comptes de l'espace acheteur) ----------
+-- Table privée. Un acheteur crée lui-même son compte (e-mail + mot de passe,
+-- dans Supabase Authentication → Users) ; ses coordonnées sont rangées ici.
+create table if not exists public.acheteurs (
+  id                uuid primary key default gen_random_uuid(),
+  user_id           uuid unique references auth.users (id) on delete cascade,
+  prenom            text not null,
+  nom               text not null,
+  email             text not null unique,
+  telephone         text,
+  -- Acheteur professionnel (décorateur, architecte d'intérieur, marchand…)
+  professionnel     boolean not null default false,
+  societe           text,
+  siret             text,
+  -- Adresse de livraison (France seulement)
+  adresse           text,
+  complement        text,
+  code_postal       text,
+  ville             text,
+  actif             boolean not null default true,
+  -- Vrai une fois l'adresse e-mail confirmée par un lien (envoi d'e-mails à venir)
+  email_verifie     boolean not null default false,
+  cgu_acceptees_le  timestamptz,
+  created_at        timestamptz not null default now()
+);
+
+-- ---------- Les favoris des acheteurs connectés ----------
+create table if not exists public.favoris (
+  acheteur_id  uuid not null references public.acheteurs (id) on delete cascade,
+  objet_slug   text not null,
+  created_at   timestamptz not null default now(),
+  primary key (acheteur_id, objet_slug)
+);
+
+create index if not exists favoris_objet_idx on public.favoris (objet_slug);
+
+-- Une demande d'achat ou une question est désormais rattachée au compte de l'acheteur.
+alter table public.demandes add column if not exists acheteur_id uuid references public.acheteurs (id) on delete set null;
+create index if not exists demandes_acheteur_idx on public.demandes (acheteur_id, created_at desc);
 
 -- ---------- Le stockage des photos ----------
 -- « depots » : privé, photos telles qu'envoyées par les professionnels.
@@ -144,14 +266,60 @@ alter table public.marchands enable row level security;
 alter table public.objets    enable row level security;
 alter table public.demandes  enable row level security;
 alter table public.depots    enable row level security;
+alter table public.vendeurs  enable row level security;
+alter table public.tickets_mouvements enable row level security;
+alter table public.acheteurs enable row level security;
+alter table public.favoris   enable row level security;
 
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.univers, public.marchands, public.objets to anon, authenticated;
 grant insert on public.demandes to anon, authenticated;
-grant all on public.univers, public.marchands, public.objets, public.demandes, public.depots to service_role;
+grant all on public.univers, public.marchands, public.objets, public.demandes, public.depots,
+  public.vendeurs, public.tickets_mouvements, public.acheteurs, public.favoris to service_role;
+grant execute on function public.mouvement_tickets(uuid, integer, text, uuid, text) to service_role;
+
+-- Les objets d'un marchand masqué ne sont plus visibles : la règle est réécrite à chaque installation.
+drop policy if exists "Lecture publique des objets publiés" on public.objets;
+create policy "Lecture publique des objets publiés" on public.objets
+  for select to anon, authenticated
+  using (
+    statut = 'publie'
+    and not exists (select 1 from public.marchands m where m.id = objets.marchand_id and m.masque)
+  );
+
+-- Verrou supplémentaire : une règle « restrictive » s'ajoute à toutes les autres. Même si une
+-- autre règle de lecture existe sur « objets », le public ne voit jamais un objet non publié
+-- ou celui d'un marchand masqué.
+drop policy if exists "Jamais d'objet masqué ou non publié" on public.objets;
+create policy "Jamais d'objet masqué ou non publié" on public.objets
+  as restrictive
+  for select to anon, authenticated
+  using (
+    statut = 'publie'
+    and not exists (select 1 from public.marchands m where m.id = objets.marchand_id and m.masque)
+  );
+
+-- Un visiteur sans compte ne peut déposer qu'une demande de rappel. Les achats et les questions
+-- passent par le serveur du site, qui vérifie le compte acheteur. Règle réécrite à chaque installation.
+drop policy if exists "Dépôt public des demandes" on public.demandes;
+create policy "Dépôt public des demandes" on public.demandes
+  for insert to anon, authenticated
+  with check (statut = 'nouvelle' and type = 'rappel' and acheteur_id is null);
+
+-- Verrou supplémentaire : une règle « restrictive » s'ajoute à toutes les autres. Même si une
+-- autre règle d'ajout existe sur « demandes », le public ne peut déposer qu'une demande de rappel.
+drop policy if exists "Jamais de demande d'achat sans compte" on public.demandes;
+create policy "Jamais de demande d'achat sans compte" on public.demandes
+  as restrictive
+  for insert to anon, authenticated
+  with check (statut = 'nouvelle' and type = 'rappel' and acheteur_id is null);
+
+create index if not exists demandes_objet_idx on public.demandes (objet_id, created_at desc);
 
 -- Chaque règle n'est créée que si elle n'existe pas déjà. Aucune règle n'est
--- écrite pour « depots » : sans règle, la table reste fermée aux visiteurs.
+-- écrite pour « depots », « vendeurs », « tickets_mouvements », « acheteurs » et
+-- « favoris » : sans règle,
+-- ces tables restent fermées aux visiteurs.
 do $$
 begin
   if not exists (select 1 from pg_policies where schemaname = 'public' and policyname = 'Lecture publique des univers') then
@@ -164,13 +332,4 @@ begin
       for select to anon, authenticated using (true);
   end if;
 
-  if not exists (select 1 from pg_policies where schemaname = 'public' and policyname = 'Lecture publique des objets publiés') then
-    create policy "Lecture publique des objets publiés" on public.objets
-      for select to anon, authenticated using (statut = 'publie');
-  end if;
-
-  if not exists (select 1 from pg_policies where schemaname = 'public' and policyname = 'Dépôt public des demandes') then
-    create policy "Dépôt public des demandes" on public.demandes
-      for insert to anon, authenticated with check (statut = 'nouvelle');
-  end if;
 end $$;

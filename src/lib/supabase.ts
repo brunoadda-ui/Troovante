@@ -16,6 +16,15 @@ function adresseProjet(brut: string | undefined): string | undefined {
 export const urlSupabase = adresseProjet(process.env.NEXT_PUBLIC_SUPABASE_URL);
 export const cleSupabase = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || undefined;
 
+/**
+ * Nom du cookie de session de l'espace vendeur. Celui de l'espace privé
+ * (/admin) garde le nom par défaut : on peut être connecté aux deux à la fois.
+ */
+export const COOKIE_VENDEUR = "sb-troovante-vendeur";
+
+/** Nom du cookie de session des acheteurs (le reste du site public). */
+export const COOKIE_ACHETEUR = "sb-troovante-acheteur";
+
 /** Vrai dès que les deux réglages de `.env.local` sont renseignés. */
 export const supabaseConfigure = Boolean(urlSupabase && cleSupabase);
 

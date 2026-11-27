@@ -22,7 +22,7 @@ type LigneUnivers = {
   intro: string;
   image: string | null;
   tuiles: Univers["tuiles"] | null;
-  filtres: { label: string; options: string[] }[] | null;
+  filtres: { label: string; options: string[]; sousOptions?: Record<string, string[]> }[] | null;
 };
 
 type LigneMarchand = {
@@ -32,6 +32,8 @@ type LigneMarchand = {
   ville: string | null;
   region: string | null;
   presentation: string | null;
+  /** Absent tant que supabase/installation.sql n'a pas été relancé. */
+  masque?: boolean | null;
 };
 
 type LigneObjet = {
@@ -66,7 +68,7 @@ async function lireSupabase(): Promise<{ univers: Univers[]; marchands: Marchand
   const base = supabase();
   const [univers, marchands, objets] = await Promise.all([
     base.from("univers").select("*").order("position"),
-    base.from("marchands").select("id, slug, nom, ville, region, presentation"),
+    base.from("marchands").select("id, slug, nom, ville, region, presentation, masque"),
     base.from("objets").select("*").eq("statut", "publie").order("publie_le", { ascending: false }),
   ]);
 
@@ -82,6 +84,12 @@ async function lireSupabase(): Promise<{ univers: Univers[]; marchands: Marchand
     throw new Error(`Lecture du catalogue impossible (Supabase) : ${erreur.message}`);
   }
 
+  // Vendeur désactivé ou compte de test : ni lui ni ses objets n'apparaissent sur le site.
+  // La base les cache déjà au public ; ce filtre est une seconde sécurité.
+  const masques = new Set((marchands.data as LigneMarchand[]).filter((m) => m.masque).map((m) => m.id));
+  const marchandsVisibles = (marchands.data as LigneMarchand[]).filter((m) => !m.masque);
+  const objetsVisibles = (objets.data as LigneObjet[]).filter((o) => !o.marchand_id || !masques.has(o.marchand_id));
+
   return {
     univers: (univers.data as LigneUnivers[]).map((u) => ({
       slug: u.slug,
@@ -91,9 +99,14 @@ async function lireSupabase(): Promise<{ univers: Univers[]; marchands: Marchand
       intro: u.intro,
       image: u.image ?? undefined,
       tuiles: u.tuiles ?? [],
-      filtres: (u.filtres ?? []).map((g) => ({ cle: slugifier(g.label), label: g.label, options: g.options })),
+      filtres: (u.filtres ?? []).map((g) => ({
+        cle: slugifier(g.label),
+        label: g.label,
+        options: g.options,
+        ...(g.sousOptions ? { sousOptions: g.sousOptions } : {}),
+      })),
     })),
-    marchands: (marchands.data as LigneMarchand[]).map((m) => ({
+    marchands: marchandsVisibles.map((m) => ({
       id: m.id,
       slug: m.slug,
       nom: m.nom,
@@ -101,7 +114,7 @@ async function lireSupabase(): Promise<{ univers: Univers[]; marchands: Marchand
       region: m.region ?? undefined,
       presentation: m.presentation ?? undefined,
     })),
-    objets: (objets.data as LigneObjet[]).map((o) => ({
+    objets: objetsVisibles.map((o) => ({
       id: o.id,
       slug: o.slug,
       universSlug: o.univers_slug,

@@ -1,17 +1,20 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ADMINS, LIEN_CONNEXION, clientSession, connexionConfiguree, exigerAdmin } from "@/lib/auth";
 import { getUnivers } from "@/lib/catalogue";
 import { STOCKAGE_DEPOTS, STOCKAGE_PHOTOS } from "@/lib/depot";
 import { lireDepot } from "@/lib/depots";
-import { lireEntier } from "@/lib/filtres";
+import { cleSous, lireEntier } from "@/lib/filtres";
 import { mettreEnSituation } from "@/lib/miseEnSituation";
 import { confirmerAjout, mettreEnPrincipale, preparerAjout, supprimerPhoto } from "@/lib/photosDepot";
 import { slugifier } from "@/lib/slug";
+import { supprimerDepotEtObjet, type ResultatSuppression } from "@/lib/suppressionDepot";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import type { PhotoObjet } from "@/lib/types";
+import { bougerTickets, lireVendeur, nomPublic } from "@/lib/vendeurs";
 
 export type EtatAction = { statut: "initial" } | { statut: "erreur"; message: string };
 
@@ -83,6 +86,12 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
   if (!depot) return erreur("Ce dépôt est introuvable.");
   if (depot.statut === "publie") return erreur("Ce dépôt est déjà publié.");
 
+  // Dépôt de l'espace vendeur : la publication décompte un ticket (sauf compte de test).
+  const vendeur = depot.vendeurId ? await lireVendeur(depot.vendeurId) : undefined;
+  if (vendeur && !vendeur.compteTest && vendeur.tickets < 1) {
+    return erreur("Ce vendeur n’a plus de ticket. Ajoutez-en depuis sa fiche (menu Vendeurs), puis publiez.");
+  }
+
   const nom = champ(formulaire, "nom", 160);
   const universSlug = champ(formulaire, "univers", 80);
   const origine = champ(formulaire, "origine", 200);
@@ -91,8 +100,9 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
   const dimensions = champ(formulaire, "dimensions", 400);
   const etat = champ(formulaire, "etat", 2000);
   const prix = lireEntier(champ(formulaire, "prix", 12));
-  const marchandNom = champ(formulaire, "marchand_nom", 160);
-  const marchandVille = champ(formulaire, "marchand_ville", 120);
+  // Le nom public d'un vendeur est celui de son compte ; sinon, celui saisi dans la fiche.
+  const marchandNom = vendeur ? nomPublic(vendeur) : champ(formulaire, "marchand_nom", 160);
+  const marchandVille = vendeur ? (vendeur.ville ?? "") : champ(formulaire, "marchand_ville", 120);
 
   if (!nom) return erreur("Donnez un nom à l’objet.");
   if (!origine) return erreur("Indiquez l’époque et l’origine.");
@@ -107,7 +117,18 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
   for (const groupe of univers.filtres) {
     const cochees = formulaire.getAll(`attribut:${groupe.cle}`).map(String);
     const valides = groupe.options.filter((option) => cochees.includes(option));
+
+    // Précisions (sous-catégories) : « Peinture||Huile ». Une précision cochée vaut aussi pour sa catégorie.
+    const precisions: string[] = [];
+    for (const valeur of formulaire.getAll(`attribut:${cleSous(groupe.cle)}`).map(String)) {
+      const [option, precision] = valeur.split("||");
+      if (!groupe.sousOptions?.[option]?.includes(precision)) continue;
+      if (!valides.includes(option)) valides.push(option);
+      if (!precisions.includes(precision)) precisions.push(precision);
+    }
+
     if (valides.length > 0) attributs[groupe.cle] = valides;
+    if (precisions.length > 0) attributs[cleSous(groupe.cle)] = precisions;
   }
 
   // Photos retenues : uniquement parmi celles du dépôt, mises en situation en tête.
@@ -128,12 +149,15 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
   let slug = racine;
   for (let numero = 2; dejaPris.has(slug); numero++) slug = `${racine}-${numero}`;
 
-  // Marchand (ou créateur) : repris s'il existe déjà, créé sinon.
-  const marchandSlug = slugifier(marchandNom);
-  const existant = await base.from("marchands").select("id").eq("slug", marchandSlug).maybeSingle();
-  if (existant.error) return erreur(`Lecture des marchands impossible : ${existant.error.message}`);
-  let marchandId = existant.data?.id as string | undefined;
+  // Marchand (ou créateur) : celui du vendeur, ou repris s'il existe déjà, ou créé.
+  let marchandId = vendeur?.marchandId;
   if (!marchandId) {
+    const existant = await base.from("marchands").select("id").eq("slug", slugifier(marchandNom)).maybeSingle();
+    if (existant.error) return erreur(`Lecture des marchands impossible : ${existant.error.message}`);
+    marchandId = existant.data?.id as string | undefined;
+  }
+  if (!marchandId) {
+    const marchandSlug = slugifier(marchandNom);
     const cree = await base
       .from("marchands")
       .insert({ slug: marchandSlug, nom: marchandNom, ville: marchandVille || null })
@@ -184,6 +208,11 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
   const suivi = await base.from("depots").update({ statut: "publie", objet_id: objetId }).eq("id", depot.id);
   if (suivi.error) {
     return erreur(`La fiche est en ligne, mais le dépôt n’a pas pu être marqué comme publié : ${suivi.error.message}`);
+  }
+
+  if (vendeur && !vendeur.compteTest) {
+    const debit = await bougerTickets(vendeur.id, -1, "publication", { depotId: depot.id });
+    if (!debit.ok) return erreur(`La fiche est en ligne, mais le ticket n’a pas pu être décompté : ${debit.message}`);
   }
 
   return { statut: "publie" };
@@ -243,4 +272,17 @@ export async function changerStatutDepot(formulaire: FormData) {
   if (error) throw new Error(`Mise à jour du dépôt impossible : ${error.message}`);
 
   redirect(statut === "refuse" ? "/admin" : `/admin/depots/${depot.id}`);
+}
+
+/**
+ * Supprime définitivement un dépôt (en attente, refusé ou publié) et, s'il est publié,
+ * l'objet en ligne. Le ticket déjà décompté d'un objet publié n'est pas rendu.
+ */
+export async function supprimerDepot(depotId: string): Promise<ResultatSuppression> {
+  await exigerAdmin();
+
+  const resultat = await supprimerDepotEtObjet(String(depotId).slice(0, 40));
+  // Listes de l'administration, de l'espace vendeur et pages publiques (accueil, univers, fiche).
+  revalidatePath("/", "layout");
+  return resultat;
 }

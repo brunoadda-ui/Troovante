@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 /**
  * Les favoris sont gardés dans le navigateur du visiteur (pas de compte
  * nécessaire) : une simple liste de slugs d'objets, la plus récente en tête.
+ * Un acheteur connecté les retrouve en plus dans son compte, sur tous ses appareils.
  */
 
 const CLE = "troovante:favoris";
@@ -60,13 +61,32 @@ export function useEstMonte(): boolean {
   );
 }
 
-export function basculerFavori(slug: string) {
-  const liste = lire();
-  const suivante = liste.includes(slug) ? liste.filter((s) => s !== slug) : [slug, ...liste].slice(0, MAXIMUM);
+/**
+ * Quand un acheteur est connecté, chaque changement est aussi enregistré dans
+ * son compte (branché par `src/lib/compteClient.ts`).
+ */
+let synchro: ((slug: string, actif: boolean) => void) | null = null;
+
+export function brancherSynchro(fonction: ((slug: string, actif: boolean) => void) | null) {
+  synchro = fonction;
+}
+
+/** La liste actuelle, hors React. */
+export const favorisActuels = (): string[] => lire();
+
+/** Remplace toute la liste (reprise des favoris du compte, déconnexion). */
+export function ecrireFavoris(liste: string[]) {
   try {
-    window.localStorage.setItem(CLE, JSON.stringify(suivante));
+    window.localStorage.setItem(CLE, JSON.stringify(liste.slice(0, MAXIMUM)));
   } catch {
     return;
   }
   window.dispatchEvent(new Event(EVENEMENT));
+}
+
+export function basculerFavori(slug: string) {
+  const liste = lire();
+  const actif = !liste.includes(slug);
+  ecrireFavoris(actif ? [slug, ...liste] : liste.filter((s) => s !== slug));
+  synchro?.(slug, actif);
 }

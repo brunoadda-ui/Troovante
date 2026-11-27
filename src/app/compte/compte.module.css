@@ -1,0 +1,212 @@
+/* Espace acheteur : inscription, connexion et « Mon compte ». Même design system que le site. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-section);
+}
+
+.title {
+  margin: 0;
+  font: var(--weight-medium) clamp(36px, 3.4vw, 54px) / 1.05 var(--font-campaign);
+  text-wrap: pretty;
+}
+
+.lead {
+  margin: 0;
+  max-width: 640px;
+  font: var(--type-body-md);
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.muted {
+  margin: 0;
+  font: var(--type-caption-md);
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.muted a,
+.lead a,
+.lien {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Connexion et inscription ---------- */
+
+.acces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 100%;
+  max-width: 480px;
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.deuxColonnes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-md);
+}
+
+.pro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--soft-cloud);
+}
+
+.separateur {
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--hairline);
+}
+
+/* ---------- Mon compte ---------- */
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md) var(--space-xl);
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-section) var(--space-xxl, 64px);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.h2 {
+  margin: 0;
+  font: var(--type-heading-lg);
+}
+
+.encart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  border: 1px solid var(--hairline);
+}
+
+.succes {
+  margin: 0;
+  font: var(--type-caption-md);
+  color: var(--ink);
+}
+
+.boutonTexte {
+  align-self: flex-start;
+  padding: 0;
+  font: var(--type-caption-md);
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.boutonTexte:disabled {
+  color: var(--mute);
+  cursor: default;
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ligneTitre {
+  font: var(--type-body-strong);
+}
+
+.ligneTitre a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.danger {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--hairline);
+}
+
+/* ---------- Conditions d'utilisation ---------- */
+
+.texte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: 760px;
+  font: var(--type-body-md);
+  color: var(--charcoal);
+}
+
+.texte h2 {
+  margin: var(--space-lg) 0 0;
+  font: var(--type-heading-md, var(--type-heading-lg));
+  color: var(--ink);
+}
+
+.texte p,
+.texte ul {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.texte ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-left: 1.2em;
+}
+
+@media (max-width: 960px) {
+  .grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .deuxColonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

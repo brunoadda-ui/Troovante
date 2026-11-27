@@ -8,15 +8,14 @@
  * ses imports doivent donc rester relatifs, avec l'extension « .ts ».
  */
 import { slugifier } from "../lib/slug.ts";
-import type { GroupeFiltres, Marchand, Objet, Tuile, Univers } from "../lib/types.ts";
+import type { GroupeFiltres, Marchand, Objet, Univers } from "../lib/types.ts";
 
 const groupe = (label: string, options: string[]): GroupeFiltres => ({ cle: slugifier(label), label, options });
 
-const tuile = (label: string, groupeLabel: string, option: string, image?: string): Tuile => ({
-  label,
-  groupe: slugifier(groupeLabel),
-  option,
-  image,
+/** Groupe dont chaque option a ses sous-catégories : { "Peinture": ["Huile", …] }. */
+const groupeAvecSous = (label: string, arbre: Record<string, string[]>): GroupeFiltres => ({
+  ...groupe(label, Object.keys(arbre)),
+  sousOptions: Object.fromEntries(Object.entries(arbre).filter(([, sous]) => sous.length > 0)),
 });
 
 export const demoUnivers: Univers[] = [
@@ -28,22 +27,25 @@ export const demoUnivers: Univers[] = [
     intro:
       "Commodes estampillées, buffets de campagne, bergères et guéridons : du XVIIIe siècle aux éditions des années 60. Chaque meuble a été vu, daté et vérifié chez le marchand avant d’arriver ici.",
     image: "/images/univers/mobilier-enfilade.webp",
-    tuiles: [
-      tuile("Commode", "Catégories", "Commode", "/images/objets/commode-louis-xv-1.webp"),
-      tuile("Fauteuil", "Catégories", "Fauteuil & bergère"),
-      tuile("Table", "Catégories", "Table & guéridon"),
-      tuile("Miroirs", "Catégories", "Miroirs"),
-    ],
+    tuiles: [],
     filtres: [
       groupe("Catégories", [
-        "Commode",
-        "Buffet & enfilade",
-        "Table & guéridon",
-        "Fauteuil & bergère",
+        "Banc & banquette",
+        "Bureau, secrétaire & coiffeuse",
+        "Canapé",
         "Chaise",
-        "Bibliothèque",
-        "Secrétaire",
-        "Miroirs",
+        "Claustra & paravent",
+        "Commode",
+        "Fauteuil & bergère",
+        "Lit & tête de lit",
+        "Meuble d’atelier",
+        "Meuble de rangement",
+        "Meuble de salle de bains",
+        "Miroir",
+        "Portemanteau",
+        "Pouf",
+        "Table & guéridon",
+        "Tabouret",
       ]),
       groupe("Style", [
         "Art déco",
@@ -73,12 +75,7 @@ export const demoUnivers: Univers[] = [
     intro:
       "Lustres à pampilles, appliques en opaline, suspensions de designers italiens. Toutes nos pièces sont refaites aux normes électriques actuelles par notre atelier avant expédition.",
     image: "/images/univers/luminaires.webp",
-    tuiles: [
-      tuile("Lampe à poser", "Catégories", "Lampe à poser"),
-      tuile("Applique", "Catégories", "Applique"),
-      tuile("Suspension", "Catégories", "Suspension"),
-      tuile("Plafonnier", "Catégories", "Plafonnier"),
-    ],
+    tuiles: [],
     filtres: [
       groupe("Catégories", [
         "Abat-jour",
@@ -90,6 +87,7 @@ export const demoUnivers: Univers[] = [
         "Suspension",
       ]),
       groupe("Matière", ["Laiton", "Opaline", "Cristal", "Rotin", "Verre soufflé"]),
+      groupe("Style", ["Art déco", "Art nouveau", "Classique", "Contemporain", "Design", "Industriel", "Napoléon III", "Rustique", "Scandinave", "Space age"]),
     ],
   },
   {
@@ -100,12 +98,7 @@ export const demoUnivers: Univers[] = [
     intro:
       "Services en faïence, verres taillés, argenterie poinçonnée et ménagères complètes. Nous vérifions le nombre de pièces, les poinçons et l’état de chaque ensemble avant la mise en ligne.",
     image: "/images/univers/arts-de-la-table.webp",
-    tuiles: [
-      tuile("Service", "Catégories", "Assiette & service"),
-      tuile("Verrerie", "Catégories", "Verre & carafe"),
-      tuile("Argenterie", "Catégories", "Argenterie"),
-      tuile("Faïence", "Matière", "Faïence"),
-    ],
+    tuiles: [],
     filtres: [
       groupe("Catégories", [
         "Assiette & service",
@@ -116,6 +109,29 @@ export const demoUnivers: Univers[] = [
         "Ménagère",
       ]),
       groupe("Matière", ["Faïence", "Porcelaine", "Cristal", "Argent massif", "Métal argenté"]),
+      groupe("Style", ["Art déco", "Art nouveau", "Bistrot", "Campagne", "Classique", "Contemporain", "Design", "Napoléon III", "Scandinave"]),
+    ],
+  },
+  {
+    slug: "decoration",
+    nom: "Décoration",
+    titre: "Décoration",
+    accroche: "Les détails qui font une maison",
+    intro:
+      "Vases, bougeoirs, tapis, cadres et objets chinés : tout ce qui habille une pièce et lui donne son caractère. Chaque pièce est choisie chez le marchand pour son allure et son état.",
+    tuiles: [],
+    filtres: [
+      groupe("Catégories", [
+        "Vases & cache-pots",
+        "Bougeoirs & photophores",
+        "Statuettes & objets décoratifs",
+        "Cadres & porte-photos",
+        "Pendules & horloges",
+        "Décoration murale",
+        "Tapis",
+        "Paniers & boîtes",
+      ]),
+      groupe("Style", ["Art déco", "Art nouveau", "Artisanat du monde", "Bohème", "Classique", "Contemporain", "Design", "Industriel", "Napoléon III", "Rustique", "Scandinave"]),
     ],
   },
   {
@@ -126,21 +142,21 @@ export const demoUnivers: Univers[] = [
     intro:
       "Huiles sur toile, aquarelles, dessins et gravures anciennes. Chaque œuvre est vendue avec ce que nous savons de sa provenance, sans jamais forcer une attribution.",
     image: "/images/univers/galerie.webp",
-    tuiles: [
-      tuile("Huile sur toile", "Catégories", "Huile sur toile"),
-      tuile("Aquarelle", "Catégories", "Aquarelle & dessin"),
-      tuile("Gravure", "Catégories", "Gravure & estampe"),
-      tuile("Photographie", "Catégories", "Photographie"),
-    ],
+    tuiles: [],
     filtres: [
-      groupe("Catégories", [
-        "Huile sur toile",
-        "Aquarelle & dessin",
-        "Gravure & estampe",
-        "Photographie",
-        "Cadre ancien",
-      ]),
+      groupeAvecSous("Catégories", {
+        Peinture: ["Huile", "Acrylique", "Aquarelle", "Gouache", "Encre", "Pastel"],
+        "Dessin et illustration": ["Crayon", "Fusain", "Encre", "Illustration", "BD", "Carnet"],
+        Sculpture: ["Bronze", "Bois", "Pierre", "Céramique", "Métal", "Résine", "Terre cuite"],
+        Photographie: ["Argentique", "Numérique", "Noir et blanc", "Portrait", "Paysage", "Architecture"],
+        "Estampe et gravure": ["Lithographie", "Sérigraphie", "Linogravure", "Gravure sur bois", "Affiche d’art"],
+        "Art numérique": ["Art généré", "NFT", "Animation", "Réalité augmentée", "Art génératif"],
+        "Techniques mixtes et collage": ["Assemblages", "Papiers découpés", "Œuvres hybrides"],
+        "Arts textiles et céramique": ["Tapisserie", "Broderie", "Porcelaine", "Grès", "Objets d’art"],
+        "Installation et vidéo": [],
+      }),
       groupe("Sujet", ["Paysage", "Portrait", "Nature morte", "Marine", "Abstraction"]),
+      groupe("Style", ["Abstrait", "Art naïf", "Contemporain", "Cubisme", "Expressionnisme", "Figuratif", "Impressionnisme", "Pop art", "Réalisme", "Surréalisme"]),
     ],
   },
   {
@@ -151,12 +167,7 @@ export const demoUnivers: Univers[] = [
     intro:
       "Ébénistes estampillés, verriers, céramistes et designers du XXe siècle. Nous ne retenons une attribution que si la signature, l’estampille ou la documentation la confirment — sinon nous écrivons « dans le goût de ».",
     image: "/images/univers/createurs.webp",
-    tuiles: [
-      tuile("Ébénistes", "Discipline", "Ébénisterie"),
-      tuile("Verriers", "Discipline", "Verrerie"),
-      tuile("Céramistes", "Discipline", "Céramique"),
-      tuile("Design XXe", "Discipline", "Mobilier design"),
-    ],
+    tuiles: [],
     filtres: [
       groupe("Créateurs", [
         "Pierre Roussel",
@@ -178,22 +189,16 @@ export const demoUnivers: Univers[] = [
     intro:
       "Instruments de marine, cabinets de curiosités, sculptures et objets d’atelier. Ce sont souvent nos pièces les plus rares : une seule chance de les voir passer.",
     image: "/images/univers/curiosites.webp",
-    tuiles: [
-      tuile("Sculpture", "Catégories", "Sculpture"),
-      tuile("Instrument", "Catégories", "Instrument scientifique"),
-      tuile("Horlogerie", "Catégories", "Horlogerie"),
-      tuile("Objet d’atelier", "Catégories", "Objet d’atelier"),
-    ],
+    tuiles: [],
     filtres: [
       groupe("Catégories", [
-        "Sculpture",
-        "Instrument scientifique",
-        "Marine",
-        "Taxidermie",
-        "Objet d’atelier",
-        "Horlogerie",
+        "Créations d’artistes",
+        "Cabinet de curiosités",
+        "Jouets anciens",
+        "Papeterie & petites attentions",
+        "Objets de vitrine",
+        "Vide grenier",
       ]),
-      groupe("Matière", ["Bronze", "Marbre", "Bois", "Laiton", "Porphyre"]),
     ],
   },
 ];
@@ -259,18 +264,18 @@ const bruts: Brut[] = [
     },
   ],
   ["mobilier", "Paire de fauteuils cabriolet en noyer", "France, XIXe siècle", "Atelier Marsan", 2200, { categories: ["Fauteuil & bergère"], style: ["Classique"] }],
-  ["mobilier", "Miroir à parecloses en bois doré", "Italie, vers 1880", "Galerie Sainte-Anne", 1450, { categories: ["Miroirs"], style: ["Classique"] }],
+  ["mobilier", "Miroir à parecloses en bois doré", "Italie, vers 1880", "Galerie Sainte-Anne", 1450, { categories: ["Miroir"], style: ["Classique"] }],
   ["luminaires", "Lustre à pampilles de cristal, huit feux", "France, vers 1900", "Galerie Sainte-Anne", 3100, { categories: ["Lustre"], matiere: ["Cristal"] }],
   ["mobilier", "Table basse à plateau de marbre, piètement tulipe", "Édition des années 1960", "Studio Milano", 2900, { categories: ["Table & guéridon"], style: ["Design"] }],
-  ["curiosites", "Ensemble de quatre colonnes en porphyre", "Italie, XIXe siècle", "Maison Delaunay", 2600, { categories: ["Sculpture"], matiere: ["Porphyre"] }],
+  ["curiosites", "Ensemble de quatre colonnes en porphyre", "Italie, XIXe siècle", "Maison Delaunay", 2600, { categories: ["Objets de vitrine"] }],
   ["mobilier", "Paravent en lamelles de bois courbé", "Milieu du XXe siècle", "Studio Nord", 950, { style: ["Design"] }],
-  ["mobilier", "Buffet en bois de rose marqueté d’attributs", "France, vers 1780", "Galerie Bertheau", 3400, { categories: ["Buffet & enfilade"], style: ["Classique"] }],
+  ["mobilier", "Buffet en bois de rose marqueté d’attributs", "France, vers 1780", "Galerie Bertheau", 3400, { categories: ["Meuble de rangement"], style: ["Classique"] }],
 
   // Mobilier
   ["mobilier", "Guéridon tripode en acajou et laiton", "France, vers 1830", "Maison Delaunay", 1150, { categories: ["Table & guéridon"], style: ["Classique"] }],
-  ["mobilier", "Enfilade en chêne cérusé, quatre portes", "France, vers 1955", "Atelier Marsan", 1890, { categories: ["Buffet & enfilade"], style: ["Design"] }],
+  ["mobilier", "Enfilade en chêne cérusé, quatre portes", "France, vers 1955", "Atelier Marsan", 1890, { categories: ["Meuble de rangement"], style: ["Design"] }],
   ["mobilier", "Table de salon en placage de bois de rose", "France, vers 1765", "Galerie Bertheau", 3900, { categories: ["Table & guéridon"], style: ["Classique"] }],
-  ["mobilier", "Trumeau Louis XVI en bois peint", "France, vers 1785", "Maison Delaunay", 2600, { categories: ["Miroirs"], style: ["Classique", "Louis XVI"] }],
+  ["mobilier", "Trumeau Louis XVI en bois peint", "France, vers 1785", "Maison Delaunay", 2600, { categories: ["Miroir"], style: ["Classique", "Louis XVI"] }],
   ["mobilier", "Commode en noyer à façade sinueuse", "Lyon, vers 1750", "Galerie Bertheau", 2700, { categories: ["Commode"], style: ["Classique"] }],
   ["mobilier", "Paire de bergères à oreilles", "France, fin XVIIIe", "Galerie Bertheau", 4100, { categories: ["Fauteuil & bergère"], style: ["Classique"] }],
 
@@ -294,14 +299,14 @@ const bruts: Brut[] = [
   ["arts-de-la-table", "Douze assiettes plates en faïence fine", "France, vers 1940", "Maison Tessier", 260, { categories: ["Assiette & service"], matiere: ["Faïence"] }],
 
   // Galerie
-  ["galerie", "Vue de port breton, huile sur toile", "France, vers 1910", "Galerie Sainte-Anne", 1450, { categories: ["Huile sur toile"], sujet: ["Marine"] }],
-  ["galerie", "Paysage de Provence, huile sur toile", "France, vers 1930", "Galerie Bertheau", 1800, { categories: ["Huile sur toile"], sujet: ["Paysage"] }],
-  ["galerie", "Marine au crépuscule, huile sur panneau", "France, XIXe siècle", "Maison Delaunay", 980, { categories: ["Huile sur toile"], sujet: ["Marine"] }],
-  ["galerie", "Bouquet de fleurs des champs, gouache", "France, vers 1940", "Galerie Sainte-Anne", 420, { categories: ["Aquarelle & dessin"], sujet: ["Nature morte"] }],
-  ["galerie", "Nature morte aux pivoines, aquarelle", "France, vers 1950", "Galerie Bertheau", 540, { categories: ["Aquarelle & dessin"], sujet: ["Nature morte"] }],
-  ["galerie", "Scène de marché, huile sur toile", "France, vers 1890", "Maison Delaunay", 2600, { categories: ["Huile sur toile"] }],
-  ["galerie", "Suite de quatre gravures botaniques", "Angleterre, vers 1850", "Galerie Sainte-Anne", 360, { categories: ["Gravure & estampe"] }],
-  ["galerie", "Portrait de femme au chignon, fusain", "France, vers 1925", "Galerie Bertheau", 480, { categories: ["Aquarelle & dessin"], sujet: ["Portrait"] }],
+  ["galerie", "Vue de port breton, huile sur toile", "France, vers 1910", "Galerie Sainte-Anne", 1450, { categories: ["Peinture"], "sous-categories": ["Huile"], sujet: ["Marine"] }],
+  ["galerie", "Paysage de Provence, huile sur toile", "France, vers 1930", "Galerie Bertheau", 1800, { categories: ["Peinture"], "sous-categories": ["Huile"], sujet: ["Paysage"] }],
+  ["galerie", "Marine au crépuscule, huile sur panneau", "France, XIXe siècle", "Maison Delaunay", 980, { categories: ["Peinture"], "sous-categories": ["Huile"], sujet: ["Marine"] }],
+  ["galerie", "Bouquet de fleurs des champs, gouache", "France, vers 1940", "Galerie Sainte-Anne", 420, { categories: ["Peinture"], "sous-categories": ["Gouache"], sujet: ["Nature morte"] }],
+  ["galerie", "Nature morte aux pivoines, aquarelle", "France, vers 1950", "Galerie Bertheau", 540, { categories: ["Peinture"], "sous-categories": ["Aquarelle"], sujet: ["Nature morte"] }],
+  ["galerie", "Scène de marché, huile sur toile", "France, vers 1890", "Maison Delaunay", 2600, { categories: ["Peinture"], "sous-categories": ["Huile"] }],
+  ["galerie", "Suite de quatre gravures botaniques", "Angleterre, vers 1850", "Galerie Sainte-Anne", 360, { categories: ["Estampe et gravure"] }],
+  ["galerie", "Portrait de femme au chignon, fusain", "France, vers 1925", "Galerie Bertheau", 480, { categories: ["Dessin et illustration"], "sous-categories": ["Fusain"], sujet: ["Portrait"] }],
 
   // Créateurs
   ["createurs", "Commode estampillée P. Roussel", "Paris, vers 1760", "Galerie Bertheau", 4800, { createurs: ["Pierre Roussel"], discipline: ["Ébénisterie"] }],
@@ -314,13 +319,13 @@ const bruts: Brut[] = [
   ["createurs", "Coupe en verre irisé, signature à la pointe", "France, vers 1910", "Atelier Verrier", 890, { discipline: ["Verrerie"] }],
 
   // Curiosités
-  ["curiosites", "Globe terrestre sur piètement d’acajou", "France, vers 1890", "Galerie Sainte-Anne", 1900, { categories: ["Instrument scientifique"], matiere: ["Bois"] }],
-  ["curiosites", "Sextant de marine dans son coffret", "Angleterre, vers 1900", "Studio Nord", 860, { categories: ["Marine", "Instrument scientifique"], matiere: ["Laiton"] }],
-  ["curiosites", "Buste en bronze à patine brune", "France, vers 1870", "Maison Delaunay", 1480, { categories: ["Sculpture"], matiere: ["Bronze"] }],
-  ["curiosites", "Cartel d’applique en bronze doré", "Paris, vers 1770", "Galerie Bertheau", 1800, { categories: ["Horlogerie"], matiere: ["Bronze"] }],
-  ["curiosites", "Établi de horloger et ses tiroirs", "France, vers 1910", "Studio Nord", 990, { categories: ["Objet d’atelier", "Horlogerie"], matiere: ["Bois"] }],
-  ["curiosites", "Maquette de coque de voilier", "France, vers 1940", "Studio Nord", 620, { categories: ["Marine"], matiere: ["Bois"] }],
-  ["curiosites", "Microscope de laboratoire en laiton", "Allemagne, vers 1895", "Galerie Sainte-Anne", 740, { categories: ["Instrument scientifique"], matiere: ["Laiton"] }],
+  ["curiosites", "Globe terrestre sur piètement d’acajou", "France, vers 1890", "Galerie Sainte-Anne", 1900, { categories: ["Cabinet de curiosités"] }],
+  ["curiosites", "Sextant de marine dans son coffret", "Angleterre, vers 1900", "Studio Nord", 860, { categories: ["Cabinet de curiosités"] }],
+  ["curiosites", "Buste en bronze à patine brune", "France, vers 1870", "Maison Delaunay", 1480, { categories: ["Objets de vitrine"] }],
+  ["curiosites", "Cartel d’applique en bronze doré", "Paris, vers 1770", "Galerie Bertheau", 1800, { categories: ["Objets de vitrine"] }],
+  ["curiosites", "Établi de horloger et ses tiroirs", "France, vers 1910", "Studio Nord", 990, { categories: ["Vide grenier"] }],
+  ["curiosites", "Maquette de coque de voilier", "France, vers 1940", "Studio Nord", 620, { categories: ["Objets de vitrine"] }],
+  ["curiosites", "Microscope de laboratoire en laiton", "Allemagne, vers 1895", "Galerie Sainte-Anne", 740, { categories: ["Cabinet de curiosités"] }],
 ];
 
 const UNE_HEURE = 3_600_000;

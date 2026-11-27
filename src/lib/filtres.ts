@@ -45,15 +45,36 @@ export function lireEntier(valeur: string | undefined): number | undefined {
   return Number.isSafeInteger(nombre) ? nombre : undefined;
 }
 
+/**
+ * Sous-catégories : elles vivent sous la clé « sous-<clé du groupe> », dans
+ * l'adresse comme dans les caractéristiques d'un objet :
+ *   objet : { categories: ["Peinture"], "sous-categories": ["Huile"] }
+ *   adresse : ?sous-categories=peinture--huile
+ * Dans l'adresse, chacune est rattachée à sa catégorie (« Encre » existe sous
+ * « Peinture » comme sous « Dessin et illustration »).
+ */
+export const cleSous = (cle: string) => `sous-${cle}`;
+export const valeurSous = (option: string, sous: string) => `${slugifier(option)}--${slugifier(sous)}`;
+
 /** Lit l'état de la liste dans l'adresse, en ignorant tout ce qui n'est pas valide. */
 export function lireEtat(params: ParametresPage, groupes: GroupeFiltres[] = []): EtatListe {
   const selection: Record<string, string[]> = {};
   for (const groupe of groupes) {
     const brut = premier(params[groupe.cle]);
-    if (!brut) continue;
-    const connues = new Set(groupe.options.map(slugifier));
-    const choisies = brut.split(",").filter((option) => connues.has(option));
-    if (choisies.length > 0) selection[groupe.cle] = choisies;
+    if (brut) {
+      const connues = new Set(groupe.options.map(slugifier));
+      const choisies = brut.split(",").filter((option) => connues.has(option));
+      if (choisies.length > 0) selection[groupe.cle] = choisies;
+    }
+
+    if (!groupe.sousOptions) continue;
+    const brutSous = premier(params[cleSous(groupe.cle)]);
+    if (!brutSous) continue;
+    const sousConnues = new Set(
+      Object.entries(groupe.sousOptions).flatMap(([option, sous]) => sous.map((s) => valeurSous(option, s))),
+    );
+    const sousChoisies = brutSous.split(",").filter((valeur) => sousConnues.has(valeur));
+    if (sousChoisies.length > 0) selection[cleSous(groupe.cle)] = sousChoisies;
   }
 
   const tri = TRIS.find((t) => t.valeur === premier(params.tri))?.valeur ?? "pertinence";
@@ -97,17 +118,24 @@ export function aDesFiltres(etat: EtatListe): boolean {
 
 /**
  * Garde les objets qui respectent les filtres. Dans un même groupe, il suffit
- * d'une option cochée (Commode OU Miroirs) ; entre groupes, il les faut tous
- * (Commode ET XVIIIe siècle).
+ * d'une option cochée (Commode OU Miroir) ; entre groupes, il les faut tous
+ * (Commode ET XVIIIe siècle). Les sous-catégories comptent dans le groupe de
+ * leur catégorie : Sculpture OU Peinture › Huile.
  */
 export function filtrer<T extends ObjetComplet>(objets: T[], etat: EtatListe): T[] {
-  const groupes = Object.entries(etat.selection);
+  const cles = [...new Set(Object.keys(etat.selection).map((cle) => cle.replace(/^sous-/, "")))];
   return objets.filter((objet) => {
     if (etat.prixMin != null && objet.prix < etat.prixMin) return false;
     if (etat.prixMax != null && objet.prix > etat.prixMax) return false;
-    return groupes.every(([cle, choisies]) => {
-      const valeurs = (objet.attributs[cle] ?? []).map(slugifier);
-      return choisies.some((option) => valeurs.includes(option));
+    return cles.every((cle) => {
+      const options = objet.attributs[cle] ?? [];
+      const valeurs = options.map(slugifier);
+      if ((etat.selection[cle] ?? []).some((option) => valeurs.includes(option))) return true;
+      const sousChoisies = etat.selection[cleSous(cle)] ?? [];
+      if (sousChoisies.length === 0) return false;
+      const precisions = objet.attributs[cleSous(cle)] ?? [];
+      const paires = options.flatMap((option) => precisions.map((sous) => valeurSous(option, sous)));
+      return sousChoisies.some((valeur) => paires.includes(valeur));
     });
   });
 }

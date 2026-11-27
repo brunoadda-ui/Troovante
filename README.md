@@ -21,11 +21,12 @@ Puis ouvrir <http://localhost:3000> dans un navigateur. Le site se met à jour t
 | 3A | Espace professionnel : page d'information et formulaire de dépôt d'objet (photos, dimensions, prix…) | Fait, à tester sur la base |
 | 3B | Page privée `/admin` où TROOVANTE valide, corrige et publie chaque dépôt | Fait, publication à tester une fois connecté |
 | 3C | Mise en situation automatique des photos par IA (service Photoroom), objet conservé | Fait, essayé sur de vraies photos |
+| 4A | Espace vendeur : comptes vendeurs sur invitation, connexion par e-mail + code d’accès, tickets, dépôt réservé aux vendeurs | Fait, à tester sur la base |
 | 4 | Mise en ligne : nom de domaine, mentions légales, confidentialité, cookies | À faire |
 
 Le paiement en ligne viendra après, une fois le concept validé.
 
-Conditions annoncées aux professionnels : commission de 5 % à la vente, exclusivité tant que l'objet est en ligne, expédition par le professionnel.
+Conditions annoncées aux professionnels (depuis le 10 novembre 2026) : un ticket par objet mis en ligne, décompté à la publication (offerts pour commencer) ; pas de commission ni d’exclusivité ; l’acheteur contacte le vendeur, qui expédie lui-même.
 
 ## Brancher la base de données (Supabase)
 
@@ -44,7 +45,9 @@ Ensuite, le contenu se consulte et se modifie dans Supabase (**Table Editor**) :
 | `marchands` | Les marchands (informations publiques) |
 | `objets` | Les objets. Seuls ceux dont le `statut` vaut `publie` apparaissent sur le site |
 | `demandes` | Les demandes d'achat, questions et demandes de rappel laissées par les visiteurs |
-| `depots` | Les objets déposés par les professionnels, avec leurs coordonnées. Table privée |
+| `depots` | Les objets déposés par les vendeurs, avec leurs coordonnées. Table privée |
+| `vendeurs` | Les comptes de l’espace vendeur : coordonnées, tickets restants, compte de test, actif ou non. Table privée |
+| `tickets_mouvements` | L’historique des tickets de chaque vendeur (ajouts, publications, retraits). Table privée |
 
 Les photos reçues des professionnels sont dans **Storage**, espace privé `depots`, un dossier par dépôt. Les images des objets publiés sont dans l'espace public `photos`.
 
@@ -62,6 +65,18 @@ Pour y entrer, il faut :
 Par précaution, désactiver les inscriptions libres dans Supabase (**Authentication → Sign In / Providers → Allow new users to sign up**).
 
 Pour corriger une fiche déjà publiée ou la retirer du site, modifier sa ligne dans la table `objets` (statut `vendu` pour la retirer).
+
+## L’espace vendeur
+
+Les vendeurs sont invités par TROOVANTE : il n’y a pas d’inscription libre, et le dépôt d’un objet est réservé aux vendeurs connectés.
+
+1. Dans `/admin`, menu **Vendeurs → Nouveau vendeur** : coordonnées, nom public (boutique ou atelier), tickets offerts. La création affiche **une seule fois** son code d’accès personnel (de la forme `TRV-7K4P-92QX`), avec un message prêt à copier pour le lui envoyer.
+2. Le vendeur se connecte sur `/espace-professionnel/connexion` avec son e-mail et ce code, voit ses tickets, puis dépose ses objets. Ses coordonnées sont reprises de son compte.
+3. Chaque dépôt réserve un ticket. Le ticket n’est décompté qu’à la publication depuis `/admin` ; un dépôt refusé ne coûte rien. Sans ticket, le dépôt et la publication sont bloqués.
+
+Depuis la fiche d’un vendeur : créer un nouveau code (l’ancien cesse de fonctionner, utile en cas de perte), ajouter ou retirer des tickets, modifier ses coordonnées, désactiver le compte (plus d’accès, objets retirés du site, tout revient à la réactivation).
+
+Le code d’accès est le mot de passe du compte Supabase du vendeur (**Authentication → Users**) : il n’est conservé nulle part en clair. Une adresse de `ADMIN_EMAILS` ne peut pas devenir vendeur ; pour un compte de test, ajouter « +test » avant le @ (les e-mails arrivent dans la même boîte). Un **compte de test** a des tickets illimités et ses objets publiés restent invisibles du public.
 
 ## La mise en situation par IA (Photoroom)
 

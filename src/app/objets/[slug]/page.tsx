@@ -8,7 +8,7 @@ import ObjetCard from "@/components/ObjetCard/ObjetCard";
 import DisclosureRow from "@/components/ui/DisclosureRow";
 import { site } from "@/data/site";
 import { getDuMemeMarchand, getObjetParSlug, versCarte } from "@/lib/catalogue";
-import { urlOption } from "@/lib/filtres";
+import { cleSous, urlListe, urlOption, valeurSous } from "@/lib/filtres";
 import { compter, formatPrix } from "@/lib/format";
 import type { ObjetComplet } from "@/lib/types";
 import GaleriePhotos from "./GaleriePhotos";
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: objet.nom, description };
 }
 
-/** « Galerie Bertheau — antiquaire à Paris depuis 1987… 9 objets confiés en exclusivité à TROOVANTE. » */
+/** « Galerie Bertheau — antiquaire à Paris depuis 1987… 9 objets proposés sur TROOVANTE. » */
 function presenterMarchand(objet: ObjetComplet, nombreObjets: number): string | undefined {
   const marchand = objet.marchand;
   if (!marchand) return undefined;
@@ -41,8 +41,8 @@ function presenterMarchand(objet: ObjetComplet, nombreObjets: number): string | 
       : ".";
   const confies =
     nombreObjets > 1
-      ? ` ${compter(nombreObjets, "objet", "objets")} confiés en exclusivité à TROOVANTE.`
-      : " Cet objet est confié en exclusivité à TROOVANTE.";
+      ? ` ${compter(nombreObjets, "objet", "objets")} proposés sur TROOVANTE.`
+      : " Cet objet est proposé sur TROOVANTE.";
   return `${marchand.nom}${presentation}${confies}`;
 }
 
@@ -57,6 +57,11 @@ export default async function PageObjet({ params }: Props) {
   // Fil d'Ariane : univers, puis la première caractéristique de l'objet (sa catégorie).
   const groupe = objet.univers.filtres[0];
   const categorie = groupe ? objet.attributs[groupe.cle]?.[0] : undefined;
+  // Sa sous-catégorie, quand la catégorie en a (Galerie d’art / Peinture / Huile).
+  const precisionsPossibles = (categorie && groupe?.sousOptions?.[categorie]) || [];
+  const precision = groupe
+    ? objet.attributs[cleSous(groupe.cle)]?.find((p) => precisionsPossibles.includes(p))
+    : undefined;
 
   const provenance = [
     objet.origine,
@@ -91,6 +96,19 @@ export default async function PageObjet({ params }: Props) {
             <span> / </span>
           </>
         )}
+        {groupe && categorie && precision && (
+          <>
+            <Link
+              href={urlListe(`/univers/${objet.univers.slug}`, {
+                selection: { [cleSous(groupe.cle)]: [valeurSous(categorie, precision)] },
+              })}
+              className={s.breadcrumbStep}
+            >
+              {precision}
+            </Link>
+            <span> / </span>
+          </>
+        )}
         <span className={s.breadcrumbCurrent}>{objet.nomCourt ?? objet.nom}</span>
       </nav>
 
@@ -110,7 +128,7 @@ export default async function PageObjet({ params }: Props) {
           <div className={s.heading}>
             <div className={s.exclusive}>
               <span className={s.exclusiveDot} />
-              Exclusivité TROOVANTE
+              Sélection TROOVANTE
             </div>
             <h1 className={s.title}>{objet.nom}</h1>
             <div className={s.provenance}>{provenance}</div>

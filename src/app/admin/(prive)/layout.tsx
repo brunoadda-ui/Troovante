@@ -21,6 +21,12 @@ export default async function LayoutPrive({ children }: Readonly<{ children: Rea
             <Link href="/admin" className={s.barTitle}>
               Espace privé · Dépôts
             </Link>
+            <Link href="/admin/vendeurs" className={s.barLink}>
+              Vendeurs
+            </Link>
+            <Link href="/admin/acheteurs" className={s.barLink}>
+              Acheteurs
+            </Link>
             <Link href="/admin/reglages" className={s.barLink}>
               Réglages de l’accueil
             </Link>

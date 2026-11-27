@@ -1,7 +1,10 @@
 "use server";
 
+import { acheteurConnecte } from "@/lib/authAcheteur";
+import { nomComplet } from "@/lib/acheteurs";
 import { getObjetParSlug } from "@/lib/catalogue";
 import { supabase, supabaseConfigure } from "@/lib/supabase";
+import { supabaseAdmin, supabaseAdminConfigure } from "@/lib/supabaseAdmin";
 
 /** Ce que le visiteur a saisi, pour le réafficher si la demande est refusée. */
 export type SaisieDemande = { prenom: string; email: string; telephone: string; message: string };
@@ -20,10 +23,57 @@ const champ = (formulaire: FormData, nom: string, longueurMax: number) =>
     .slice(0, longueurMax);
 
 /**
- * Enregistre une demande de visiteur (achat, question sur un objet, rappel)
- * dans la table « demandes » de la base.
+ * Enregistre une demande dans la table « demandes » de la base. Un achat ou
+ * une question sur un objet exige un compte acheteur : les coordonnées sont
+ * celles du compte. Une demande de rappel reste ouverte à tous.
  */
-export async function envoyerDemande(_precedent: EtatDemande, formulaire: FormData): Promise<EtatDemande> {
+export async function envoyerDemande(precedent: EtatDemande, formulaire: FormData): Promise<EtatDemande> {
+  const type = champ(formulaire, "type", 20);
+  if (type === "achat" || type === "question") return envoyerDemandeAcheteur(type, formulaire);
+  return envoyerRappel(precedent, formulaire);
+}
+
+async function envoyerDemandeAcheteur(type: "achat" | "question", formulaire: FormData): Promise<EtatDemande> {
+  const message = champ(formulaire, "message", 2000);
+  const erreur = (texte: string): EtatDemande => ({
+    statut: "erreur",
+    message: texte,
+    saisie: { prenom: "", email: "", telephone: "", message },
+  });
+
+  if (!supabaseAdminConfigure) return erreur("La base de données n’est pas encore branchée : votre demande n’a pas été enregistrée.");
+  const acheteur = await acheteurConnecte();
+  if (!acheteur) return erreur("Votre session a expiré. Rechargez la page et reconnectez-vous.");
+  if (type === "question" && !message) return erreur("Écrivez votre question.");
+
+  const objet = await getObjetParSlug(champ(formulaire, "objet", 200));
+  if (!objet) return erreur("Cet objet n’est plus au catalogue.");
+
+  // En attendant la messagerie, le vendeur voit le statut professionnel en tête du message.
+  const pro = acheteur.professionnel
+    ? `[Acheteur professionnel : ${acheteur.societe ?? ""} · SIRET ${acheteur.siret ?? ""}]`
+    : "";
+  const { error } = await supabaseAdmin()
+    .from("demandes")
+    .insert({
+      type,
+      objet_id: objet.id,
+      objet_nom: objet.nom,
+      acheteur_id: acheteur.id,
+      prenom: nomComplet(acheteur),
+      email: acheteur.email,
+      telephone: acheteur.telephone ?? null,
+      message: [pro, message].filter(Boolean).join("\n\n") || null,
+    });
+
+  if (error) {
+    console.error("Enregistrement d'une demande impossible :", error.message);
+    return erreur("Votre demande n’a pas pu être envoyée. Réessayez dans un instant.");
+  }
+  return { statut: "envoyee", prenom: acheteur.prenom };
+}
+
+async function envoyerRappel(_precedent: EtatDemande, formulaire: FormData): Promise<EtatDemande> {
   const prenom = champ(formulaire, "prenom", 80);
   const email = champ(formulaire, "email", 160);
   const telephone = champ(formulaire, "telephone", 30);

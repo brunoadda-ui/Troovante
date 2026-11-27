@@ -1,18 +1,31 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { cleSupabase, urlSupabase } from "@/lib/supabase";
+import { COOKIE_ACHETEUR, COOKIE_VENDEUR, cleSupabase, urlSupabase } from "@/lib/supabase";
 
 /**
- * Prolonge la session de la personne connectée à l'espace privé : la connexion
- * Supabase expire au bout d'une heure, et seul ce fichier peut renouveler ses
- * cookies pendant l'affichage d'une page. Il ne décide pas qui a le droit
- * d'entrer : ce contrôle est fait dans chaque page et chaque action (auth.ts).
+ * Prolonge la session de la personne connectée : à l'espace privé (/admin), à
+ * l'espace vendeur (/espace-professionnel) ou, partout ailleurs, à son compte
+ * acheteur. La connexion Supabase expire au bout d'une heure, et seul ce
+ * fichier peut renouveler ses cookies pendant l'affichage d'une page. Il ne
+ * décide pas qui a le droit d'entrer : ce contrôle est fait dans chaque page
+ * et chaque action (auth.ts, authVendeur.ts, authAcheteur.ts).
  */
 export async function proxy(requete: NextRequest) {
   let reponse = NextResponse.next({ request: requete });
   if (!urlSupabase || !cleSupabase) return reponse;
 
+  const chemin = requete.nextUrl.pathname;
+  const espacePrive = chemin.startsWith("/admin");
+  const espaceVendeur = chemin.startsWith("/espace-professionnel");
+  const nomCookie = espacePrive ? undefined : espaceVendeur ? COOKIE_VENDEUR : COOKIE_ACHETEUR;
+
+  // Sur le site public, un visiteur sans compte n'a rien à prolonger : on ne dérange pas Supabase.
+  if (nomCookie === COOKIE_ACHETEUR && !requete.cookies.getAll().some((c) => c.name.startsWith(COOKIE_ACHETEUR))) {
+    return reponse;
+  }
+
   const session = createServerClient(urlSupabase, cleSupabase, {
+    ...(nomCookie ? { cookieOptions: { name: nomCookie } } : {}),
     cookies: {
       getAll: () => requete.cookies.getAll(),
       setAll: (aPoser) => {
@@ -28,5 +41,6 @@ export async function proxy(requete: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // Toutes les pages, sauf les fichiers du site (scripts, images, polices…).
+  matcher: ["/((?!_next/static|_next/image|images/|favicon\\.ico|.*\\.(?:png|jpe?g|webp|gif|svg|ico|woff2?|txt|xml)$).*)"],
 };

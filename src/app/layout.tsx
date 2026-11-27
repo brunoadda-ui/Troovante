@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s — ${site.nom}`,
     },
     description:
-      "Antiquités et objets anciens choisis, datés et vérifiés par nos experts, confiés en exclusivité par des marchands professionnels.",
+      "Antiquités et objets anciens choisis, datés et vérifiés par nos experts, proposés par des marchands et des créateurs professionnels.",
     // Contenu de démonstration : le site ne doit pas être référencé avant le lancement.
     robots: { index: false, follow: false },
   };
@@ -51,6 +51,8 @@ async function construireMenu(): Promise<EntreeMenu[]> {
       })),
       colonnes: u.filtres.map((g) => ({
         label: g.label,
+        // Les styles sont nombreux et courts : ils s'affichent en pastilles pour gagner de la place.
+        pastilles: g.cle === "style",
         liens: g.options.slice(0, LIENS_PAR_COLONNE).map((option) => ({ label: option, href: urlOption(u.slug, g.cle, option) })),
       })),
     };
