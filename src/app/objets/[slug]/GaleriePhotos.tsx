@@ -37,7 +37,7 @@ export default function GaleriePhotos({ photos, nom }: Props) {
         {/* Toutes les grandes photos sont chargées d'avance : le survol les affiche sans délai. */}
         {photos.map((photo, rang) => (
           <div key={photo.src} className={s.calque} data-visible={photo.src === affichee.src} aria-hidden={photo.src !== affichee.src}>
-            <Photo src={photo.src} alt={photo.alt ?? nom} ratio="4 / 5" sizes={TAILLE_GRANDE} priority={rang === 0} />
+            <Photo src={photo.src} alt={photo.alt ?? nom} ratio="4 / 5" sizes={TAILLE_GRANDE} priority={rang === 0} entiere />
           </div>
         ))}
         {affichee.miseEnSituation && (

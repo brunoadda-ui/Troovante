@@ -12,14 +12,16 @@ type Props = {
   /** Largeur occupée à l'écran, pour charger la bonne taille d'image. */
   sizes: string;
   priority?: boolean;
+  /** Montre toute la photo, sans la rogner : une photo d'un autre format laisse des bandes claires. */
+  entiere?: boolean;
   className?: string;
   style?: CSSProperties;
 };
 
-export default function Photo({ src, alt, legende, ratio, sizes, priority, className, style }: Props) {
+export default function Photo({ src, alt, legende, ratio, sizes, priority, entiere, className, style }: Props) {
   return (
     <div
-      className={[s.photo, className].filter(Boolean).join(" ")}
+      className={[s.photo, entiere && s.photoEntiere, className].filter(Boolean).join(" ")}
       style={{ ...(ratio ? { aspectRatio: ratio } : null), ...style }}
     >
       {src ? (

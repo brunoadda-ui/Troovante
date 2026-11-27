@@ -242,6 +242,15 @@
   object-fit: cover;
 }
 
+/* Photo montrée en entier (grande photo d'une fiche) : fond blanc autour si elle est plus large ou plus haute que le cadre. */
+.photoEntiere {
+  background: var(--canvas);
+}
+
+.photoEntiere .photoImg {
+  object-fit: contain;
+}
+
 .photoCaption {
   position: absolute;
   inset: 0;
