@@ -152,6 +152,7 @@ export const demoUnivers: Univers[] = [
     filtres: [
       groupeAvecSous("Catégories", {
         Peinture: ["Huile", "Acrylique", "Aquarelle", "Gouache", "Encre", "Pastel"],
+        Icône: [],
         "Dessin et illustration": ["Crayon", "Fusain", "Encre", "Illustration", "BD", "Carnet"],
         Sculpture: ["Bronze", "Bois", "Pierre", "Céramique", "Métal", "Résine", "Terre cuite"],
         Photographie: ["Argentique", "Numérique", "Noir et blanc", "Portrait", "Paysage", "Architecture"],
@@ -159,9 +160,10 @@ export const demoUnivers: Univers[] = [
         "Art numérique": ["Art généré", "NFT", "Animation", "Réalité augmentée", "Art génératif"],
         "Techniques mixtes et collage": ["Assemblages", "Papiers découpés", "Œuvres hybrides"],
         "Arts textiles et céramique": ["Tapisserie", "Broderie", "Porcelaine", "Grès", "Objets d’art"],
-        "Installation et vidéo": [],
+        "Art du monde": [],
+        Musique: ["Instrument", "Partition", "Disque vinyle", "Affiche de concert"],
       }),
-      groupe("Sujet", ["Paysage", "Portrait", "Nature morte", "Marine", "Abstraction"]),
+      groupe("Sujet", ["Paysage", "Portrait", "Nature morte", "Marine", "Animalier", "Abstraction"]),
       groupe("Style", ["Abstrait", "Art naïf", "Contemporain", "Cubisme", "Expressionnisme", "Figuratif", "Impressionnisme", "Pop art", "Réalisme", "Surréalisme"]),
     ],
   },
