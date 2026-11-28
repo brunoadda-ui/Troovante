@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CircleAlert, ImagePlus, LoaderCircle, Sparkles, Ticket, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, Check, CircleAlert, ImagePlus, LoaderCircle, Sparkles, Ticket, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { ChoiceCard, Field, FieldLabel, FieldRow, FormSection, Input, Select, Textarea } from "@/components/ui/Field";
 import f from "@/components/ui/form.module.css";
@@ -25,6 +25,28 @@ import s from "./deposer.module.css";
 
 type PhotoChoisie = { fichier: File; apercu: string };
 
+/** Les parties du formulaire, dans l'ordre de la barre de progression. */
+const PARTIES = [
+  { id: "depot-partie-photos", titre: "Photos" },
+  { id: "depot-partie-objet", titre: "L’objet" },
+  { id: "depot-partie-prix", titre: "Dimensions et prix" },
+  { id: "depot-partie-engagement", titre: "Engagement" },
+] as const;
+
+/** Si la liste a déjà son choix « Autre », le choix de secours devient « Je ne sais pas ». */
+const libelleAutre = (options: string[]) =>
+  options.includes("Autre") ? "Je ne sais pas" : "Autre / je ne sais pas";
+
+/** Une partie est remplie quand tous ses champs obligatoires le sont. */
+function partieRemplie(formulaire: HTMLFormElement, id: string): boolean {
+  const partie = formulaire.querySelector(`#${id}`);
+  if (!partie) return false;
+  const champs = partie.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+    "input[required], select[required], textarea[required]",
+  );
+  return Array.from(champs).every((champ) => champ.checkValidity());
+}
+
 type Props = {
   univers: { slug: string; nom: string; filtres: GroupeFiltres[] }[];
 };
@@ -44,6 +66,23 @@ export default function FormulaireDepot({ univers }: Props) {
   const [propositions, setPropositions] = useState(0);
   const hautDePage = useRef<HTMLDivElement>(null);
   const formulaireRef = useRef<HTMLFormElement>(null);
+  // Les parties déjà remplies, pour la barre de progression.
+  const [remplies, setRemplies] = useState<boolean[]>(PARTIES.map(() => false));
+
+  const evaluer = useCallback(() => {
+    const formulaire = formulaireRef.current;
+    if (!formulaire) return;
+    setRemplies(
+      PARTIES.map((partie) =>
+        partie.id === "depot-partie-photos" ? photos.length > 0 : partieRemplie(formulaire, partie.id),
+      ),
+    );
+  }, [photos.length]);
+
+  // Les photos, la description proposée et la catégorie changent sans saisie au clavier.
+  useEffect(() => {
+    evaluer();
+  }, [evaluer, description, universSlug, choix]);
 
   const ajouter = async (fichiers: FileList | null) => {
     if (!fichiers) return;
@@ -178,191 +217,37 @@ export default function FormulaireDepot({ univers }: Props) {
 
   return (
     <div ref={hautDePage}>
-      <form ref={formulaireRef} className={s.form} onSubmit={soumettre}>
+      <form ref={formulaireRef} className={s.form} onSubmit={soumettre} onChange={evaluer} onInput={evaluer}>
+        {/* Barre de progression : reste en haut de l'écran et avance au fil des parties remplies. */}
+        <nav className={s.progression} aria-label="Avancement du dépôt">
+          <ol className={s.etapes}>
+            {PARTIES.map((partie, rang) => (
+              <li key={partie.id}>
+                <a href={`#${partie.id}`} className={`${s.etape} ${remplies[rang] ? s.etapeFaite : ""}`}>
+                  {remplies[rang] && <Check size={13} strokeWidth={2} aria-hidden="true" />}
+                  {partie.titre}
+                  {remplies[rang] && <span className="visually-hidden"> (remplie)</span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+          <span className={s.compte}>
+            <span className={s.compteTexte}>Parties remplies </span>
+            {remplies.filter(Boolean).length} / {PARTIES.length}
+          </span>
+          <div className={s.jauge} aria-hidden="true">
+            <div
+              className={s.jaugeRemplie}
+              style={{ width: `${(remplies.filter(Boolean).length / PARTIES.length) * 100}%` }}
+            />
+          </div>
+        </nav>
+
         {/* Piège à robots : invisible et à laisser vide. */}
         <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className={f.trap} aria-hidden="true" />
 
-        <FormSection numero={1} titre="L’objet">
-          <FieldRow>
-            <Field>
-              <FieldLabel htmlFor="depot-titre">Nom de l’objet</FieldLabel>
-              <Input
-                id="depot-titre"
-                name="titre"
-                required
-                maxLength={160}
-                placeholder="Commode en noyer à façade galbée"
-              />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="depot-univers">Catégorie</FieldLabel>
-              <Select
-                id="depot-univers"
-                name="univers"
-                required
-                value={universSlug}
-                onChange={(e) => {
-                  setUniversSlug(e.target.value);
-                  setChoix({});
-                }}
-              >
-                <option value="" disabled>
-                  Choisir…
-                </option>
-                {univers.map((u) => (
-                  <option key={u.slug} value={u.slug}>
-                    {u.nom}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </FieldRow>
-
-          {/* Les listes de la catégorie choisie : celles du menu de l'accueil, la sous-catégorie en premier. */}
-          <FieldRow>
-            {listes.length === 0 ? (
-              <Field>
-                <FieldLabel htmlFor="depot-sous-categorie">Sous-catégorie</FieldLabel>
-                <Select id="depot-sous-categorie" disabled defaultValue="">
-                  <option value="">Choisissez d’abord la catégorie</option>
-                </Select>
-              </Field>
-            ) : (
-              listes.map((groupe, rang) => {
-                const precisions = groupe.sousOptions?.[choix[groupe.cle] ?? ""] ?? [];
-                const id = `depot-${groupe.cle}`;
-                return [
-                  <Field key={`${universSlug}-${groupe.cle}`}>
-                    <FieldLabel htmlFor={id}>{rang === 0 ? "Sous-catégorie" : groupe.label}</FieldLabel>
-                    <Select
-                      id={id}
-                      name={`attribut:${groupe.cle}`}
-                      required
-                      defaultValue=""
-                      onChange={(e) => setChoix((avant) => ({ ...avant, [groupe.cle]: e.target.value }))}
-                    >
-                      <option value="" disabled>
-                        Choisir…
-                      </option>
-                      {groupe.options.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                      <option value={CHOIX_AUTRE}>Autre / je ne sais pas</option>
-                    </Select>
-                  </Field>,
-                  precisions.length > 0 && (
-                    <Field key={`${universSlug}-${groupe.cle}-${choix[groupe.cle]}`}>
-                      <FieldLabel htmlFor={`${id}-precision`}>Précision</FieldLabel>
-                      <Select id={`${id}-precision`} name={`attribut:${cleSous(groupe.cle)}`} required defaultValue="">
-                        <option value="" disabled>
-                          Choisir…
-                        </option>
-                        {precisions.map((precision) => (
-                          <option key={precision} value={precision}>
-                            {precision}
-                          </option>
-                        ))}
-                        <option value={CHOIX_AUTRE}>Autre / je ne sais pas</option>
-                      </Select>
-                    </Field>
-                  ),
-                ];
-              })
-            )}
-          </FieldRow>
-
-          <Field>
-            <div className={s.descriptionTete}>
-              <FieldLabel htmlFor="depot-description">Description</FieldLabel>
-              <button
-                type="button"
-                className={s.proposer}
-                onClick={proposer}
-                disabled={!choisi || enEnvoi}
-                title={choisi ? undefined : "Choisissez d’abord la catégorie"}
-              >
-                <Sparkles size={15} strokeWidth={1.75} aria-hidden="true" />
-                {propositions > 0 ? "Proposer une autre description" : "Proposer une description"}
-              </button>
-            </div>
-            <Textarea
-              id="depot-description"
-              name="description"
-              required
-              rows={5}
-              maxLength={4000}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Son histoire, sa fabrication, ce qui le rend singulier. Quelques lignes suffisent."
-            />
-            <p className={s.descriptionAide}>
-              {propositions > 0
-                ? "Texte à personnaliser : ajoutez ce qui rend votre objet unique (matière, histoire, détails, marques)."
-                : "Le bouton propose un premier texte d’après la catégorie, le style et l’époque : choisissez-les d’abord, puis personnalisez-le."}
-            </p>
-          </Field>
-
-          <FieldRow>
-            <Field>
-              <FieldLabel htmlFor="depot-origine">Époque et origine</FieldLabel>
-              <Input id="depot-origine" name="origine" required maxLength={200} placeholder="France, vers 1760" />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="depot-signature" optionnel>
-                Signature ou estampille
-              </FieldLabel>
-              <Input id="depot-signature" name="signature" maxLength={200} placeholder="Telle qu’elle figure sur l’objet" />
-            </Field>
-          </FieldRow>
-
-          <Field>
-            <FieldLabel htmlFor="depot-etat">État</FieldLabel>
-            <Textarea
-              id="depot-etat"
-              name="etat"
-              required
-              rows={3}
-              maxLength={2000}
-              placeholder="Restaurations, manques, traces d’usage."
-            />
-          </Field>
-        </FormSection>
-
         <FormSection
-          numero={2}
-          titre="Dimensions et prix"
-          description="Les mesures hors tout, et le prix tel qu’il sera affiché sur le site."
-        >
-          <FieldRow cols={4}>
-            <Field>
-              <FieldLabel htmlFor="depot-hauteur">Hauteur</FieldLabel>
-              <Input id="depot-hauteur" inputMode="decimal" name="hauteur" required maxLength={12} suffixe="cm" />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="depot-largeur">Largeur</FieldLabel>
-              <Input id="depot-largeur" inputMode="decimal" name="largeur" required maxLength={12} suffixe="cm" />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="depot-profondeur">Profondeur</FieldLabel>
-              <Input id="depot-profondeur" inputMode="decimal" name="profondeur" maxLength={12} suffixe="cm" placeholder="Facultatif" />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="depot-poids">Poids</FieldLabel>
-              <Input id="depot-poids" inputMode="decimal" name="poids" maxLength={12} suffixe="kg" placeholder="Facultatif" />
-            </Field>
-          </FieldRow>
-          <FieldRow>
-            <Field>
-              <FieldLabel htmlFor="depot-prix">Prix de vente souhaité</FieldLabel>
-              <Input id="depot-prix" inputMode="numeric" name="prix" required maxLength={12} suffixe="€" />
-            </Field>
-          </FieldRow>
-        </FormSection>
-
-        <FormSection
-          numero={3}
+          id="depot-partie-photos"
           titre="Les photos"
           description={`De 1 à ${PHOTOS_MAX} photos. La première est la photo principale : l’objet en entier, net, en lumière naturelle si possible.`}
         >
@@ -441,8 +326,187 @@ export default function FormulaireDepot({ univers }: Props) {
           />
         </FormSection>
 
+        <FormSection id="depot-partie-objet" titre="L’objet">
+          <FieldRow>
+            <Field>
+              <FieldLabel htmlFor="depot-titre">Nom de l’objet</FieldLabel>
+              <Input
+                id="depot-titre"
+                name="titre"
+                required
+                maxLength={160}
+                placeholder="Commode en noyer à façade galbée"
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-univers">Catégorie</FieldLabel>
+              <Select
+                id="depot-univers"
+                name="univers"
+                required
+                value={universSlug}
+                onChange={(e) => {
+                  setUniversSlug(e.target.value);
+                  setChoix({});
+                }}
+              >
+                <option value="" disabled>
+                  Choisir…
+                </option>
+                {univers.map((u) => (
+                  <option key={u.slug} value={u.slug}>
+                    {u.nom}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </FieldRow>
+
+          {/* Les listes de la catégorie choisie : celles du menu de l'accueil, la sous-catégorie en premier. */}
+          <FieldRow>
+            {listes.length === 0 ? (
+              <Field>
+                <FieldLabel htmlFor="depot-sous-categorie">Sous-catégorie</FieldLabel>
+                <Select id="depot-sous-categorie" disabled defaultValue="">
+                  <option value="">Choisissez d’abord la catégorie</option>
+                </Select>
+              </Field>
+            ) : (
+              listes.map((groupe, rang) => {
+                const precisions = groupe.sousOptions?.[choix[groupe.cle] ?? ""] ?? [];
+                const id = `depot-${groupe.cle}`;
+                return [
+                  <Field key={`${universSlug}-${groupe.cle}`}>
+                    <FieldLabel htmlFor={id}>{rang === 0 ? "Sous-catégorie" : groupe.label}</FieldLabel>
+                    <Select
+                      id={id}
+                      name={`attribut:${groupe.cle}`}
+                      required
+                      defaultValue=""
+                      onChange={(e) => setChoix((avant) => ({ ...avant, [groupe.cle]: e.target.value }))}
+                    >
+                      <option value="" disabled>
+                        Choisir…
+                      </option>
+                      {groupe.options.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                      <option value={CHOIX_AUTRE}>{libelleAutre(groupe.options)}</option>
+                    </Select>
+                  </Field>,
+                  precisions.length > 0 && (
+                    <Field key={`${universSlug}-${groupe.cle}-${choix[groupe.cle]}`}>
+                      <FieldLabel htmlFor={`${id}-precision`}>Précision</FieldLabel>
+                      <Select id={`${id}-precision`} name={`attribut:${cleSous(groupe.cle)}`} required defaultValue="">
+                        <option value="" disabled>
+                          Choisir…
+                        </option>
+                        {precisions.map((precision) => (
+                          <option key={precision} value={precision}>
+                            {precision}
+                          </option>
+                        ))}
+                        <option value={CHOIX_AUTRE}>{libelleAutre(precisions)}</option>
+                      </Select>
+                    </Field>
+                  ),
+                ];
+              })
+            )}
+          </FieldRow>
+
+          <Field>
+            <div className={s.descriptionTete}>
+              <FieldLabel htmlFor="depot-description">Description</FieldLabel>
+              <button
+                type="button"
+                className={s.proposer}
+                onClick={proposer}
+                disabled={!choisi || enEnvoi}
+                title={choisi ? undefined : "Choisissez d’abord la catégorie"}
+              >
+                <Sparkles size={15} strokeWidth={1.75} aria-hidden="true" />
+                {propositions > 0 ? "Proposer une autre description" : "Proposer une description"}
+              </button>
+            </div>
+            <Textarea
+              id="depot-description"
+              name="description"
+              required
+              rows={5}
+              maxLength={4000}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Son histoire, sa fabrication, ce qui le rend singulier. Quelques lignes suffisent."
+            />
+            <p className={s.descriptionAide}>
+              {propositions > 0
+                ? "Texte à personnaliser : ajoutez ce qui rend votre objet unique (matière, histoire, détails, marques)."
+                : "Le bouton propose un premier texte d’après la catégorie, le style et l’époque : choisissez-les d’abord, puis personnalisez-le."}
+            </p>
+          </Field>
+
+          <FieldRow>
+            <Field>
+              <FieldLabel htmlFor="depot-origine">Époque et origine</FieldLabel>
+              <Input id="depot-origine" name="origine" required maxLength={200} placeholder="France, vers 1760" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-signature" optionnel>
+                Signature ou estampille
+              </FieldLabel>
+              <Input id="depot-signature" name="signature" maxLength={200} placeholder="Telle qu’elle figure sur l’objet" />
+            </Field>
+          </FieldRow>
+
+          <Field>
+            <FieldLabel htmlFor="depot-etat">État</FieldLabel>
+            <Textarea
+              id="depot-etat"
+              name="etat"
+              required
+              rows={3}
+              maxLength={2000}
+              placeholder="Restaurations, manques, traces d’usage."
+            />
+          </Field>
+        </FormSection>
+
         <FormSection
-          numero={4}
+          id="depot-partie-prix"
+          titre="Dimensions et prix"
+          description="Les mesures hors tout, et le prix tel qu’il sera affiché sur le site."
+        >
+          <FieldRow cols={4}>
+            <Field>
+              <FieldLabel htmlFor="depot-hauteur">Hauteur</FieldLabel>
+              <Input id="depot-hauteur" inputMode="decimal" name="hauteur" required maxLength={12} suffixe="cm" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-largeur">Largeur</FieldLabel>
+              <Input id="depot-largeur" inputMode="decimal" name="largeur" required maxLength={12} suffixe="cm" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-profondeur">Profondeur</FieldLabel>
+              <Input id="depot-profondeur" inputMode="decimal" name="profondeur" maxLength={12} suffixe="cm" placeholder="Facultatif" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-poids">Poids</FieldLabel>
+              <Input id="depot-poids" inputMode="decimal" name="poids" maxLength={12} suffixe="kg" placeholder="Facultatif" />
+            </Field>
+          </FieldRow>
+          <FieldRow>
+            <Field>
+              <FieldLabel htmlFor="depot-prix">Prix de vente souhaité</FieldLabel>
+              <Input id="depot-prix" inputMode="numeric" name="prix" required maxLength={12} suffixe="€" />
+            </Field>
+          </FieldRow>
+        </FormSection>
+
+        <FormSection
+          id="depot-partie-engagement"
           titre="Votre engagement"
           description="Rien n’est publié sans la validation de nos experts."
         >

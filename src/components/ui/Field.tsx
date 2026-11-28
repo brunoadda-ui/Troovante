@@ -67,16 +67,18 @@ export function FieldSeparator({ className }: { className?: string }) {
 }
 
 /**
- * Rubrique d'un long formulaire : à gauche son numéro, son titre et une phrase
- * d'explication ; à droite les champs. Empilés sur tablette et téléphone.
+ * Rubrique d'un long formulaire : son titre et une phrase d'explication,
+ * puis les champs en dessous, sur toute la largeur.
  */
 export function FormSection({
+  id,
   numero,
   titre,
   description,
   children,
   className,
 }: {
+  id?: string;
   numero?: number;
   titre: ReactNode;
   description?: ReactNode;
@@ -84,7 +86,7 @@ export function FormSection({
   className?: string;
 }) {
   return (
-    <section className={cx(s.section, className)}>
+    <section id={id} className={cx(s.section, className)}>
       <div className={s.sectionHead}>
         {numero !== undefined && (
           <span className={s.step} aria-hidden="true">

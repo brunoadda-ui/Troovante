@@ -35,8 +35,8 @@ export default async function PageDeposer() {
           <CompteurTickets disponibles={solde.disponibles} illimite={solde.illimite} />
         </div>
 
-        {/* Titre invisible à l'écran, gardé pour les lecteurs d'écran et le référencement. */}
-        <h1 className="visually-hidden">Déposer un objet</h1>
+        <h1 className={s.titre}>Déposer un objet</h1>
+        <p className={s.chapo}>Environ cinq minutes : les photos d’abord, puis l’objet et son prix.</p>
 
         {peutDeposer ? (
           <FormulaireDepot univers={univers} />

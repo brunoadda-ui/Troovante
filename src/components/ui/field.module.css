@@ -1,7 +1,7 @@
 /*
- * Champs façon shadcn/ui (field-04) aux couleurs de TROOVANTE :
- * libellé au-dessus, saisie dans un cadre fin aux coins légèrement arrondis,
- * anneau d'encre au focus.
+ * Champs aux couleurs de TROOVANTE : libellé en petites capitales espacées,
+ * saisie sans cadre posée sur un simple trait, qui noircit au focus.
+ * Seule la zone de texte longue garde un cadre fin aux coins arrondis.
  */
 
 .fieldSet {
@@ -67,8 +67,10 @@
 }
 
 .label {
-  font: var(--weight-medium) var(--text-size-sm) / 1.4 var(--font-ui);
-  color: var(--ink);
+  font: var(--weight-medium) 11px / 1.4 var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ash);
 }
 
 .horizontal .label {
@@ -81,6 +83,8 @@
 
 .optional {
   font-weight: var(--weight-regular);
+  letter-spacing: normal;
+  text-transform: none;
   color: var(--mute);
 }
 
@@ -97,13 +101,14 @@
 .control {
   width: 100%;
   min-width: 0;
-  padding: 0 var(--space-md);
-  font: var(--weight-regular) 15px / var(--leading-body) var(--font-body);
+  padding: 0;
+  font: var(--weight-regular) 16px / var(--leading-body) var(--font-body);
   color: var(--ink);
-  background: var(--canvas);
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  box-shadow: 0 1px 2px rgb(17 17 17 / 0.04);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: var(--radius-none);
+  box-shadow: none;
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
@@ -115,7 +120,10 @@
 }
 
 .textarea {
-  padding-block: 10px;
+  padding: 12px 14px;
+  background: rgb(255 255 255 / 0.6);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
   resize: vertical;
 }
 
@@ -130,14 +138,16 @@
 .control:focus-visible {
   outline: none;
   border-color: var(--ink);
-  box-shadow:
-    0 0 0 2px var(--canvas),
-    0 0 0 4px rgb(17 17 17 / 0.14);
+  box-shadow: 0 1px 0 0 var(--ink);
+}
+
+.textarea:focus-visible {
+  background: var(--canvas);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 .control:disabled {
   color: var(--mute);
-  background: rgb(255 255 255 / 0.55);
   box-shadow: none;
   cursor: not-allowed;
 }
@@ -150,7 +160,7 @@
 }
 
 .select {
-  padding-right: 38px;
+  padding-right: 28px;
   appearance: none;
   cursor: pointer;
   text-overflow: ellipsis;
@@ -168,7 +178,7 @@
 .selectIcon {
   position: absolute;
   top: 50%;
-  right: var(--space-md);
+  right: 0;
   color: var(--mute);
   transform: translateY(-50%);
   pointer-events: none;
@@ -224,14 +234,16 @@
   opacity: 1;
 }
 
-/* ---------- Rubrique en deux colonnes ---------- */
+/* ---------- Rubrique : titre au-dessus, champs sur toute la largeur ---------- */
 
 .section {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: var(--space-xl) 48px;
-  padding-block: 36px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-xl);
+  padding-block: 40px;
   border-top: 1px solid var(--hairline-soft);
+  /* Un clic dans la barre de progression amène le titre sous l'en-tête et la barre. */
+  scroll-margin-top: 150px;
 }
 
 .section:first-of-type {
@@ -256,8 +268,7 @@
 
 .sectionTitle {
   margin: 0;
-  font: var(--weight-medium) 17px / 1.3 var(--font-ui);
-  letter-spacing: -0.005em;
+  font: var(--weight-medium) 30px / 1.15 var(--font-serif);
   color: var(--ink);
 }
 
@@ -283,13 +294,13 @@
 }
 
 .inputAffixed {
-  padding-right: 40px;
+  padding-right: 32px;
 }
 
 .affixText {
   position: absolute;
   top: 50%;
-  right: var(--space-md);
+  right: 0;
   font: var(--weight-regular) 13px / 1 var(--font-ui);
   color: var(--stone);
   transform: translateY(-50%);
@@ -360,7 +371,6 @@
 
 @media (max-width: 899px) {
   .section {
-    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-lg);
     padding-block: 28px;
   }

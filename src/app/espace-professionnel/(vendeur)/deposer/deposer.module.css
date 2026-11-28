@@ -1,4 +1,5 @@
 .page {
+  --fond-depot: #f6f6f6;
   padding-top: var(--space-lg);
   padding-bottom: var(--space-section);
 }
@@ -39,17 +40,96 @@
 
 /* ---------- Encadré du formulaire ---------- */
 
-/* Gris très clair qui s'éclaircit vers le bas, ombre à peine marquée. */
+/* Fond gris très clair, à plat, sans ombre. */
 .form {
   display: flex;
   flex-direction: column;
-  padding: 48px 52px 40px;
-  background: linear-gradient(170deg, #f1f1f1 0%, #f7f7f7 45%, #fcfcfc 100%);
-  border: 1px solid var(--hairline-soft);
+  padding: 28px 52px 40px;
+  background: var(--fond-depot);
   border-radius: 16px;
-  box-shadow:
-    0 1px 2px rgb(17 17 17 / 0.03),
-    0 12px 32px -12px rgb(17 17 17 / 0.08);
+}
+
+/* ---------- Titre de la page ---------- */
+
+.titre {
+  margin: 0 0 var(--space-sm);
+  font: var(--weight-medium) 44px / 1.05 var(--font-serif);
+  color: var(--ink);
+}
+
+.chapo {
+  margin: 0 0 var(--space-xxl);
+  font: var(--weight-regular) 15px / 1.5 var(--font-body);
+  color: var(--mute);
+}
+
+/* ---------- Barre de progression ---------- */
+
+/* Reste collée sous l'en-tête quand on fait défiler la page. */
+.progression {
+  position: sticky;
+  top: 74px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px var(--space-lg);
+  margin: 0 -20px 4px;
+  padding: 14px 20px;
+  background: rgb(246 246 246 / 0.92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+}
+
+.etapes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etape {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: var(--weight-medium) 13px / 1.3 var(--font-ui);
+  color: var(--stone);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.etape:hover,
+.etapeFaite {
+  color: var(--ink);
+}
+
+.compte {
+  font: var(--weight-medium) 12px / 1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+
+/* « Parties remplies » ne s'affiche que sur téléphone, où les intitulés sont masqués. */
+.compteTexte {
+  display: none;
+}
+
+.jauge {
+  grid-column: 1 / -1;
+  height: 2px;
+  overflow: hidden;
+  background: var(--hairline-soft);
+  border-radius: var(--radius-full);
+}
+
+.jaugeRemplie {
+  height: 100%;
+  background: var(--ink);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
 }
 
 /* ---------- Photos ---------- */
@@ -123,10 +203,16 @@
   color: var(--mute);
 }
 
+/* La photo principale occupe un grand carré, les autres se rangent à côté. */
 .photos {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--space-md);
+}
+
+.photo:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
 }
 
 .photo {
@@ -296,8 +382,7 @@
   gap: var(--space-lg);
   padding: 48px 52px;
   color: var(--charcoal);
-  background: linear-gradient(170deg, #f1f1f1 0%, #f7f7f7 45%, #fcfcfc 100%);
-  border: 1px solid var(--hairline-soft);
+  background: var(--fond-depot);
   border-radius: 16px;
   /* Laisse l'en-tête respirer quand la page remonte sur ce bloc. */
   scroll-margin-top: var(--space-xl);
@@ -326,10 +411,24 @@
   .spin {
     animation: none;
   }
+
+  .jaugeRemplie {
+    transition: none;
+  }
+}
+
+/* En dessous de 1280 px, l'en-tête est un peu moins haut. */
+@media (max-width: 1279px) {
+  .progression {
+    top: 66px;
+  }
 }
 
 @media (max-width: 899px) {
-  .form,
+  .form {
+    padding: 20px 32px 32px;
+  }
+
   .done {
     padding: 36px 32px 32px;
   }
@@ -340,6 +439,25 @@
   .done {
     padding: var(--space-xl) var(--space-lg);
     border-radius: 12px;
+  }
+
+  .titre {
+    font-size: 34px;
+  }
+
+  .progression {
+    margin-inline: calc(-1 * var(--space-lg));
+    padding: 10px var(--space-lg);
+    border-radius: 0;
+  }
+
+  /* Trop étroit pour les quatre intitulés : seuls le compte et la jauge restent. */
+  .etapes {
+    display: none;
+  }
+
+  .compteTexte {
+    display: inline;
   }
 
   .photos {
