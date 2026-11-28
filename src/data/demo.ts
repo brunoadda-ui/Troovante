@@ -106,14 +106,15 @@ export const demoUnivers: Univers[] = [
     filtres: [
       groupe("Catégories", [
         "Assiette & service",
+        "Bol & tasse",
         "Verre & carafe",
         "Argenterie",
         "Plat de service",
         "Théière & cafetière",
         "Ménagère",
       ]),
-      groupe("Matière", ["Faïence", "Porcelaine", "Cristal", "Argent massif", "Métal argenté"]),
-      groupe("Style", ["Art déco", "Art nouveau", "Bistrot", "Campagne", "Classique", "Contemporain", "Design", "Napoléon III", "Scandinave"]),
+      groupe("Matière", ["Céramique", "Faïence", "Porcelaine", "Opaline", "Cristal", "Argent massif", "Métal argenté"]),
+      groupe("Style", ["Art déco", "Art nouveau", "Bistrot", "Campagne", "Classique", "Contemporain", "Design", "Napoléon III", "Scandinave", "Autre"]),
     ],
   },
   {
