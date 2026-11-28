@@ -66,7 +66,7 @@ function liensAffiches(menu: EntreeMenu[], reglage: ReglageBarre["liens"]): Lien
 
 const PLACEHOLDER_RECHERCHE = "Rechercher un objet, un style, une époque";
 
-/** Seul ce menu a des listes resserrées et sa photo en largeur montrée entière. */
+/** Seul ce menu a des listes resserrées, sa photo en largeur montrée entière et sans légende. */
 const MENU_SERRE = "mobilier";
 
 /** Au-delà, les liens d'une colonne du grand menu se répartissent sur deux colonnes. */
@@ -349,7 +349,9 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
                           ratio={paysage ? String(ratio) : undefined}
                           className={paysage ? undefined : s.photoCadre}
                         />
-                        {photo.image && <span className={s.photoLegende}>{photo.label}</span>}
+                        {photo.image && entree.slug !== MENU_SERRE && (
+                          <span className={s.photoLegende}>{photo.label}</span>
+                        )}
                       </Link>
                     );
                   })}
