@@ -117,6 +117,23 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
   };
   const entree = menu.find((m) => m.slug === affiche);
 
+  // Proportions (largeur / hauteur) de chaque photo d'ambiance : une photo en largeur
+  // est montrée entière, dans un cadre à son format, au lieu d'être rognée en hauteur.
+  const [proportions, setProportions] = useState<Record<string, number>>({});
+  useEffect(() => {
+    for (const m of menu) {
+      if (!m.image || m.photos.length > 0) continue;
+      const src = m.image;
+      const img = new window.Image();
+      img.onload = () => {
+        if (img.naturalWidth && img.naturalHeight) {
+          setProportions((p) => ({ ...p, [src]: img.naturalWidth / img.naturalHeight }));
+        }
+      };
+      img.src = src;
+    }
+  }, [menu]);
+
   // Un changement de page (y compris par le bouton « retour ») referme tout.
   const [cheminVu, setCheminVu] = useState(chemin);
   if (cheminVu !== chemin) {
@@ -308,12 +325,28 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
                   {(entree.photos.length > 0
                     ? entree.photos
                     : [{ label: entree.titre, image: entree.image, href: `/univers/${entree.slug}` }]
-                  ).map((photo) => (
-                    <Link key={photo.label} href={photo.href} className={s.photoLien} onClick={fermer}>
-                      <Photo src={photo.image} alt="" legende={photo.label} sizes="260px" className={s.photoCadre} />
-                      {photo.image && <span className={s.photoLegende}>{photo.label}</span>}
-                    </Link>
-                  ))}
+                  ).map((photo) => {
+                    const ratio = photo.image ? proportions[photo.image] : undefined;
+                    const paysage = ratio !== undefined && ratio > 1.05;
+                    return (
+                      <Link
+                        key={photo.label}
+                        href={photo.href}
+                        className={paysage ? `${s.photoLien} ${s.photoLienPaysage}` : s.photoLien}
+                        onClick={fermer}
+                      >
+                        <Photo
+                          src={photo.image}
+                          alt=""
+                          legende={photo.label}
+                          sizes={paysage ? "420px" : "260px"}
+                          ratio={paysage ? String(ratio) : undefined}
+                          className={paysage ? undefined : s.photoCadre}
+                        />
+                        {photo.image && <span className={s.photoLegende}>{photo.label}</span>}
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             )}

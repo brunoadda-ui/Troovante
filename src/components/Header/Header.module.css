@@ -338,19 +338,19 @@
 .panelGauche {
   display: flex;
   flex-direction: column;
-  gap: var(--space-section);
+  gap: var(--space-xl);
   min-width: 0;
 }
 
 .colonnes {
   display: grid;
-  gap: var(--space-xl) var(--space-section);
+  gap: var(--space-lg) var(--space-xl);
 }
 
 .col {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   min-width: 0;
   animation: colIn 320ms var(--ease-carte) both;
 }
@@ -369,7 +369,7 @@
 .colLiens,
 .colLiensDouble {
   display: grid;
-  gap: var(--space-md) var(--space-section);
+  gap: var(--space-xs) var(--space-xl);
 }
 
 /* Colonne longue : les liens descendent sur une colonne, puis sur la suivante. */
@@ -400,11 +400,11 @@
 .pastilles {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-sm);
+  gap: 6px;
 }
 
 .pastille {
-  padding: 6px 13px;
+  padding: 5px 12px;
   font: var(--weight-regular) 14px / 1.25 var(--font-ui);
   color: var(--ink);
   white-space: nowrap;
@@ -481,6 +481,12 @@
   border-radius: var(--radius-sm);
   overflow: hidden;
   color: var(--canvas);
+}
+
+/* Photo en largeur : cadre à son format, la photo est montrée entière. */
+.photoLienPaysage {
+  width: 420px;
+  align-self: start;
 }
 
 /* La photo occupe toute la hauteur du menu, à côté des colonnes. */
@@ -719,6 +725,10 @@
 
   .photoLien {
     width: 200px;
+  }
+
+  .photoLien.photoLienPaysage {
+    width: 360px;
   }
 }
 
