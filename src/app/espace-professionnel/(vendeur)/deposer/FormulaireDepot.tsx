@@ -217,7 +217,9 @@ export default function FormulaireDepot({ univers }: Props) {
 
   return (
     <div ref={hautDePage}>
-      <form ref={formulaireRef} className={s.form} onSubmit={soumettre} onChange={evaluer} onInput={evaluer}>
+      {/* Pas de onInput ici : sur une liste déroulante il se déclenche avant onChange, et le
+          réaffichage remettrait la catégorie à vide avant que le choix soit enregistré. */}
+      <form ref={formulaireRef} className={s.form} onSubmit={soumettre} onChange={evaluer}>
         {/* Barre de progression : reste en haut de l'écran et avance au fil des parties remplies. */}
         <nav className={s.progression} aria-label="Avancement du dépôt">
           <ol className={s.etapes}>
