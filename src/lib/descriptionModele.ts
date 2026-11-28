@@ -41,6 +41,7 @@ const QUALIFICATIFS: Record<string, string> = {
   Impressionnisme: "d’inspiration impressionniste",
   "Pop art": "d’esprit pop art",
   Réalisme: "réaliste",
+  "Street art": "d’esprit street art",
   Surréalisme: "d’inspiration surréaliste",
 };
 
@@ -79,6 +80,7 @@ const STYLES: Record<string, string> = {
   Impressionnisme: "Elle est attentive à la lumière et aux vibrations de la couleur.",
   "Pop art": "Elle en a les couleurs vives et le regard porté sur l’imagerie populaire.",
   Réalisme: "Elle s’attache à rendre son sujet avec exactitude.",
+  "Street art": "Elle porte l’énergie de la rue, ses couleurs franches et son goût du message.",
   Surréalisme: "Elle convoque le rêve, l’étrangeté et les associations inattendues.",
 };
 
