@@ -66,6 +66,9 @@ function liensAffiches(menu: EntreeMenu[], reglage: ReglageBarre["liens"]): Lien
 
 const PLACEHOLDER_RECHERCHE = "Rechercher un objet, un style, une époque";
 
+/** Seul ce menu a des listes resserrées et sa photo en largeur montrée entière. */
+const MENU_SERRE = "mobilier";
+
 /** Au-delà, les liens d'une colonne du grand menu se répartissent sur deux colonnes. */
 const LIENS_SUR_UNE_COLONNE = 10;
 const estLongue = (colonne: EntreeMenu["colonnes"][number]) =>
@@ -273,7 +276,10 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
         <div id="grand-menu" className={s.deroulant} data-ouvert={!tiroir && ouvert !== null} inert={!ouvert}>
           <div className={s.deroulantInterieur}>
             {entree && (
-              <div key={entree.slug} className={s.panelInner}>
+              <div
+                key={entree.slug}
+                className={entree.slug === MENU_SERRE ? `${s.panelInner} ${s.panelSerre}` : s.panelInner}
+              >
                 <div className={s.panelGauche}>
                   <div
                     className={s.colonnes}
@@ -327,7 +333,7 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
                     : [{ label: entree.titre, image: entree.image, href: `/univers/${entree.slug}` }]
                   ).map((photo) => {
                     const ratio = photo.image ? proportions[photo.image] : undefined;
-                    const paysage = ratio !== undefined && ratio > 1.05;
+                    const paysage = entree.slug === MENU_SERRE && ratio !== undefined && ratio > 1.05;
                     return (
                       <Link
                         key={photo.label}
