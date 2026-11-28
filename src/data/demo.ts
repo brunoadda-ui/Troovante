@@ -88,9 +88,10 @@ export const demoUnivers: Univers[] = [
         "Lustre",
         "Plafonnier",
         "Suspension",
+        "Autre luminaire",
       ]),
       groupe("Matière", ["Laiton", "Opaline", "Cristal", "Rotin", "Verre soufflé"]),
-      groupe("Style", ["Art déco", "Art nouveau", "Classique", "Contemporain", "Design", "Industriel", "Napoléon III", "Rustique", "Scandinave", "Space age"]),
+      groupe("Style", ["Art déco", "Art nouveau", "Bauhaus", "Classique", "Contemporain", "Design", "Industriel", "Scandinave", "Space age", "Vintage", "Autre"]),
     ],
   },
   {
