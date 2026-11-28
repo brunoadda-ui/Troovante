@@ -119,6 +119,7 @@ export const demoUnivers: Univers[] = [
     accroche: "Les détails qui font une maison",
     intro:
       "Vases, bougeoirs, tapis, cadres et objets chinés : tout ce qui habille une pièce et lui donne son caractère. Chaque pièce est choisie chez le marchand pour son allure et son état.",
+    image: "/images/univers/decoration.webp",
     tuiles: [],
     filtres: [
       groupe("Catégories", [
