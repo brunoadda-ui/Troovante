@@ -9,6 +9,7 @@ import s from "../../../vendeur.module.css";
 import ActionsStatut from "./ActionsStatut";
 import FormulaireObjet from "./FormulaireObjet";
 import PhotosObjet from "./PhotosObjet";
+import SuppressionObjet from "./SuppressionObjet";
 
 export const metadata: Metadata = { title: "Modifier un objet" };
 
@@ -81,6 +82,13 @@ export default async function PageObjetVendeur({ params }: Props) {
               illimite={solde.illimite}
               ticketsDisponibles={solde.disponibles}
             />
+          </section>
+
+          <section className={s.section} aria-labelledby="titre-suppression">
+            <h2 id="titre-suppression" className={s.h2}>
+              Supprimer l’objet
+            </h2>
+            <SuppressionObjet objetId={objet.id} nom={objet.nom} enLigne={objet.statut === "publie"} />
           </section>
         </div>
       </div>

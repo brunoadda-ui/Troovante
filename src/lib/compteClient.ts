@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { enregistrerFavori, reprendreFavoris, seDeconnecterAcheteur } from "@/app/compte/actions";
+import { quitterEspaceVendeur } from "@/app/espace-professionnel/actions";
 import { brancherSynchro, ecrireFavoris, favorisActuels } from "./favoris";
 
 /**
@@ -11,7 +12,9 @@ import { brancherSynchro, ecrireFavoris, favorisActuels } from "./favoris";
  * navigateur et ceux du compte sont réunis.
  */
 
-export type EtatCompteClient = { charge: boolean; connecte: boolean; prenom?: string };
+/** `vendeur` : quand un vendeur est connecté dans ce navigateur, de quoi remplir son menu. */
+export type VendeurClient = { nom: string; email: string; initiales: string; tickets: string };
+export type EtatCompteClient = { charge: boolean; connecte: boolean; prenom?: string; vendeur?: VendeurClient };
 
 const AVANT_CHARGEMENT: EtatCompteClient = { charge: false, connecte: false };
 
@@ -27,10 +30,10 @@ function publier(suivant: EtatCompteClient) {
 async function charger() {
   try {
     const reponse = await fetch("/api/compte", { cache: "no-store", credentials: "same-origin" });
-    const donnees = (await reponse.json()) as { connecte: boolean; prenom?: string; favoris?: string[] };
+    const donnees = (await reponse.json()) as { connecte: boolean; prenom?: string; favoris?: string[]; vendeur?: VendeurClient };
     if (!donnees.connecte) {
       brancherSynchro(null);
-      publier({ charge: true, connecte: false });
+      publier({ charge: true, connecte: false, vendeur: donnees.vendeur });
       return;
     }
 
@@ -44,7 +47,7 @@ async function charger() {
     brancherSynchro((slug, actif) => {
       void enregistrerFavori(slug, actif).catch(() => {});
     });
-    publier({ charge: true, connecte: true, prenom: donnees.prenom });
+    publier({ charge: true, connecte: true, prenom: donnees.prenom, vendeur: donnees.vendeur });
   } catch {
     publier({ charge: true, connecte: false });
   }
@@ -80,6 +83,17 @@ export async function deconnecter() {
     brancherSynchro(null);
     ecrireFavoris([]);
     // Rechargement complet voulu : tout le site doit oublier le compte.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
+  }
+}
+
+/** Déconnexion de l'espace vendeur depuis le menu de l'en-tête, puis retour à l'accueil. */
+export async function deconnecterVendeur() {
+  try {
+    await quitterEspaceVendeur();
+  } finally {
+    // Rechargement complet voulu : l'en-tête doit oublier le vendeur.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
   }

@@ -5,13 +5,11 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
   LIEN_CONNEXION_VENDEUR,
-  LIEN_ESPACE_VENDEUR,
   clientSessionVendeur,
   connexionVendeurConfiguree,
   vendeurConnecte,
 } from "@/lib/authVendeur";
 import { getUnivers } from "@/lib/catalogue";
-import { normaliserCode } from "@/lib/codeAcces";
 import {
   CHOIX_AUTRE,
   FORMATS_PHOTO,
@@ -26,41 +24,20 @@ import {
 import { cleSous, lireEntier } from "@/lib/filtres";
 import { mettreEnSituationAuto } from "@/lib/miseEnSituation";
 import { supabaseAdmin, supabaseAdminConfigure } from "@/lib/supabaseAdmin";
-import { soldeTickets, vendeurDuCompte, type Vendeur } from "@/lib/vendeurs";
+import { soldeTickets, type Vendeur } from "@/lib/vendeurs";
 
 // ---------------------------------------------------------------------------
-// Connexion à l'espace vendeur : e-mail + code d'accès
+// Déconnexion de l'espace vendeur (la connexion, unique, est dans app/connexion/actions.ts)
 // ---------------------------------------------------------------------------
-
-export type EtatConnexion = { statut: "initial" } | { statut: "erreur"; message: string };
-
-export async function seConnecterVendeur(_precedent: EtatConnexion, formulaire: FormData): Promise<EtatConnexion> {
-  const erreur = (message: string): EtatConnexion => ({ statut: "erreur", message });
-  if (!connexionVendeurConfiguree) return erreur("La base de données n’est pas branchée.");
-
-  const email = String(formulaire.get("email") ?? "").trim().toLowerCase().slice(0, 160);
-  const code = normaliserCode(String(formulaire.get("code") ?? "").slice(0, 40));
-  if (!email) return erreur("Saisissez votre adresse e-mail.");
-  if (!code) return erreur("Le code d’accès a la forme TRV-XXXX-XXXX. Vérifiez votre saisie.");
-
-  const session = await clientSessionVendeur();
-  const { data, error } = await session.auth.signInWithPassword({ email, password: code });
-  if (error?.status === 429) return erreur("Trop de tentatives. Patientez quelques minutes avant de réessayer.");
-  if (error || !data.user) return erreur("E-mail ou code d’accès incorrect.");
-
-  // Un compte valide mais qui n'est pas (ou plus) un vendeur actif est aussitôt déconnecté.
-  const vendeur = await vendeurDuCompte(data.user.id);
-  if (!vendeur?.actif) {
-    await session.auth.signOut();
-    return erreur("Ce compte n’a pas accès à l’espace vendeur. Contactez-nous.");
-  }
-
-  redirect(LIEN_ESPACE_VENDEUR);
-}
 
 export async function seDeconnecterVendeur() {
   if (connexionVendeurConfiguree) await (await clientSessionVendeur()).auth.signOut();
   redirect(LIEN_CONNEXION_VENDEUR);
+}
+
+/** Même déconnexion, sans redirection : appelée depuis le menu de l'en-tête, qui recharge la page lui-même. */
+export async function quitterEspaceVendeur() {
+  if (connexionVendeurConfiguree) await (await clientSessionVendeur()).auth.signOut({ scope: "local" });
 }
 
 // ---------------------------------------------------------------------------

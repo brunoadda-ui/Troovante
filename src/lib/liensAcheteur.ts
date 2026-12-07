@@ -1,7 +1,9 @@
 /** Les adresses de l'espace acheteur, utilisables aussi dans le navigateur. */
 
 export const LIEN_COMPTE = "/compte";
-export const LIEN_CONNEXION_ACHETEUR = "/compte/connexion";
+/** La connexion est unique pour tout le site (acheteurs et vendeurs). */
+export const LIEN_CONNEXION_ACHETEUR = "/connexion";
+const ANCIENNE_CONNEXION = "/compte/connexion";
 export const LIEN_INSCRIPTION = "/compte/inscription";
 export const LIEN_CONDITIONS = "/conditions-utilisation";
 
@@ -12,7 +14,7 @@ export const LIEN_CONDITIONS = "/conditions-utilisation";
 export function retourSur(saisie: unknown): string {
   const valeur = typeof saisie === "string" ? saisie.trim() : "";
   if (!valeur.startsWith("/") || valeur.startsWith("//") || valeur.includes("\\") || valeur.length > 300) return LIEN_COMPTE;
-  if (valeur.startsWith(LIEN_CONNEXION_ACHETEUR) || valeur.startsWith(LIEN_INSCRIPTION)) return LIEN_COMPTE;
+  if (valeur.startsWith(LIEN_CONNEXION_ACHETEUR) || valeur.startsWith(ANCIENNE_CONNEXION) || valeur.startsWith(LIEN_INSCRIPTION)) return LIEN_COMPTE;
   return valeur;
 }
 

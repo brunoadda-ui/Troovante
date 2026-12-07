@@ -40,16 +40,20 @@ export async function clientSessionVendeur() {
 }
 
 /**
- * Le vendeur connecté, s'il existe et que son compte est actif ; sinon `null`.
+ * Le vendeur connecté, s'il existe et que son compte est actif et validé ; sinon `null`.
  * L'identité est revérifiée auprès de Supabase, une fois par page.
  */
 export const vendeurConnecte = cache(async (): Promise<Vendeur | null> => {
   if (!connexionVendeurConfiguree) return null;
+  // Pas de cookie de session : inutile d'interroger Supabase.
+  const magasin = await cookies();
+  if (!magasin.getAll().some((c) => c.name.startsWith(COOKIE_VENDEUR))) return null;
   const session = await clientSessionVendeur();
   const { data, error } = await session.auth.getUser();
   if (error || !data.user) return null;
   const vendeur = await vendeurDuCompte(data.user.id);
-  return vendeur?.actif ? vendeur : null;
+  // Un compte en attente de validation (ou refusé) n'ouvre pas l'espace vendeur.
+  return vendeur?.actif && vendeur.validation === "validee" ? vendeur : null;
 });
 
 /** À appeler en tête de chaque page et de chaque action de l'espace vendeur. */

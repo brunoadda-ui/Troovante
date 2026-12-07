@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
-import Button from "@/components/ui/Button";
-import f from "@/components/ui/form.module.css";
-import type { EtatAcces } from "./actions";
-import s from "./compte.module.css";
+import { ArrowRight, CircleAlert, Loader2 } from "lucide-react";
+import type { EtatAcces } from "@/app/compte/actions";
+import s from "./acces.module.css";
 
 type Props = {
   action: (precedent: EtatAcces, formulaire: FormData) => Promise<EtatAcces>;
@@ -17,12 +16,14 @@ type Props = {
 const INITIAL: EtatAcces = { statut: "initial" };
 
 /**
- * Formulaire de connexion ou d'inscription. Envoi « à la main » : après un
- * refus, la saisie reste en place. Après une réussite, la page est rechargée
- * entièrement, pour que tout le site sache que l'acheteur est connecté.
+ * Formulaire de la carte de connexion ou d'inscription. Après un refus, la
+ * saisie reste en place et le message réapparaît en douceur ; après une
+ * réussite, la page est rechargée entièrement, pour que tout le site (l'en-tête
+ * en particulier) sache qui est connecté.
  */
-export default function FormulaireAcces({ action, retour, bouton, boutonEnCours, children }: Props) {
+export default function FormulaireCarte({ action, retour, bouton, boutonEnCours, children }: Props) {
   const [etat, setEtat] = useState<EtatAcces>(INITIAL);
+  const [essai, setEssai] = useState(0);
   const [enCours, demarrer] = useTransition();
   const [redirection, setRedirection] = useState(false);
 
@@ -36,9 +37,10 @@ export default function FormulaireAcces({ action, retour, bouton, boutonEnCours,
         if (resultat.statut === "ok") {
           setRedirection(true);
           window.location.assign(resultat.retour);
-        }
+        } else setEssai((n) => n + 1);
       } catch {
         setEtat({ statut: "erreur", message: "Le serveur n’a pas répondu. Réessayez dans un instant." });
+        setEssai((n) => n + 1);
       }
     });
   };
@@ -49,16 +51,30 @@ export default function FormulaireAcces({ action, retour, bouton, boutonEnCours,
     <form onSubmit={envoyer} className={s.formulaire}>
       <input type="hidden" name="retour" value={retour} />
       {/* Piège à robots : invisible et à laisser vide. */}
-      <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className={f.trap} aria-hidden="true" />
-      {children}
+      <input type="text" name="site_web" tabIndex={-1} autoComplete="off" className={s.piege} aria-hidden="true" />
+
       {etat.statut === "erreur" && (
-        <p className={f.error} role="alert">
+        <div key={essai} role="alert" className={`${s.alerte} ${s.bascule}`}>
+          <CircleAlert size={14} aria-hidden="true" className={s.alerteIcone} />
           {etat.message}
-        </p>
+        </div>
       )}
-      <Button type="submit" size="lg" full disabled={occupe}>
-        {occupe ? boutonEnCours : bouton}
-      </Button>
+
+      {children}
+
+      <button type="submit" className={s.envoyer} disabled={occupe}>
+        {occupe ? (
+          <>
+            <Loader2 size={18} aria-hidden="true" className={s.tourne} />
+            {boutonEnCours}
+          </>
+        ) : (
+          <>
+            {bouton}
+            <ArrowRight size={18} aria-hidden="true" className={s.fleche} />
+          </>
+        )}
+      </button>
     </form>
   );
 }

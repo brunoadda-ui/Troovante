@@ -1,5 +1,6 @@
 import "server-only";
 import type { Profil } from "./depot";
+import { JUSTIFICATIFS, STOCKAGE_JUSTIFICATIFS, type CleJustificatif } from "./justificatifs";
 import { supabaseAdmin } from "./supabaseAdmin";
 
 /**
@@ -11,6 +12,21 @@ import { supabaseAdmin } from "./supabaseAdmin";
  * retrait. Il est réservé au dépôt et décompté à la publication ; un objet
  * refusé ne coûte rien.
  */
+
+/** Un compte créé depuis le site attend la vérification de ses justificatifs par TROOVANTE. */
+export type Validation = "en_attente" | "validee" | "refusee";
+
+/** L'entreprise du vendeur, telle que trouvée dans l'annuaire officiel à l'inscription. */
+export type EntrepriseVendeur = {
+  siren: string;
+  siret?: string;
+  raisonSociale?: string;
+  adresse?: string;
+  dirigeant?: string;
+  justificatifVigilance?: string;
+  justificatifAffiliation?: string;
+  justificatifKbis?: string;
+};
 
 export type Vendeur = {
   id: string;
@@ -26,6 +42,10 @@ export type Vendeur = {
   tickets: number;
   compteTest: boolean;
   actif: boolean;
+  validation: Validation;
+  validationLe?: string;
+  /** Absente pour les comptes créés par TROOVANTE avant l'arrivée du SIREN. */
+  entreprise?: EntrepriseVendeur;
   noteInterne?: string;
   codeCreeLe?: string;
   creeLe: string;
@@ -44,6 +64,18 @@ type Ligne = {
   tickets: number;
   compte_test: boolean;
   actif: boolean;
+  // Colonnes ajoutées le 7 décembre 2026 : absentes tant que la mise à jour SQL n'est pas passée.
+  validation?: Validation | null;
+  validation_le?: string | null;
+  siren?: string | null;
+  siret?: string | null;
+  raison_sociale?: string | null;
+  adresse_entreprise?: string | null;
+  dirigeant?: string | null;
+  justificatif_vigilance?: string | null;
+  justificatif_affiliation?: string | null;
+  // Colonne ajoutée le 7 décembre 2026 (extrait Kbis).
+  justificatif_kbis?: string | null;
   note_interne: string | null;
   code_cree_le: string | null;
   created_at: string;
@@ -62,6 +94,20 @@ const versVendeur = (l: Ligne): Vendeur => ({
   tickets: l.tickets,
   compteTest: l.compte_test,
   actif: l.actif,
+  validation: l.validation ?? "validee",
+  validationLe: l.validation_le ?? undefined,
+  entreprise: l.siren
+    ? {
+        siren: l.siren,
+        siret: l.siret ?? undefined,
+        raisonSociale: l.raison_sociale ?? undefined,
+        adresse: l.adresse_entreprise ?? undefined,
+        dirigeant: l.dirigeant ?? undefined,
+        justificatifVigilance: l.justificatif_vigilance ?? undefined,
+        justificatifAffiliation: l.justificatif_affiliation ?? undefined,
+        justificatifKbis: l.justificatif_kbis ?? undefined,
+      }
+    : undefined,
   noteInterne: l.note_interne ?? undefined,
   codeCreeLe: l.code_cree_le ?? undefined,
   creeLe: l.created_at,
@@ -176,4 +222,47 @@ export async function bougerTickets(
     return { ok: false, message: `Mise à jour des tickets impossible : ${error.message}` };
   }
   return { ok: true, solde: data as number };
+}
+
+/** Initiales du nom affiché, pour le rond du menu : « SCP LA MARNE » → « LM » (la forme juridique est sautée). */
+export function initiales(nom: string): string {
+  const mots = nom
+    .split(/[\s\-'’]+/)
+    .filter((mot) => mot.length > 0 && !/^(scp|sarl|sas|sasu|sa|eurl|ei|snc)$/i.test(mot));
+  const choisis = mots.length > 0 ? mots : nom.split(/\s+/).filter(Boolean);
+  return choisis
+    .slice(0, 2)
+    .map((mot) => mot[0])
+    .join("")
+    .toUpperCase();
+}
+
+/** Le solde de tickets en une phrase : « 12 tickets disponibles », « Tickets illimités ». */
+export function phraseTickets(solde: SoldeTickets): string {
+  if (solde.illimite) return "Tickets illimités";
+  const n = solde.disponibles;
+  return `${n} ticket${n > 1 ? "s" : ""} disponible${n > 1 ? "s" : ""}`;
+}
+
+/**
+ * Les justificatifs joints par le vendeur, avec un lien de lecture valable une
+ * heure (espace privé seulement). Un seul pour les inscrits depuis le
+ * 7 décembre 2026, parfois deux pour les plus anciens, parfois aucun.
+ */
+export async function liensJustificatifs(vendeur: Vendeur): Promise<{ libelle: string; lien?: string }[]> {
+  const chemins: Record<CleJustificatif, string | undefined> = {
+    affiliation: vendeur.entreprise?.justificatifAffiliation,
+    vigilance: vendeur.entreprise?.justificatifVigilance,
+    kbis: vendeur.entreprise?.justificatifKbis,
+  };
+  const stockage = supabaseAdmin().storage.from(STOCKAGE_JUSTIFICATIFS);
+  const liens: { libelle: string; lien?: string }[] = [];
+  for (const { cle, libelle } of JUSTIFICATIFS) {
+    const chemin = chemins[cle];
+    if (!chemin) continue;
+    const { data, error } = await stockage.createSignedUrl(chemin, 3600);
+    if (error) console.error(`Lien du justificatif « ${cle} » impossible :`, error.message);
+    liens.push({ libelle, lien: data?.signedUrl });
+  }
+  return liens;
 }

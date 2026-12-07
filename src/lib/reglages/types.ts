@@ -82,7 +82,7 @@ export const SECTIONS = [
 
 export type CleSection = (typeof SECTIONS)[number]["cle"];
 
-/** Lien « Espace professionnel » de la barre ; les autres liens sont les univers, repérés par leur slug. */
+/** Lien « Adhésion » de la barre (clé historique « espace-professionnel ») ; les autres liens sont les univers, repérés par leur slug. */
 export const LIEN_ESPACE_PRO = "espace-professionnel";
 
 // ---------------------------------------------------------------------------

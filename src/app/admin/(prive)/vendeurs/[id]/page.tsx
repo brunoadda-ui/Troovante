@@ -5,8 +5,8 @@ import { lienTelephone } from "@/data/site";
 import { exigerAdmin } from "@/lib/auth";
 import { listerDepotsDuVendeur, type StatutDepot } from "@/lib/depots";
 import { formatPrix } from "@/lib/format";
-import { lireVendeur, mouvementsTickets, nomPublic, soldeTickets, type MouvementTickets } from "@/lib/vendeurs";
-import { changerActivation, changerTickets, modifierVendeur } from "../../../actionsVendeurs";
+import { liensJustificatifs, lireVendeur, mouvementsTickets, nomPublic, soldeTickets, type MouvementTickets } from "@/lib/vendeurs";
+import { changerActivation, changerTickets, changerValidation, modifierVendeur } from "../../../actionsVendeurs";
 import s from "../../../admin.module.css";
 import ChampsVendeur from "../ChampsVendeur";
 import FormulaireAction from "../FormulaireAction";
@@ -31,11 +31,13 @@ export default async function PageVendeur({ params }: Props) {
   const vendeur = await lireVendeur((await params).id);
   if (!vendeur) notFound();
 
-  const [solde, mouvements, depots] = await Promise.all([
+  const [solde, mouvements, depots, justificatifs] = await Promise.all([
     soldeTickets(vendeur),
     mouvementsTickets(vendeur.id),
     listerDepotsDuVendeur(vendeur.id),
+    liensJustificatifs(vendeur),
   ]);
+  const entreprise = vendeur.entreprise;
 
   return (
     <div className={`container ${s.page}`}>
@@ -48,11 +50,92 @@ export default async function PageVendeur({ params }: Props) {
           Vendeur depuis le {date.format(new Date(vendeur.creeLe))}
           {vendeur.compteTest && " · Compte de test"}
           {!vendeur.actif && " · Désactivé"}
+          {vendeur.validation === "en_attente" && " · À valider"}
+          {vendeur.validation === "refusee" && " · Demande refusée"}
         </p>
       </div>
 
       <div className={s.detail}>
         <div className={s.column}>
+          {(entreprise || vendeur.validation !== "validee") && (
+            <div className={s.block}>
+              <h2 className={s.subtitle}>Entreprise et justificatifs</h2>
+              {entreprise ? (
+                <div className={s.card}>
+                  <strong>{entreprise.raisonSociale ?? "Raison sociale inconnue"}</strong>
+                  <span>
+                    SIREN {entreprise.siren}
+                    {entreprise.siret && ` · SIRET ${entreprise.siret}`}
+                  </span>
+                  {entreprise.adresse && <span>{entreprise.adresse}</span>}
+                  {entreprise.dirigeant && <span>Dirigeant : {entreprise.dirigeant}</span>}
+                  <a
+                    href={`https://annuaire-entreprises.data.gouv.fr/entreprise/${entreprise.siren}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Voir la fiche officielle
+                  </a>
+                  <div className={s.muted}>Lu dans l’annuaire officiel à l’inscription.</div>
+                </div>
+              ) : (
+                <p className={s.muted}>Aucun SIREN enregistré pour ce vendeur.</p>
+              )}
+              {entreprise && (
+                <ul className={s.historique}>
+                  {justificatifs.length === 0 ? (
+                    <li>
+                      <span className={s.muted}>Aucun justificatif joint.</span>
+                    </li>
+                  ) : (
+                    justificatifs.map(({ libelle, lien }) => (
+                      <li key={libelle}>
+                        <span>{libelle}</span>
+                        {lien ? (
+                          <a href={lien} target="_blank" rel="noreferrer">
+                            Ouvrir
+                          </a>
+                        ) : (
+                          <span className={s.muted}>Fichier introuvable</span>
+                        )}
+                      </li>
+                    ))
+                  )}
+                </ul>
+              )}
+
+              {vendeur.validation === "validee" ? (
+                vendeur.validationLe && (
+                  <p className={s.muted}>Compte validé le {dateHeure.format(new Date(vendeur.validationLe))}.</p>
+                )
+              ) : (
+                <>
+                  <p>
+                    {vendeur.validation === "en_attente"
+                      ? "Ce compte attend votre validation : le vendeur ne peut pas encore se connecter."
+                      : `Demande refusée${vendeur.validationLe ? ` le ${dateHeure.format(new Date(vendeur.validationLe))}` : ""} : le vendeur ne peut pas se connecter.`}
+                  </p>
+                  <div className={s.row2}>
+                    <FormulaireAction
+                      action={changerValidation}
+                      caches={{ id: vendeur.id, decision: "validee" }}
+                      bouton="Valider le compte"
+                    />
+                    {vendeur.validation === "en_attente" && (
+                      <FormulaireAction
+                        action={changerValidation}
+                        caches={{ id: vendeur.id, decision: "refusee" }}
+                        bouton="Refuser"
+                        variante="secondary"
+                        confirmation={`Refuser la demande de ${nomPublic(vendeur)} ? Le vendeur ne pourra pas se connecter.`}
+                      />
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
           <div className={s.block}>
             <h2 className={s.subtitle}>Code d’accès</h2>
             <div className={s.card}>

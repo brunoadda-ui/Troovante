@@ -9,8 +9,9 @@ import Photo from "@/components/ui/Photo";
 import SearchPill from "@/components/ui/SearchPill";
 import { useCompte } from "@/lib/compteClient";
 import { useFavoris } from "@/lib/favoris";
-import { LIEN_COMPTE } from "@/lib/liensAcheteur";
+import { LIEN_ADHESION, LIEN_MON_ESPACE } from "@/lib/liensVendeur";
 import s from "./Header.module.css";
+import MenuVendeur from "./MenuVendeur";
 
 export type EntreeMenu = {
   slug: string;
@@ -33,7 +34,7 @@ export type EntreeMenu = {
 export type ReglageBarre = {
   /** Barre posée sur la photo de l'accueil, en blanc, jusqu'au premier défilement. */
   transparente: boolean;
-  /** Liens dans l'ordre : slugs d'univers et « espace-professionnel », avec leur titre éventuellement renommé. */
+  /** Liens dans l'ordre : slugs d'univers et « espace-professionnel » (le lien Adhésion), avec leur titre éventuellement renommé. */
   liens: { cle: string; afficher: boolean; libelle?: string }[];
   /** Variables CSS du nom TROOVANTE et des liens (police, taille, épaisseur, espacement). */
   style: CSSProperties;
@@ -57,7 +58,7 @@ function liensAffiches(menu: EntreeMenu[], reglage: ReglageBarre["liens"]): Lien
   return ordre.flatMap((lien): LienBarre[] => {
     if (!lien.afficher) return [];
     if (lien.cle === "espace-professionnel") {
-      return [{ cle: lien.cle, label: lien.libelle || "Espace professionnel", href: "/espace-professionnel" }];
+      return [{ cle: lien.cle, label: lien.libelle || "Adhésion", href: LIEN_ADHESION }];
     }
     const entree = menu.find((m) => m.slug === lien.cle);
     return entree ? [{ cle: entree.slug, label: lien.libelle || entree.nom, href: `/univers/${entree.slug}`, entree }] : [];
@@ -106,7 +107,9 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
   // Elle redevient une carte blanche dès qu'on fait défiler la page ou qu'un menu s'ouvre.
   const accueil = chemin === "/";
   const transparente = accueil && barre.transparente && !aDefile && !ouvert && !tiroir;
-  const liens = liensAffiches(menu, barre.liens);
+  // Une fois connecté (acheteur ou professionnel), le lien « Adhésion » quitte la barre.
+  const connecte = compte.connecte || Boolean(compte.vendeur);
+  const liens = liensAffiches(menu, barre.liens).filter((lien) => !connecte || lien.href !== LIEN_ADHESION);
 
   const fermer = () => setOuvert(null);
   const toutFermer = () => {
@@ -245,16 +248,29 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
               <Heart size={20} strokeWidth={1.5} aria-hidden="true" />
               {nombreFavoris > 0 && <span className={s.count}>{nombreFavoris}</span>}
             </Link>
-            <Link
-              href={LIEN_COMPTE}
-              className={s.favoris}
-              aria-label={compte.connecte ? `Mon compte (${compte.prenom ?? "connecté"})` : "Se connecter ou créer un compte"}
-              title={compte.connecte ? "Mon compte" : "Se connecter"}
-              onClick={toutFermer}
-            >
-              <User size={20} strokeWidth={1.5} aria-hidden="true" />
-              {compte.connecte && <span className={s.pointConnecte} aria-hidden="true" />}
-            </Link>
+            {compte.vendeur ? (
+              <MenuVendeur
+                vendeur={compte.vendeur}
+                transparent={transparente}
+                carte={carteRef}
+                onOuverture={toutFermer}
+              />
+            ) : (
+              <Link
+                href={LIEN_MON_ESPACE}
+                className={s.favoris}
+                aria-label={
+                  compte.connecte
+                    ? `Mon compte (${compte.prenom ?? "connecté"})`
+                    : "Se connecter : espace professionnel ou compte acheteur"
+                }
+                title={compte.connecte ? "Mon compte" : "Se connecter"}
+                onClick={toutFermer}
+              >
+                <User size={20} strokeWidth={1.5} aria-hidden="true" />
+                {compte.connecte && <span className={s.pointConnecte} aria-hidden="true" />}
+              </Link>
+            )}
             <IconButton
               label={tiroir ? "Fermer le menu" : "Ouvrir le menu"}
               className={s.burger}

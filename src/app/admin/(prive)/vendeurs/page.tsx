@@ -39,6 +39,8 @@ export default async function PageVendeurs() {
                   {vendeur.ville ? ` · ${vendeur.ville}` : ""}
                   {vendeur.compteTest && " · Compte de test"}
                   {!vendeur.actif && " · Désactivé"}
+                  {vendeur.validation === "en_attente" && " · À valider"}
+                  {vendeur.validation === "refusee" && " · Demande refusée"}
                 </div>
                 <div className={s.rowPrice}>
                   {vendeur.compteTest

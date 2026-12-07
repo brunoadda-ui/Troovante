@@ -15,7 +15,7 @@ export default async function PageReglages() {
   const liens = [
     { valeur: "#nouvelles-trouvailles", label: "Nouvelles trouvailles (plus bas sur l’accueil)" },
     ...univers.map((u) => ({ valeur: `/univers/${u.slug}`, label: `Univers : ${u.nom}` })),
-    { valeur: "/espace-professionnel", label: "Espace professionnel" },
+    { valeur: "/adhesion", label: "Adhésion" },
     { valeur: "/vendre", label: "Vendre un objet" },
     { valeur: "/recherche", label: "Recherche" },
     { valeur: "/favoris", label: "Favoris" },

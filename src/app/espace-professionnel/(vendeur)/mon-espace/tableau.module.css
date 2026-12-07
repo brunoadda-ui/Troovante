@@ -1,0 +1,152 @@
+/* Tableau des objets du vendeur (page « Mon espace »). */
+
+/* Le cadre défile de côté sur téléphone, le tableau garde toutes ses colonnes. */
+.cadre {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.tableau {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+/* Lue par les lecteurs d'écran, jamais affichée. */
+.legende {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.tableau th,
+.tableau td {
+  padding: var(--space-md) var(--space-lg);
+  vertical-align: middle;
+}
+
+.tableau th {
+  font: var(--type-caption-md);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.tableau tbody tr {
+  border-bottom: 1px solid var(--hairline);
+  transition: background-color 150ms ease;
+}
+
+.tableau tbody tr:last-child {
+  border-bottom: none;
+}
+
+.ligneLien:hover {
+  background: var(--soft-cloud);
+}
+
+.ligneLien:hover .nom {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.droite {
+  text-align: right;
+}
+
+.objet {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.vignette {
+  position: relative;
+  flex-shrink: 0;
+  width: 56px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--soft-cloud);
+  border-radius: 10px;
+}
+
+.vignetteImg {
+  object-fit: cover;
+}
+
+.texte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nom {
+  font: var(--type-body-strong);
+  color: var(--ink);
+  text-decoration: none;
+  text-wrap: pretty;
+}
+
+.note,
+.dateLibelle {
+  display: block;
+  font: var(--type-caption-md);
+  color: var(--mute);
+}
+
+.discret {
+  font: var(--type-caption-md);
+  color: var(--charcoal);
+  white-space: nowrap;
+}
+
+.prix {
+  font: var(--type-body-strong);
+  white-space: nowrap;
+}
+
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  font: var(--type-caption-md);
+  color: var(--charcoal);
+  white-space: nowrap;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-full);
+}
+
+.pastilleActive {
+  color: var(--canvas);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.gerer {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: var(--type-caption-md);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.gerer:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* La colonne de l'objet garde assez de place pour le nom ; le reste défile sur téléphone. */
+.tableau td:first-child {
+  min-width: 260px;
+}

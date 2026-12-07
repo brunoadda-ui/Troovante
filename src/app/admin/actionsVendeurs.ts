@@ -286,7 +286,7 @@ export async function changerActivation(_precedent: EtatFormulaire, formulaire: 
   const actif = !vendeur.actif;
   const maj = await supabaseAdmin().from("vendeurs").update({ actif }).eq("id", vendeur.id);
   if (maj.error) return erreur(`Enregistrement impossible : ${maj.error.message}`);
-  await appliquerMasque(vendeur.marchandId, actif, vendeur.compteTest);
+  await appliquerMasque(vendeur.marchandId, actif && vendeur.validation !== "refusee", vendeur.compteTest);
 
   revalidatePath(`/admin/vendeurs/${vendeur.id}`);
   revalidatePath("/admin/vendeurs");
@@ -294,5 +294,33 @@ export async function changerActivation(_precedent: EtatFormulaire, formulaire: 
     actif
       ? `${nomPublic(vendeur)} a de nouveau accès à son espace, et ses objets sont visibles.`
       : `${nomPublic(vendeur)} n’a plus accès à son espace, et ses objets sont retirés du site.`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Validation d'un compte créé depuis le site (SIREN + justificatif facultatif)
+// ---------------------------------------------------------------------------
+
+export async function changerValidation(_precedent: EtatFormulaire, formulaire: FormData): Promise<EtatFormulaire> {
+  await exigerAdmin();
+  const vendeur = await lireVendeur(champ(formulaire, "id", 40));
+  if (!vendeur) return erreur("Ce vendeur est introuvable.");
+  const decision = champ(formulaire, "decision", 20);
+  if (decision !== "validee" && decision !== "refusee") return erreur("Décision inconnue.");
+
+  const maj = await supabaseAdmin()
+    .from("vendeurs")
+    .update({ validation: decision, validation_le: new Date().toISOString() })
+    .eq("id", vendeur.id);
+  if (maj.error) return erreur(`Enregistrement impossible : ${maj.error.message}`);
+  // Un compte refusé n'a rien de visible sur le site.
+  await appliquerMasque(vendeur.marchandId, vendeur.actif && decision === "validee", vendeur.compteTest);
+
+  revalidatePath(`/admin/vendeurs/${vendeur.id}`);
+  revalidatePath("/admin/vendeurs");
+  return ok(
+    decision === "validee"
+      ? `Compte validé : ${nomPublic(vendeur)} peut maintenant se connecter et déposer ses objets.`
+      : `Demande refusée : ${nomPublic(vendeur)} ne peut pas se connecter.`,
   );
 }

@@ -1,0 +1,221 @@
+/* Menu du vendeur connecté, ouvert depuis le rond à ses initiales dans l'en-tête. */
+
+.zone {
+  position: relative;
+  display: inline-flex;
+}
+
+.declencheur {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.declencheur:hover,
+.declencheur[aria-expanded="true"] {
+  background: var(--zone-survol);
+}
+
+.declencheur:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Rond aux initiales ; sur la photo de l'accueil, il suit la couleur blanche de la barre. */
+.avatar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  font: var(--type-caption-sm);
+  letter-spacing: 0.04em;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+}
+
+.avatarGrand {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  font: var(--type-caption-md);
+  color: inherit;
+  background: var(--survol);
+  border-color: var(--trait);
+}
+
+/* Petit point vert : connecté. */
+.enLigne {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  background: #2f9e44;
+  border: 2px solid var(--canvas);
+  border-radius: var(--radius-full);
+}
+
+/* Même « verre dépoli » que la barre de menu : blanc translucide et flouté sur les pages
+   blanches, verre clair presque transparent (texte blanc) sur la photo de l'accueil. */
+.menu {
+  /* Posé sur la page (top et right calculés à l'ouverture), sous la barre, aligné à droite. */
+  --survol: rgb(0 0 0 / 0.05);
+  --trait: rgb(0 0 0 / 0.08);
+  --secondaire: var(--mute);
+
+  position: fixed;
+  z-index: 70;
+  width: min(320px, calc(100vw - 24px));
+  padding: 6px;
+  color: var(--ink);
+  background: rgb(255 255 255 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: var(--radius-md);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 32px -8px rgb(0 0 0 / 0.14);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  transform-origin: top right;
+  animation: apparition 120ms ease-out;
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+.menuTransparent {
+  --survol: rgb(255 255 255 / 0.16);
+  --trait: rgb(255 255 255 / 0.28);
+  --secondaire: rgb(255 255 255 / 0.8);
+
+  color: var(--canvas);
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.45);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 8px 32px -8px rgb(0 0 0 / 0.25);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+}
+
+/* Navigateurs sans flou d'arrière-plan : un fond plein, lisible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .menu {
+    background: var(--canvas);
+  }
+
+  .menuTransparent {
+    background: rgb(0 0 0 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}
+
+.identite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 10px 12px;
+}
+
+.identiteTexte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nom {
+  font: var(--type-body-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.email {
+  font: var(--type-caption-md);
+  color: var(--secondaire);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tickets {
+  margin-top: 2px;
+  font: var(--type-caption-sm);
+  color: var(--secondaire);
+}
+
+.separateur {
+  height: 1px;
+  margin: 4px -6px;
+  background: var(--trait);
+}
+
+.entree {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  font: var(--type-body-md);
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.entree:hover,
+.entree:focus-visible {
+  background: var(--survol);
+  outline: none;
+}
+
+.entree:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Rouge foncé et appuyé, le même sur tous les écrans (page blanche comme photo de l’accueil). */
+.entreeSortie,
+.menuTransparent .entreeSortie {
+  color: #8f1d14;
+  font-weight: var(--weight-medium);
+}
+
+.entreeSortie:hover,
+.entreeSortie:focus-visible {
+  background: rgb(143 29 20 / 0.1);
+}
+
+/* Sur la photo de l’accueil, le rouge foncé se perdrait : une pastille blanche le porte. */
+.menuTransparent .entreeSortie {
+  background: rgb(255 255 255 / 0.82);
+}
+
+.menuTransparent .entreeSortie:hover,
+.menuTransparent .entreeSortie:focus-visible {
+  background: rgb(255 255 255 / 0.95);
+}

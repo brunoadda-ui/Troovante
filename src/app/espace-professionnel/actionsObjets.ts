@@ -7,6 +7,7 @@ import { FORMATS_PHOTO, STOCKAGE_PHOTOS, TAILLE_PHOTO_MAX, type ReponsePreparati
 import { PHOTOS_OBJET_MAX, lireObjetDuVendeur, type ObjetVendeur } from "@/lib/espaceVendeur";
 import { lireEntier } from "@/lib/filtres";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { supprimerDepotEtObjet, supprimerObjet } from "@/lib/suppressionDepot";
 import type { PhotoObjet } from "@/lib/types";
 import { bougerTickets, soldeTickets, type Vendeur } from "@/lib/vendeurs";
 
@@ -154,6 +155,32 @@ export async function remettreEnLigne(objetId: string): Promise<Reponse> {
     if (payant) await bougerTickets(vendeur.id, 1, "correction", { note: `Remise en ligne de « ${objet.nom} » échouée` });
     return refus(`Remise en ligne impossible : ${error.message}`);
   }
+  rafraichir(objet);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Suppression définitive
+// ---------------------------------------------------------------------------
+
+/**
+ * Efface l'objet pour de bon : fiche, photos, favoris des acheteurs, ainsi que
+ * le dépôt d'origine et ses photos privées. Un ticket déjà décompté n'est pas
+ * rendu. Les conversations et demandes reçues sont gardées, sans lien vers l'objet.
+ */
+export async function supprimerDefinitivement(objetId: string): Promise<Reponse> {
+  const controle = await objetDuVendeurConnecte(objetId);
+  if ("message" in controle) return refus(controle.message);
+  const { objet } = controle;
+
+  const { data: depots, error } = await supabaseAdmin().from("depots").select("id").eq("objet_id", objet.id);
+  if (error) return refus(`Suppression impossible : ${error.message}`);
+
+  // Le dépôt d'origine emporte l'objet avec lui ; un objet sans dépôt est effacé seul.
+  const resultat = depots?.length ? await supprimerDepotEtObjet(depots[0].id as string) : await supprimerObjet(objet.id);
+  if (!resultat.ok) return refus(resultat.message);
+  for (const autre of depots?.slice(1) ?? []) await supprimerDepotEtObjet(autre.id as string);
+
   rafraichir(objet);
   return { ok: true };
 }

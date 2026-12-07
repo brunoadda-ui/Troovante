@@ -1,0 +1,63 @@
+"use client";
+
+import { useState, useTransition, type FormEvent } from "react";
+import Button from "@/components/ui/Button";
+import f from "@/components/ui/form.module.css";
+import { estRedirection } from "@/lib/redirection";
+import { modifierCoordonnees, type EtatCoordonnees } from "../../actionsReglages";
+import s from "./reglages.module.css";
+
+type Props = { nom: string; telephone: string; ville?: string };
+
+const INITIAL: EtatCoordonnees = { statut: "initial" };
+
+/** Nom du contact, téléphone et ville du vendeur. En cas de refus, la saisie reste en place. */
+export default function FormulaireCoordonnees({ nom, telephone, ville }: Props) {
+  const [etat, setEtat] = useState<EtatCoordonnees>(INITIAL);
+  const [enCours, demarrer] = useTransition();
+
+  const enregistrer = (evenement: FormEvent<HTMLFormElement>) => {
+    evenement.preventDefault();
+    const donnees = new FormData(evenement.currentTarget);
+    demarrer(async () => {
+      try {
+        setEtat(await modifierCoordonnees(INITIAL, donnees));
+      } catch (probleme) {
+        if (estRedirection(probleme)) throw probleme;
+        setEtat({ statut: "erreur", message: "Le serveur n’a pas répondu. Rechargez la page et réessayez." });
+      }
+    });
+  };
+
+  return (
+    <form onSubmit={enregistrer} className={s.formulaire}>
+      <label className={f.field}>
+        Votre nom
+        <input name="nom" defaultValue={nom} required maxLength={120} autoComplete="name" />
+      </label>
+      <label className={f.field}>
+        Téléphone
+        <input name="telephone" type="tel" defaultValue={telephone} required maxLength={40} autoComplete="tel" />
+      </label>
+      <label className={f.field}>
+        Ville
+        <input name="ville" defaultValue={ville ?? ""} maxLength={120} autoComplete="address-level2" />
+      </label>
+      {etat.statut === "erreur" && (
+        <p className={f.error} role="alert">
+          {etat.message}
+        </p>
+      )}
+      {etat.statut === "ok" && (
+        <p className={s.confirmation} role="status">
+          {etat.message}
+        </p>
+      )}
+      <div>
+        <Button type="submit" disabled={enCours}>
+          {enCours ? "Enregistrement…" : "Enregistrer"}
+        </Button>
+      </div>
+    </form>
+  );
+}

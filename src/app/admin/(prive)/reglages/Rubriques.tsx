@@ -445,7 +445,7 @@ export function EditeurBarre({
   const liens = [...valeur.liens];
   for (const u of univers) if (!liens.some((l) => l.cle === u.slug)) liens.push({ cle: u.slug, afficher: true });
   if (!liens.some((l) => l.cle === LIEN_ESPACE_PRO)) liens.push({ cle: LIEN_ESPACE_PRO, afficher: true });
-  const libelle = (cle: string) => (cle === LIEN_ESPACE_PRO ? "Espace professionnel" : (univers.find((u) => u.slug === cle)?.nom ?? cle));
+  const libelle = (cle: string) => (cle === LIEN_ESPACE_PRO ? "Adhésion" : (univers.find((u) => u.slug === cle)?.nom ?? cle));
 
   return (
     <>

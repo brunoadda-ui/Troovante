@@ -1,0 +1,135 @@
+/* Page « Administration » du vendeur : compte, coordonnées, tickets. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding-top: var(--space-xl);
+  padding-bottom: var(--space-section);
+}
+
+.titre {
+  margin: 0;
+  font: var(--weight-medium) clamp(36px, 3.4vw, 54px) / 1.05 var(--font-campaign);
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .grille {
+    grid-template-columns: 1fr;
+  }
+}
+
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+.sousTitre {
+  margin: 0;
+  font: var(--type-heading-lg);
+}
+
+.petitTitre {
+  margin: 0;
+  font: var(--type-caption-md);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+}
+
+.infos dt {
+  font: var(--type-caption-md);
+  color: var(--mute);
+}
+
+.infos dd {
+  margin: 0;
+  font: var(--type-body-strong);
+}
+
+.aide {
+  display: block;
+  margin: 0;
+  font: var(--type-caption-md);
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.aide a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.separateur {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.confirmation {
+  margin: 0;
+  font: var(--type-caption-md);
+  color: #2f6f3e;
+}
+
+.chiffre {
+  margin: 0;
+  font: var(--weight-medium) clamp(28px, 2.6vw, 38px) / 1.1 var(--font-campaign);
+}
+
+.historique {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historique li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.historique li:last-child {
+  border-bottom: none;
+}
+
+.motif {
+  display: block;
+  font: var(--type-body-md);
+}
+
+.quantite {
+  font: var(--type-body-strong);
+  white-space: nowrap;
+}
