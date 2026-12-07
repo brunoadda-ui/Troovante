@@ -163,8 +163,8 @@ export const demoUnivers: Univers[] = [
         "Art du monde": [],
         Musique: ["Instrument", "Partition", "Disque vinyle", "Affiche de concert"],
       }),
-      groupe("Sujet", ["Paysage", "Portrait", "Nature morte", "Marine", "Animalier", "Abstraction"]),
-      groupe("Style", ["Abstrait", "Art naïf", "Contemporain", "Cubisme", "Expressionnisme", "Figuratif", "Impressionnisme", "Pop art", "Réalisme", "Street art", "Surréalisme"]),
+      groupe("Sujet", ["Paysage", "Portrait", "Personnage", "Nature morte", "Marine", "Animalier", "Abstraction"]),
+      groupe("Style", ["Abstrait", "Art déco", "Art naïf", "Art nouveau", "Contemporain", "Cubisme", "Expressionnisme", "Figuratif", "Impressionnisme", "Pop art", "Réalisme", "Street art", "Surréalisme"]),
     ],
   },
   {

@@ -134,6 +134,7 @@ const TECHNIQUES: Record<string, string> = {
 const SUJETS: Record<string, string> = {
   Paysage: "du paysage",
   Portrait: "du portrait",
+  Personnage: "de la figure humaine",
   "Nature morte": "de la nature morte",
   Marine: "de la marine",
   Abstraction: "de l’abstraction",
