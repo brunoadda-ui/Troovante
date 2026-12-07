@@ -193,7 +193,7 @@ export const demoUnivers: Univers[] = [
     slug: "curiosites",
     nom: "Curiosités",
     titre: "Objets de curiosité",
-    accroche: "Ce qui ne rentre dans aucune case",
+    accroche: "",
     intro:
       "Instruments de marine, cabinets de curiosités, sculptures et objets d’atelier. Ce sont souvent nos pièces les plus rares : une seule chance de les voir passer.",
     image: "/images/univers/curiosites.webp",
@@ -207,7 +207,6 @@ export const demoUnivers: Univers[] = [
         "Objets de collection",
         "Objets de vitrine",
         "Objets insolites",
-        "Vide grenier",
       ]),
     ],
   },
@@ -333,7 +332,7 @@ const bruts: Brut[] = [
   ["curiosites", "Sextant de marine dans son coffret", "Angleterre, vers 1900", "Studio Nord", 860, { categories: ["Cabinet de curiosités"] }],
   ["curiosites", "Buste en bronze à patine brune", "France, vers 1870", "Maison Delaunay", 1480, { categories: ["Objets de vitrine"] }],
   ["curiosites", "Cartel d’applique en bronze doré", "Paris, vers 1770", "Galerie Bertheau", 1800, { categories: ["Objets de vitrine"] }],
-  ["curiosites", "Établi de horloger et ses tiroirs", "France, vers 1910", "Studio Nord", 990, { categories: ["Vide grenier"] }],
+  ["curiosites", "Établi de horloger et ses tiroirs", "France, vers 1910", "Studio Nord", 990, { categories: ["Objets de collection"] }],
   ["curiosites", "Maquette de coque de voilier", "France, vers 1940", "Studio Nord", 620, { categories: ["Objets de vitrine"] }],
   ["curiosites", "Microscope de laboratoire en laiton", "Allemagne, vers 1895", "Galerie Sainte-Anne", 740, { categories: ["Cabinet de curiosités"] }],
 ];

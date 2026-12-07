@@ -56,7 +56,7 @@ export default async function PageUnivers({ params, searchParams }: Props) {
         <div className={s.side}>
           <div className={s.titleBlock}>
             <h1 className={s.title}>{univers.titre}</h1>
-            <div className={s.tagline}>{univers.accroche}</div>
+            {univers.accroche && <div className={s.tagline}>{univers.accroche}</div>}
             <p className={s.introText}>{univers.intro}</p>
           </div>
           <FilterPanel chemin={chemin} groupes={univers.filtres} etat={etat} />
