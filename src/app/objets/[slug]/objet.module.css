@@ -71,6 +71,10 @@
   text-wrap: pretty;
 }
 
+.stagedNote[data-visible="false"] {
+  visibility: hidden;
+}
+
 .thumbs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -116,12 +116,6 @@ export default async function PageObjet({ params }: Props) {
         <div className={s.gallery}>
           {/* La clé repart de zéro quand on passe d'un objet à un autre. */}
           <GaleriePhotos key={objet.slug} photos={objet.photos} nom={objet.nom} />
-          {objet.photos.some((photo) => photo.miseEnSituation) && (
-            <p className={s.stagedNote}>
-              Sur l’image signalée « Mise en situation », le décor est créé par ordinateur ; l’objet est celui de la
-              photo d’origine, visible ci-dessus.
-            </p>
-          )}
         </div>
 
         <div className={s.details}>

@@ -46,6 +46,13 @@ export default function GaleriePhotos({ photos, nom }: Props) {
           </span>
         )}
       </div>
+      {/* Mention sous la grande photo quand elle est générée par l'IA. Sa place reste réservée
+          pour les autres photos : les vignettes ne sautent pas au survol. */}
+      {photos.some((photo) => photo.miseEnSituation) && (
+        <p className={s.stagedNote} data-visible={Boolean(affichee.miseEnSituation)} aria-hidden={!affichee.miseEnSituation}>
+          Vous consultez une mise en situation générée par l’IA, seule la photo originale fait foi.
+        </p>
+      )}
       {autres.length > 0 && (
         <div className={s.thumbs}>
           {/* Clé par position : après un échange, le bouton sous la souris reste le même et ne relance pas d'aperçu. */}
