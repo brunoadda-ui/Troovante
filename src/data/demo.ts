@@ -90,7 +90,7 @@ export const demoUnivers: Univers[] = [
         "Suspension",
         "Autre luminaire",
       ]),
-      groupe("Matière", ["Laiton", "Opaline", "Cristal", "Rotin", "Verre soufflé"]),
+      groupe("Matière", ["Laiton", "Opaline", "Cristal", "Rotin", "Verre soufflé", "Bakélite"]),
       groupe("Style", ["Art déco", "Art nouveau", "Bauhaus", "Classique", "Contemporain", "Design", "Industriel", "Scandinave", "Space age", "Vintage", "Autre"]),
     ],
   },
