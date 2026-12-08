@@ -29,9 +29,15 @@ export default function CarteAcces({ titre, sousTitre, titreCache, children, pie
       <div className={`${s.cadre} ${large ? s.cadreLarge : ""}`}>
         <div className={`${s.carte} ${s.entree}`}>
           <header className={s.entete}>
-            <span className={`${s.marque} ${s.entree}`} aria-hidden="true">
-              TROOVANTE
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- petit logo fixe, fond transparent */}
+            <img
+              src="/images/logo/troovante-logo.png"
+              alt=""
+              aria-hidden="true"
+              width={781}
+              height={114}
+              className={`${s.marque} ${s.entree}`}
+            />
             {!titre && titreCache && <h1 className={s.masque}>{titreCache}</h1>}
             {titre && (
               <h1 className={`${s.titre} ${s.entree}`} style={decale(1)}>

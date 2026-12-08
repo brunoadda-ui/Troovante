@@ -38,11 +38,11 @@
   border-bottom: 1px solid var(--hairline);
 }
 
+/* Le logo TROOVANTE (lettres bleu nuit, anneaux vert et orange), fond transparent. */
 .marque {
-  font: var(--weight-medium) 19px / 1 var(--font-wordmark);
-  letter-spacing: 0.32em;
-  margin-right: -0.32em;
-  color: var(--ink);
+  display: block;
+  width: 160px;
+  height: auto;
 }
 
 .titre {
