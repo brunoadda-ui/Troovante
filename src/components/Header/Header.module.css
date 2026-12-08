@@ -139,6 +139,33 @@
   color: inherit;
 }
 
+/* Le logo dessiné, sur fond transparent. Les lettres prennent la couleur du texte
+   de la barre (blanches sur la photo de l'accueil, bleu nuit ailleurs) ; les deux
+   anneaux vert et orange gardent leurs couleurs. Sa taille suit --nom-taille. */
+.logoImage {
+  position: relative;
+  display: block;
+  height: calc(var(--nom-taille, 21px) * 1.1);
+  aspect-ratio: 781 / 114;
+}
+
+.logoImage::before,
+.logoImage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.logoImage::before {
+  background-color: currentColor;
+  -webkit-mask: url("/images/logo/troovante-lettres.png") center / contain no-repeat;
+  mask: url("/images/logo/troovante-lettres.png") center / contain no-repeat;
+}
+
+.logoImage::after {
+  background: url("/images/logo/troovante-anneaux.png") center / contain no-repeat;
+}
+
 .links {
   display: flex;
   align-items: center;
@@ -704,6 +731,10 @@
 
   .wordmark {
     font-size: calc(var(--nom-taille, 21px) * 0.86);
+  }
+
+  .logoImage {
+    height: calc(var(--nom-taille, 21px) * 1.1 * 0.86);
   }
 
   /* Sur un petit écran, la place manque : le décalage est réduit de moitié. */

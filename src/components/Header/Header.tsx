@@ -200,7 +200,7 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
         {/* ---------- La barre ---------- */}
         <div className={s.bar}>
           <Link href="/" className={s.logo} onClick={toutFermer} aria-label="TROOVANTE — accueil">
-            <span className={s.wordmark}>TROOVANTE</span>
+            <span className={s.logoImage} aria-hidden="true" />
           </Link>
 
           <nav className={s.links} aria-label="Univers">
