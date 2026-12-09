@@ -145,7 +145,7 @@
 .logoImage {
   position: relative;
   display: block;
-  height: calc(var(--nom-taille, 21px) * 1.1);
+  height: calc(var(--nom-taille, 21px) * 1);
   aspect-ratio: 781 / 114;
 }
 
@@ -734,7 +734,7 @@
   }
 
   .logoImage {
-    height: calc(var(--nom-taille, 21px) * 1.1 * 0.86);
+    height: calc(var(--nom-taille, 21px) * 0.86);
   }
 
   /* Sur un petit écran, la place manque : le décalage est réduit de moitié. */
