@@ -9,7 +9,7 @@ export const site = {
   signature: "Chaque objet raconte, votre univers se redessine",
   telephone: "01 84 80 12 34",
   whatsapp: "06 12 34 56 78",
-  email: "bonjour@troovante.fr",
+  email: "admin@troovante.com",
   horaires: "Du lundi au samedi, 9h – 19h. Une vraie personne répond.",
   /** Affiché sur la fiche d'un objet qui n'a pas ses propres conditions de livraison. */
   livraisonParDefaut:
