@@ -120,6 +120,7 @@ export default async function PageObjet({ params }: Props) {
             photos={objet.photos}
             nom={objet.nom}
             slug={objet.slug}
+            titre={objet.nom}
             retour={`/univers/${objet.univers.slug}`}
           />
         </div>

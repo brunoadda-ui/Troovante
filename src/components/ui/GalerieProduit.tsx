@@ -130,7 +130,7 @@ export default function GalerieProduit({ photos, nom, slug, retour, titre = "Dé
               pour les autres photos : rien ne saute en changeant de photo. */}
           {photos.some((photo) => photo.miseEnSituation) && (
             <p className={s.note} data-visible={Boolean(affichee?.miseEnSituation)} aria-hidden={!affichee?.miseEnSituation}>
-              Vous consultez une mise en situation générée par l’IA, seule la photo originale fait foi.
+              Vous consultez une mise en situation générée par l’IA, seules les photos originales font foi.
             </p>
           )}
         </div>

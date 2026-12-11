@@ -24,6 +24,10 @@
   font: 600 24px / 1.3 var(--font-heading);
   color: var(--ink);
   text-align: center;
+  /* Le nom de l'objet peut être long : il passe à la ligne de façon équilibrée. */
+  min-width: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 /* Bouton rond à contour : flèche de retour et cœur des favoris. */

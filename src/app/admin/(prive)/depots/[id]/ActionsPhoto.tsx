@@ -52,7 +52,7 @@ export default function ActionsPhoto({ depotId, chemin, promouvable = false, sup
           title={
             ia
               ? "La photo sera publiée comme une vraie photo, sans mention."
-              : "Mise en situation faite par l’IA : la fiche affichera « Vous consultez une mise en situation générée par l’IA, seule la photo originale fait foi. »"
+              : "Mise en situation faite par l’IA : la fiche affichera « Vous consultez une mise en situation générée par l’IA, seules les photos originales font foi. »"
           }
           onClick={() => lancer(() => marquerPhotoIA(depotId, chemin, !ia))}
         >
