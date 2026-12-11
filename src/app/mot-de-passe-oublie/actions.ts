@@ -2,6 +2,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import type { EtatAcces } from "@/app/compte/actions";
+import { ADMINS, LIEN_CONNEXION } from "@/lib/auth";
 import { LIEN_NOUVEAU_MDP as LIEN_NOUVEAU, LIEN_OUBLI } from "@/lib/liensAcheteur";
 import { adresseSite, emailConfigure, envoyerEmail, gabaritEmail } from "@/lib/email";
 import { cleSupabase, urlSupabase } from "@/lib/supabase";
@@ -114,7 +115,10 @@ export async function choisirNouveauMotDePasse(_precedent: EtatAcces, formulaire
       const sortie = await admin.auth.admin.signOut(data.session.access_token, "global");
       if (sortie.error) console.error("Déconnexion des anciennes sessions impossible :", sortie.error.message);
     }
-    return { statut: "ok", retour: `${LIEN_NOUVEAU}?change=1` };
+    // Un compte de l'espace privé retourne à sa propre page de connexion.
+    const email = data.user.email?.toLowerCase() ?? "";
+    const estAdmin = ADMINS.includes(email) && data.user.app_metadata?.role !== "acheteur";
+    return { statut: "ok", retour: estAdmin ? `${LIEN_CONNEXION}?change=1` : `${LIEN_NOUVEAU}?change=1` };
   } catch (probleme) {
     console.error("Nouveau mot de passe :", probleme);
     return erreur(PANNE);
