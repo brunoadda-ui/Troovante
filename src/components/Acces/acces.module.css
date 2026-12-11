@@ -40,9 +40,28 @@
 
 /* Le logo TROOVANTE (lettres bleu nuit, anneaux vert et orange), fond transparent. */
 .marque {
+  position: relative;
   display: block;
-  width: 160px;
-  height: auto;
+  width: 120px;
+  aspect-ratio: 781 / 114;
+  color: var(--ink);
+}
+
+.marque::before,
+.marque::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.marque::before {
+  background-color: currentColor;
+  -webkit-mask: url("/images/logo/troovante-lettres.png") center / contain no-repeat;
+  mask: url("/images/logo/troovante-lettres.png") center / contain no-repeat;
+}
+
+.marque::after {
+  background: url("/images/logo/troovante-anneaux.png") center / contain no-repeat;
 }
 
 .titre {
@@ -294,9 +313,9 @@
   gap: 8px;
   padding: 8px 12px;
   font: var(--type-caption-md);
-  color: #9b1c14;
-  background: rgb(180 35 24 / 0.07);
-  border: 1px solid rgb(180 35 24 / 0.35);
+  color: var(--erreur-texte);
+  background: var(--erreur-fond);
+  border: 1px solid var(--erreur-trait);
   border-radius: 6px;
 }
 

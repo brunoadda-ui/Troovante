@@ -28,6 +28,24 @@
   --accent: #8a5a3b;
   --hero-backdrop: #f7f6f4;
 
+  /* Survol des boutons noirs (encre un peu plus claire). */
+  --ink-hover: #2a2a2a;
+  /* Verre dépoli de la barre et des menus : la page, translucide. */
+  --verre: rgb(255 255 255 / 0.72);
+  --verre-reflet: rgb(255 255 255 / 0.6);
+  /* Messages d'erreur (rouge) et de réussite (vert). */
+  --erreur: #a3261b;
+  --erreur-texte: #8a2a1f;
+  --erreur-fond: #fdf4f2;
+  --erreur-trait: #f1d0ca;
+  --succes: #2f6f3e;
+
+  /* Toujours blanc / toujours noir, quel que soit le thème : texte posé sur une photo. */
+  --blanc: #ffffff;
+  --noir: #111111;
+
+  color-scheme: light;
+
   /* ---- typographie ---- */
   --text-size-display-campaign: 96px;
   --text-size-xl: 32px;
@@ -91,6 +109,41 @@
   --duration-press: 120ms;
   --ease-press: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-menu: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---- Mode sombre ----
+   Le script du <head> (layout.tsx) pose data-theme="sombre" sur <html> selon le choix
+   du visiteur, ou à défaut le réglage de son appareil. Les mêmes noms de couleurs
+   prennent des valeurs sombres : l'encre devient claire, la page devient foncée. */
+:root[data-theme="sombre"] {
+  --ink: #ecebe8;
+  --canvas: #141413;
+  --soft-cloud: #201f1e;
+  --charcoal: #d6d5d2;
+  --ash: #bfbebb;
+  --mute: #9c9b98;
+  --stone: #74736f;
+  --hairline: #4a4947;
+  --hairline-soft: #2e2d2b;
+  --accent: #c99a74;
+  --hero-backdrop: #1b1a18;
+
+  --ink-hover: #cfcecb;
+  --verre: rgb(28 28 27 / 0.72);
+  --verre-reflet: rgb(255 255 255 / 0.1);
+  --erreur: #d0473a;
+  --erreur-texte: #f2a79d;
+  --erreur-fond: #2c1714;
+  --erreur-trait: #5c2a24;
+  --succes: #7cc78f;
+
+  color-scheme: dark;
+}
+
+/* Les photos des objets gardent leur fond blanc : on les adoucit à peine pour
+   qu'elles n'éblouissent pas sur la page sombre. */
+:root[data-theme="sombre"] img {
+  filter: brightness(0.94);
 }
 
 /* Le rythme vertical se resserre sur tablette puis sur mobile. */

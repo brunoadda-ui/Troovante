@@ -11,6 +11,7 @@ import { useCompte } from "@/lib/compteClient";
 import { useFavoris } from "@/lib/favoris";
 import { LIEN_ADHESION, LIEN_MON_ESPACE } from "@/lib/liensVendeur";
 import s from "./Header.module.css";
+import BoutonTheme from "./BoutonTheme";
 import MenuVendeur from "./MenuVendeur";
 
 export type EntreeMenu = {
@@ -248,6 +249,7 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
               <Heart size={20} strokeWidth={1.5} aria-hidden="true" />
               {nombreFavoris > 0 && <span className={s.count}>{nombreFavoris}</span>}
             </Link>
+            <BoutonTheme className={`${s.favoris} ${s.boutonTheme}`} onClick={toutFermer} />
             {compte.vendeur ? (
               <MenuVendeur
                 vendeur={compte.vendeur}

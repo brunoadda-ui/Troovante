@@ -300,6 +300,18 @@
   min-width: 0;
 }
 
+.badgeIA {
+  position: absolute;
+  top: var(--space-xs);
+  left: var(--space-xs);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--canvas);
+  font: var(--type-caption-md);
+  pointer-events: none;
+}
+
 .photoActions {
   display: flex;
   flex-wrap: wrap;
@@ -638,9 +650,9 @@
 
 .supprimerIcone:hover:not(:disabled),
 .supprimerIcone:focus-visible {
-  color: #a3261b;
-  background: #fdf4f2;
-  border-color: #f1d0ca;
+  color: var(--erreur);
+  background: var(--erreur-fond);
+  border-color: var(--erreur-trait);
 }
 
 .supprimerIcone:disabled {
@@ -653,7 +665,7 @@
   align-items: flex-start;
   gap: var(--space-md);
   padding: var(--space-lg);
-  border: 1px solid #f1d0ca;
+  border: 1px solid var(--erreur-trait);
   border-radius: 8px;
 }
 
@@ -675,9 +687,9 @@
   min-height: 40px;
   padding: 0 var(--space-lg);
   font: var(--type-button-sm);
-  color: #a3261b;
+  color: var(--erreur);
   background: var(--canvas);
-  border: 1px solid #e3aaa2;
+  border: 1px solid var(--erreur-trait);
   border-radius: var(--radius-full);
   cursor: pointer;
   transition:
@@ -686,9 +698,9 @@
 }
 
 .supprimerBouton:hover:not(:disabled) {
-  color: var(--canvas);
-  background: #a3261b;
-  border-color: #a3261b;
+  color: var(--blanc);
+  background: var(--erreur);
+  border-color: var(--erreur);
 }
 
 .supprimerBouton:disabled {
@@ -699,7 +711,7 @@
 .supprimerErreur {
   margin: 0;
   font: var(--type-caption-md);
-  color: #8a2a1f;
+  color: var(--erreur-texte);
 }
 
 .tourne {

@@ -1,5 +1,22 @@
 /* Le visuel d'ouverture a sa propre feuille de style : components/Accueil/Visuel.module.css. */
 
+/* Couleurs choisies dans les réglages de l'accueil. En mode sombre, on les laisse
+   de côté : la page garde les couleurs sombres du site (inherit = celles de <html>). */
+.accueil {
+  --accent: var(--accueil-accent);
+  --ink: var(--accueil-texte);
+
+  color: var(--ink);
+  background: var(--accueil-fond);
+}
+
+:global(:root[data-theme="sombre"]) .accueil {
+  --accent: inherit;
+  --ink: inherit;
+
+  background: transparent;
+}
+
 /* La barre fixe ne doit pas masquer le titre de la section visée par le bouton. */
 .ancre {
   scroll-margin-top: 72px;

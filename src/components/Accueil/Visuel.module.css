@@ -1,6 +1,10 @@
 /* ---------- Le cadre ---------- */
 
 .hero {
+  /* Posé sur la photo : blanc et noir restent les mêmes en mode sombre. */
+  --ink: var(--noir);
+  --canvas: var(--blanc);
+
   position: relative;
   display: flex;
   align-items: center;

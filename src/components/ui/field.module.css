@@ -121,7 +121,7 @@
 
 .textarea {
   padding: 12px 14px;
-  background: rgb(255 255 255 / 0.6);
+  background: color-mix(in srgb, var(--canvas) 60%, transparent);
   border: 1px solid var(--hairline);
   border-radius: 12px;
   resize: vertical;

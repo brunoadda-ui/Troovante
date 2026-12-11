@@ -9,6 +9,7 @@ import { compter, formatNombre } from "@/lib/format";
 import { CLASSES_POLICES } from "@/lib/polices";
 import { police } from "@/lib/reglages/css";
 import { lireReglages } from "@/lib/reglages/fichier";
+import { SCRIPT_THEME } from "@/lib/theme";
 import "./globals.css";
 
 
@@ -81,7 +82,12 @@ async function reglageBarre(): Promise<ReglageBarre> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [menu, barre] = await Promise.all([construireMenu(), reglageBarre()]);
   return (
-    <html lang="fr" className={CLASSES_POLICES}>
+    // suppressHydrationWarning : le script ci-dessous ajoute data-theme avant React.
+    <html lang="fr" className={CLASSES_POLICES} suppressHydrationWarning>
+      <head>
+        {/* Choisit le thème clair ou sombre avant le premier affichage. */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_THEME }} />
+      </head>
       <body>
         <Header
           menu={menu}

@@ -70,8 +70,8 @@
    blanches, verre clair presque transparent (texte blanc) sur la photo de l'accueil. */
 .menu {
   /* Posé sur la page (top et right calculés à l'ouverture), sous la barre, aligné à droite. */
-  --survol: rgb(0 0 0 / 0.05);
-  --trait: rgb(0 0 0 / 0.08);
+  --survol: color-mix(in srgb, var(--ink) 5%, transparent);
+  --trait: color-mix(in srgb, var(--ink) 8%, transparent);
   --secondaire: var(--mute);
 
   position: fixed;
@@ -79,8 +79,8 @@
   width: min(320px, calc(100vw - 24px));
   padding: 6px;
   color: var(--ink);
-  background: rgb(255 255 255 / 0.72);
-  border: 1px solid rgb(255 255 255 / 0.6);
+  background: var(--verre);
+  border: 1px solid var(--verre-reflet);
   border-radius: var(--radius-md);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.55),
@@ -104,7 +104,7 @@
   --trait: rgb(255 255 255 / 0.28);
   --secondaire: rgb(255 255 255 / 0.8);
 
-  color: var(--canvas);
+  color: var(--blanc);
   background: rgb(255 255 255 / 0.1);
   border-color: rgb(255 255 255 / 0.45);
   box-shadow:
@@ -201,7 +201,7 @@
 /* Rouge foncé et appuyé, le même sur tous les écrans (page blanche comme photo de l’accueil). */
 .entreeSortie,
 .menuTransparent .entreeSortie {
-  color: #8f1d14;
+  color: var(--erreur-texte);
   font-weight: var(--weight-medium);
 }
 
@@ -212,6 +212,7 @@
 
 /* Sur la photo de l’accueil, le rouge foncé se perdrait : une pastille blanche le porte. */
 .menuTransparent .entreeSortie {
+  color: #8f1d14;
   background: rgb(255 255 255 / 0.82);
 }
 

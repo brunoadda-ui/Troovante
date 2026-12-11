@@ -95,7 +95,7 @@
 .confirmation {
   margin: 0;
   font: var(--type-caption-md);
-  color: #2f6f3e;
+  color: var(--succes);
 }
 
 .chiffre {

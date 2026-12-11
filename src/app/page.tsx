@@ -48,10 +48,10 @@ export default async function Accueil() {
     "--type-body-md": `400 ${apparence.tailleTexte}px / 1.5 ${texteCourant}`,
     "--type-body-strong": `500 ${apparence.tailleTexte}px / 1.5 ${texteCourant}`,
     "--type-caption-md": `500 ${Math.round(apparence.tailleTexte * 0.875)}px / 1.5 ${texteCourant}`,
-    "--accent": apparence.couleurAccent,
-    "--ink": apparence.couleurTexte,
-    color: apparence.couleurTexte,
-    background: apparence.couleurFond,
+    // Couleurs réglées pour l'accueil : appliquées en mode clair seulement (page.module.css).
+    "--accueil-accent": apparence.couleurAccent,
+    "--accueil-texte": apparence.couleurTexte,
+    "--accueil-fond": apparence.couleurFond,
   } as CSSProperties;
 
   const { surtitre, titre, bouton } = textes;

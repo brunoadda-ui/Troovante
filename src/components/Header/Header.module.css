@@ -3,8 +3,8 @@
 /* La barre est une carte blanche aux coins arrondis, qui flotte en haut de l'écran
    et reste visible quand on fait défiler la page. Les menus se déplient dans la carte. */
 .header {
-  --zone-survol: #f4f4f5;
-  --zone-ouverte: #ededee;
+  --zone-survol: color-mix(in srgb, var(--ink) 5%, transparent);
+  --zone-ouverte: color-mix(in srgb, var(--ink) 8%, transparent);
   --ease-carte: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: sticky;
@@ -29,8 +29,8 @@
   max-width: var(--container-max);
   margin: 0 auto;
   color: var(--ink);
-  background: rgb(255 255 255 / 0.72);
-  border: 1px solid rgb(255 255 255 / 0.6);
+  background: var(--verre);
+  border: 1px solid var(--verre-reflet);
   border-radius: var(--radius-md);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.55),
@@ -57,7 +57,7 @@
   --zone-survol: rgb(255 255 255 / 0.16);
   --zone-ouverte: rgb(255 255 255 / 0.22);
 
-  color: var(--canvas);
+  color: var(--blanc);
   background: rgb(255 255 255 / 0.1);
   border-color: rgb(255 255 255 / 0.45);
   box-shadow:
@@ -70,8 +70,8 @@
 /* Menu ouvert : verre grisé, très transparent mais fortement flouté : les couleurs
    de derrière restent bien visibles sans gêner la lecture. */
 .ouvert .carte {
-  --zone-survol: rgb(0 0 0 / 0.06);
-  --zone-ouverte: rgb(0 0 0 / 0.09);
+  --zone-survol: color-mix(in srgb, var(--ink) 6%, transparent);
+  --zone-ouverte: color-mix(in srgb, var(--ink) 9%, transparent);
 
   color: var(--ink);
   background: rgb(222 222 224 / 0.6);
@@ -85,20 +85,35 @@
 
 /* Sur le verre grisé, les textes gris sont un peu foncés pour rester lisibles. */
 .ouvert .colLabel {
-  color: #2e2e30;
-  border-color: rgb(0 0 0 / 0.14);
+  color: var(--charcoal);
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 .ouvert .promo,
 .ouvert .mobileCompte,
 .ouvert .mobileSous,
 .ouvert .mobilePied {
-  color: #2e2e30;
+  color: var(--charcoal);
 }
 
 .ouvert .mobileSous,
 .ouvert .mobilePied {
-  border-color: rgb(0 0 0 / 0.12);
+  border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+/* Mode sombre : le verre grisé du menu ouvert devient un verre foncé. */
+:global(:root[data-theme="sombre"]) .ouvert .carte {
+  background: rgb(34 33 32 / 0.66);
+  border-color: rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 20px 48px -12px rgb(0 0 0 / 0.6);
+}
+
+:global(:root[data-theme="sombre"]) .carte:not(.transparent .carte) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 12px 32px -8px rgb(0 0 0 / 0.5);
 }
 
 /* Navigateurs sans flou d'arrière-plan : on revient à une carte pleine, lisible. */
@@ -264,6 +279,14 @@
   opacity: var(--press-opacity);
 }
 
+/* Bouton lune / soleil : même rond que les favoris, sans l'habillage d'un bouton. */
+.boutonTheme {
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
 .count {
   position: absolute;
   top: 2px;
@@ -281,8 +304,8 @@
 }
 
 .transparent .count {
-  color: var(--ink);
-  background: var(--canvas);
+  color: var(--noir);
+  background: var(--blanc);
 }
 
 /* La recherche se réduit à sa loupe et se déplie par-dessus les liens quand on clique dessus. */
@@ -435,8 +458,8 @@
   font: var(--weight-regular) 14px / 1.25 var(--font-ui);
   color: var(--ink);
   white-space: nowrap;
-  background: rgb(255 255 255 / 0.45);
-  border: 1px solid rgb(0 0 0 / 0.12);
+  background: color-mix(in srgb, var(--canvas) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
   border-radius: var(--radius-full);
   transition:
     background-color 150ms ease,
@@ -483,7 +506,7 @@
 }
 
 .voirTout:hover {
-  background: #2a2a2a;
+  background: var(--ink-hover);
 }
 
 .voirTout svg {
@@ -507,7 +530,7 @@
   width: 240px;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  color: var(--canvas);
+  color: var(--blanc);
 }
 
 /* Menu Mobilier seulement : listes resserrées et photo en largeur montrée entière. */
