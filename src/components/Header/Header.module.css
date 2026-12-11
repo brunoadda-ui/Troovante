@@ -781,12 +781,29 @@
     padding: 6px 4px 6px 14px;
   }
 
+  /* Le nom rétrécit s'il le faut : le bouton menu doit toujours rester visible. */
   .logo {
+    flex: 1 1 0;
+    min-width: 0;
     margin-left: 0;
+  }
+
+  .logoImage {
+    width: 100%;
+    max-width: calc(var(--nom-taille, 21px) * 0.86 * 781 / 114);
+    height: auto;
   }
 
   .tools {
     gap: 0;
+  }
+
+  /* Icônes un peu plus serrées (36px restent faciles à toucher du doigt). */
+  .favoris,
+  .searchLink,
+  .tools .burger {
+    width: 36px;
+    height: 36px;
   }
 }
 
