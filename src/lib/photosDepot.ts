@@ -5,6 +5,7 @@ import {
   PHOTOS_MAX,
   STOCKAGE_DEPOTS,
   TAILLE_PHOTO_MAX,
+  cheminMarqueIA,
   type ReponseDepot,
   type ReponsePreparation,
 } from "./depot";
@@ -101,6 +102,35 @@ export async function supprimerPhoto(depotId: string, chemin: string): Promise<R
   // La photo n'est déjà plus rattachée au dépôt : un fichier resté dans le stockage ne gêne rien.
   const retrait = await base.storage.from(STOCKAGE_DEPOTS).remove([chemin]);
   if (retrait.error) console.error("Suppression d'une photo du stockage impossible :", retrait.error.message);
+  return { ok: true };
+}
+
+/**
+ * Marque (ou démarque) une photo comme générée par l'IA : une mise en situation
+ * faite ailleurs et ajoutée à la main. La photo garde sa place ; le marquage tient
+ * au nom du fichier, et la fiche publiée l'affichera avec la mention IA.
+ */
+export async function marquerIA(depotId: string, chemin: string, ia: boolean): Promise<ReponseDepot> {
+  const depot = await depotAModifier(depotId);
+  if (!depot) return refus(REFUS_STATUT);
+  if (!depot.photosOrigine.includes(chemin)) return refus("Cette photo n’existe plus.");
+
+  const nouveau = cheminMarqueIA(chemin, ia);
+  if (nouveau === chemin) return { ok: true };
+
+  const base = supabaseAdmin();
+  const deplacement = await base.storage.from(STOCKAGE_DEPOTS).move(chemin, nouveau);
+  if (deplacement.error) return refus(`Marquage de la photo impossible : ${deplacement.error.message}`);
+
+  const suivi = await base
+    .from("depots")
+    .update({ photos_origine: depot.photosOrigine.map((c) => (c === chemin ? nouveau : c)) })
+    .eq("id", depot.id);
+  if (suivi.error) {
+    // On remet le fichier à son nom d'avant pour que le dépôt reste cohérent.
+    await base.storage.from(STOCKAGE_DEPOTS).move(nouveau, chemin);
+    return refus(`Mise à jour du dépôt impossible : ${suivi.error.message}`);
+  }
   return { ok: true };
 }
 

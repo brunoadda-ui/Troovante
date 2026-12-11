@@ -5,11 +5,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ADMINS, LIEN_CONNEXION, clientSession, connexionConfiguree, exigerAdmin } from "@/lib/auth";
 import { getUnivers } from "@/lib/catalogue";
-import { STOCKAGE_DEPOTS, STOCKAGE_PHOTOS } from "@/lib/depot";
+import { STOCKAGE_DEPOTS, STOCKAGE_PHOTOS, estMarqueeIA } from "@/lib/depot";
 import { lireDepot } from "@/lib/depots";
 import { cleSous, lireEntier } from "@/lib/filtres";
 import { mettreEnSituation } from "@/lib/miseEnSituation";
-import { confirmerAjout, mettreEnPrincipale, preparerAjout, supprimerPhoto } from "@/lib/photosDepot";
+import { confirmerAjout, marquerIA, mettreEnPrincipale, preparerAjout, supprimerPhoto } from "@/lib/photosDepot";
 import { slugifier } from "@/lib/slug";
 import { supprimerDepotEtObjet, type ResultatSuppression } from "@/lib/suppressionDepot";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
@@ -135,7 +135,7 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
   const cochees = new Set(formulaire.getAll("photo").map(String));
   const retenues = [
     ...depot.photosSituation.filter((chemin) => cochees.has(chemin)).map((chemin) => ({ chemin, situation: true })),
-    ...depot.photosOrigine.filter((chemin) => cochees.has(chemin)).map((chemin) => ({ chemin, situation: false })),
+    ...depot.photosOrigine.filter((chemin) => cochees.has(chemin)).map((chemin) => ({ chemin, situation: estMarqueeIA(chemin) })),
   ];
   if (retenues.length === 0) return erreur("Gardez au moins une photo.");
 
@@ -251,6 +251,11 @@ export async function supprimerPhotoDepot(depotId: string, chemin: string) {
 export async function choisirPhotoPrincipale(depotId: string, chemin: string) {
   await exigerAdmin();
   return mettreEnPrincipale(depotId, chemin);
+}
+
+export async function marquerPhotoIA(depotId: string, chemin: string, ia: boolean) {
+  await exigerAdmin();
+  return marquerIA(depotId, chemin, ia);
 }
 
 /** Refuse un dépôt (avec une note interne facultative), ou le remet en attente. */

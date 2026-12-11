@@ -11,7 +11,7 @@ import { getDuMemeMarchand, getObjetParSlug, versCarte } from "@/lib/catalogue";
 import { cleSous, urlListe, urlOption, valeurSous } from "@/lib/filtres";
 import { compter, formatPrix } from "@/lib/format";
 import type { ObjetComplet } from "@/lib/types";
-import GaleriePhotos from "./GaleriePhotos";
+import GalerieProduit from "@/components/ui/GalerieProduit";
 import s from "./objet.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -115,7 +115,13 @@ export default async function PageObjet({ params }: Props) {
       <div className={`container ${s.layout}`}>
         <div className={s.gallery}>
           {/* La clé repart de zéro quand on passe d'un objet à un autre. */}
-          <GaleriePhotos key={objet.slug} photos={objet.photos} nom={objet.nom} />
+          <GalerieProduit
+            key={objet.slug}
+            photos={objet.photos}
+            nom={objet.nom}
+            slug={objet.slug}
+            retour={`/univers/${objet.univers.slug}`}
+          />
         </div>
 
         <div className={s.details}>

@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 import f from "@/components/ui/form.module.css";
 import { exigerAdmin } from "@/lib/auth";
 import { getUnivers } from "@/lib/catalogue";
-import { PHOTOS_MAX, PROFILS } from "@/lib/depot";
+import { PHOTOS_MAX, PROFILS, estMarqueeIA } from "@/lib/depot";
 import { liensPhotosPrivees, lireDepot, type Depot } from "@/lib/depots";
 import { formatPrix } from "@/lib/format";
 import { lienTelephone } from "@/data/site";
@@ -89,9 +89,15 @@ export default async function PageDepot({ params }: Props) {
                     sizes="(min-width: 900px) 45vw, 100vw"
                     className={s.photoImg}
                   />
+                  {estMarqueeIA(principale) && <span className={s.badgeIA}>IA</span>}
                 </a>
                 {modifiable && (
-                  <ActionsPhoto depotId={depot.id} chemin={principale} supprimable={autres.length > 0} />
+                  <ActionsPhoto
+                    depotId={depot.id}
+                    chemin={principale}
+                    supprimable={autres.length > 0}
+                    ia={estMarqueeIA(principale)}
+                  />
                 )}
               </div>
             )}
@@ -110,8 +116,11 @@ export default async function PageDepot({ params }: Props) {
                             sizes="160px"
                             className={s.photoImg}
                           />
+                          {estMarqueeIA(chemin) && <span className={s.badgeIA}>IA</span>}
                         </a>
-                        {modifiable && <ActionsPhoto depotId={depot.id} chemin={chemin} promouvable />}
+                        {modifiable && (
+                          <ActionsPhoto depotId={depot.id} chemin={chemin} promouvable ia={estMarqueeIA(chemin)} />
+                        )}
                       </div>
                     ),
                 )}
@@ -122,7 +131,8 @@ export default async function PageDepot({ params }: Props) {
             )}
             <p className={s.muted}>
               Cliquer sur une photo l’ouvre en grand.
-              {modifiable && " La photo principale sert à la mise en situation."}
+              {modifiable &&
+                " La photo principale sert à la mise en situation. « Marquer IA » signale une image générée ailleurs (Lovable, Gemini…) : elle garde sa place et la fiche affichera la mention IA."}
             </p>
           </div>
 
@@ -270,7 +280,12 @@ export default async function PageDepot({ params }: Props) {
                     situation: true,
                     cochee: rang === 0,
                   })),
-                  ...depot.photosOrigine.map((chemin) => ({ chemin, lien: liens[chemin], situation: false, cochee: true })),
+                  ...depot.photosOrigine.map((chemin) => ({
+                    chemin,
+                    lien: liens[chemin],
+                    situation: estMarqueeIA(chemin),
+                    cochee: true,
+                  })),
                 ]}
               />
 

@@ -7,6 +7,19 @@ export const STOCKAGE_DEPOTS = "depots";
 export const STOCKAGE_PHOTOS = "photos";
 
 export const PHOTOS_MAX = 5;
+
+/** Début du nom de fichier d'une photo ajoutée à la main et marquée comme générée par l'IA. */
+const PREFIXE_IA = "ia-";
+
+/** Vrai si la photo du dépôt (chemin dans le stockage) est marquée comme générée par l'IA. */
+export const estMarqueeIA = (chemin: string) => (chemin.split("/").pop() ?? "").startsWith(PREFIXE_IA);
+
+/** Le chemin de la même photo, marquée IA ou non. */
+export function cheminMarqueIA(chemin: string, ia: boolean): string {
+  const coupure = chemin.lastIndexOf("/") + 1;
+  const nom = chemin.slice(coupure).replace(/^(ia-)+/, "");
+  return chemin.slice(0, coupure) + (ia ? PREFIXE_IA : "") + nom;
+}
 export const TAILLE_PHOTO_MAX = 15 * 1024 * 1024;
 
 /** Formats de photo acceptés, et l'extension du fichier enregistré. */

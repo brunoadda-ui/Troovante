@@ -1,0 +1,234 @@
+/* Galerie de la fiche produit, présentée en carte arrondie (d'après « Product Image Card »). */
+
+.carte {
+  width: 100%;
+  max-width: 768px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--canvas) 70%, transparent);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+/* ---------- En-tête : retour, titre, favori ---------- */
+
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.titre {
+  margin: 0;
+  font: 600 24px / 1.3 var(--font-heading);
+  color: var(--ink);
+  text-align: center;
+}
+
+/* Bouton rond à contour : flèche de retour et cœur des favoris. */
+.carte .rond {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-full);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.carte .rond:hover {
+  background: var(--soft-cloud);
+}
+
+.carte .rond:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.separateur {
+  height: 1px;
+  margin: 16px 0;
+  background: var(--hairline-soft);
+  border: none;
+}
+
+/* ---------- Vignettes à gauche (1/4), grande photo à droite (3/4) ---------- */
+
+.contenu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 16px;
+}
+
+.contenu[data-seule="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vignettes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  /* La colonne prend la hauteur de la grande photo sans l'agrandir : au-delà, elle défile. */
+  contain: size;
+  align-self: stretch;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline) transparent;
+}
+
+.vignette {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 1px solid var(--hairline-soft);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.vignette:hover {
+  border-color: var(--stone);
+}
+
+.vignette[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.vignette:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.carte .vignettePhoto {
+  height: 64px;
+}
+
+/* ---------- Grande photo ---------- */
+
+.principale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.cadre {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--soft-cloud);
+  border-radius: 24px;
+}
+
+/* Les grandes photos sont empilées : seule celle qui est affichée est visible. */
+.calque {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.calque[data-visible="true"] {
+  opacity: 1;
+}
+
+/* Photo entière sur fond gris clair, comme dans le modèle. */
+.carte .grande {
+  height: 100%;
+  background: var(--soft-cloud);
+}
+
+.etiquette {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.fleches {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.fleche {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--canvas) 80%, transparent);
+  border: none;
+  border-radius: var(--radius-full);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.fleche:hover {
+  background: var(--canvas);
+}
+
+.fleche:active {
+  opacity: var(--press-opacity);
+}
+
+.fleche:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.note {
+  margin: 0;
+  font: var(--type-caption-md);
+  color: var(--mute);
+  text-wrap: pretty;
+}
+
+.note[data-visible="false"] {
+  visibility: hidden;
+}
+
+/* ---------- Téléphone : vignettes en bande sous la photo ---------- */
+
+@media (max-width: 639px) {
+  .titre {
+    font-size: 20px;
+  }
+
+  .contenu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vignettes {
+    order: 2;
+    flex-direction: row;
+    contain: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .vignette {
+    width: 80px;
+  }
+
+  .carte .vignettePhoto {
+    height: 80px;
+  }
+}
