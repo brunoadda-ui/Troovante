@@ -98,7 +98,7 @@ export const demoUnivers: Univers[] = [
     slug: "arts-de-la-table",
     nom: "Arts de la table",
     titre: "Arts de la table",
-    accroche: "Recevoir comme autrefois",
+    accroche: "",
     intro:
       "Services en faïence, verres taillés, argenterie poinçonnée et ménagères complètes. Nous vérifions le nombre de pièces, les poinçons et l’état de chaque ensemble avant la mise en ligne.",
     image: "/images/univers/arts-de-la-table.webp",
@@ -121,7 +121,7 @@ export const demoUnivers: Univers[] = [
     slug: "decoration",
     nom: "Décoration",
     titre: "Décoration",
-    accroche: "Les détails qui font une maison",
+    accroche: "",
     intro:
       "Vases, bougeoirs, tapis, cadres et objets chinés : tout ce qui habille une pièce et lui donne son caractère. Chaque pièce est choisie chez le marchand pour son allure et son état.",
     image: "/images/univers/decoration.webp",
@@ -144,7 +144,7 @@ export const demoUnivers: Univers[] = [
     slug: "galerie",
     nom: "Galerie d’art",
     titre: "Galerie d’art",
-    accroche: "Ce qu’on accroche au mur",
+    accroche: "",
     intro:
       "Huiles sur toile, aquarelles, dessins et gravures anciennes. Chaque œuvre est vendue avec ce que nous savons de sa provenance, sans jamais forcer une attribution.",
     image: "/images/univers/galerie.webp",
