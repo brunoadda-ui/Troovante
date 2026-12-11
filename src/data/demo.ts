@@ -23,7 +23,7 @@ export const demoUnivers: Univers[] = [
     slug: "mobilier",
     nom: "Mobilier",
     titre: "Mobilier ancien",
-    accroche: "Des meubles qui ont déjà une vie",
+    accroche: "",
     intro:
       "Commodes estampillées, buffets de campagne, bergères et guéridons : du XVIIIe siècle aux éditions des années 60. Chaque meuble a été vu, daté et vérifié chez le marchand avant d’arriver ici.",
     image: "/images/univers/mobilier-enfilade.webp",
@@ -74,7 +74,7 @@ export const demoUnivers: Univers[] = [
     slug: "luminaires",
     nom: "Luminaires",
     titre: "Luminaires vintage",
-    accroche: "La lumière qui fait l’intérieur",
+    accroche: "",
     intro:
       "Lustres à pampilles, appliques en opaline, suspensions de designers italiens. Toutes nos pièces sont refaites aux normes électriques actuelles par notre atelier avant expédition.",
     image: "/images/univers/luminaires.webp",

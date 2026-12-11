@@ -43,7 +43,9 @@ async function construireMenu(): Promise<EntreeMenu[]> {
       titre: u.titre,
       accroche: u.accroche,
       nombreObjets: compter(nombre, "objet", "objets"),
-      voirTout: nombre > 1 ? `Voir les ${formatNombre(nombre)} objets` : "Voir l’univers",
+      // Le bouton annonce le nombre d'objets ; « Voir l'univers » seulement quand il est vide.
+      voirTout:
+        nombre > 1 ? `Voir les ${formatNombre(nombre)} objets` : nombre === 1 ? "Voir 1 objet" : "Voir l’univers",
       image: u.image,
       photos: (photosMenu[u.slug] ?? []).map((p) => ({
         label: p.label,
