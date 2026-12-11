@@ -6,10 +6,9 @@ import CarteAcces from "@/components/Acces/CarteAcces";
 import ChampSecret from "@/components/Acces/ChampSecret";
 import FormulaireCarte from "@/components/Acces/FormulaireCarte";
 import a from "@/components/Acces/acces.module.css";
-import { site } from "@/data/site";
 import { acheteurConnecte, connexionAcheteurConfiguree } from "@/lib/authAcheteur";
 import { LIEN_ESPACE_VENDEUR, connexionVendeurConfiguree, vendeurConnecte } from "@/lib/authVendeur";
-import { lienInscription, retourSur } from "@/lib/liensAcheteur";
+import { LIEN_OUBLI, lienInscription, retourSur } from "@/lib/liensAcheteur";
 import { LIEN_INSCRIPTION_VENDEUR } from "@/lib/liensVendeur";
 import { seConnecter } from "./actions";
 
@@ -30,8 +29,6 @@ export default async function PageConnexion({ searchParams }: Props) {
   const retour = retourSur((await searchParams).retour);
   if (await vendeurConnecte()) redirect(LIEN_ESPACE_VENDEUR);
   if (await acheteurConnecte()) redirect(retour);
-
-  const oubli = `mailto:${site.email}?subject=${encodeURIComponent("Mot de passe ou code oublié")}`;
 
   return (
     <CarteAcces
@@ -80,9 +77,9 @@ export default async function PageConnexion({ searchParams }: Props) {
             libelle="Mot de passe ou code"
             autoComplete="current-password"
             lienAnnexe={
-              <a href={oubli} className={a.annexe}>
+              <Link href={LIEN_OUBLI} className={a.annexe}>
                 Oublié ?
-              </a>
+              </Link>
             }
           />
         </FormulaireCarte>

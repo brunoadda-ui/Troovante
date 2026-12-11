@@ -6,6 +6,10 @@ export const LIEN_CONNEXION_ACHETEUR = "/connexion";
 const ANCIENNE_CONNEXION = "/compte/connexion";
 export const LIEN_INSCRIPTION = "/compte/inscription";
 export const LIEN_CONDITIONS = "/conditions-utilisation";
+/** « Mot de passe oublié », pour tous les comptes du site (acheteurs, professionnels, espace privé). */
+export const LIEN_OUBLI = "/mot-de-passe-oublie";
+/** Page où mène le lien de l'e-mail : choix du nouveau mot de passe. */
+export const LIEN_NOUVEAU_MDP = "/nouveau-mot-de-passe";
 
 /**
  * Une page du site où revenir après la connexion. Toute autre valeur (adresse

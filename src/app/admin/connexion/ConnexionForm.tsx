@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
+import { LIEN_OUBLI } from "@/lib/liensAcheteur";
 import Button from "@/components/ui/Button";
 import f from "@/components/ui/form.module.css";
 import { seConnecter, type EtatAction } from "../actions";
@@ -29,6 +31,9 @@ export default function ConnexionForm() {
       <Button type="submit" size="lg" full disabled={enCours}>
         {enCours ? "Connexion…" : "Se connecter"}
       </Button>
+      <p className={s.muted}>
+        <Link href={LIEN_OUBLI}>Mot de passe oublié ?</Link>
+      </p>
     </form>
   );
 }
