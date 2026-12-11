@@ -89,7 +89,7 @@ export default function GalerieProduit({ photos, nom, slug, retour, titre = "Dé
                 aria-label={`Photo ${i + 1} sur ${total}${photo.miseEnSituation ? " (mise en situation)" : ""}`}
                 onClick={() => aller(i)}
               >
-                <Photo src={photo.src} alt="" sizes="128px" className={s.vignettePhoto} />
+                <Photo src={photo.src} alt="" sizes="200px" entiere className={s.vignettePhoto} />
               </button>
             ))}
           </div>

@@ -110,8 +110,10 @@
   outline-offset: 2px;
 }
 
+/* Vignette carrée qui montre l'objet en entier, sur le même fond que la grande photo. */
 .carte .vignettePhoto {
-  height: 64px;
+  aspect-ratio: 1 / 1;
+  background: var(--soft-cloud);
 }
 
 /* ---------- Grande photo ---------- */
@@ -229,6 +231,6 @@
   }
 
   .carte .vignettePhoto {
-    height: 80px;
+    width: 80px;
   }
 }
