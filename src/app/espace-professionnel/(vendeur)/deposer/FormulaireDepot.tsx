@@ -58,6 +58,8 @@ export default function FormulaireDepot({ univers }: Props) {
   const [photos, setPhotos] = useState<PhotoChoisie[]>([]);
   const [phase, setPhase] = useState<"saisie" | "envoi" | "termine">("saisie");
   const [avancement, setAvancement] = useState("");
+  // Nom de l’objet qui vient d’être déposé, repris dans le message de confirmation.
+  const [nomDepose, setNomDepose] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   // Des fichiers sont en train d’être glissés au-dessus de la zone des photos.
   const [survol, setSurvol] = useState(false);
@@ -149,6 +151,7 @@ export default function FormulaireDepot({ univers }: Props) {
       const reponse = await enregistrerDepot(donnees);
       if (!reponse.ok) return echec(reponse.message);
 
+      setNomDepose(String(donnees.get("titre") ?? "").trim());
       photos.forEach((p) => URL.revokeObjectURL(p.apercu));
       setPhotos([]);
       setUniversSlug("");
@@ -164,11 +167,10 @@ export default function FormulaireDepot({ univers }: Props) {
   if (phase === "termine") {
     return (
       <div ref={hautDePage} className={s.done} role="status">
-        <h2 className={s.doneTitle}>Merci, votre objet est bien reçu.</h2>
-        <p>
-          Nous retouchons vos photos, puis nos experts relisent la fiche. Un ticket est réservé pour cet objet : il ne
-          sera décompté qu’à la publication.
-        </p>
+        <h2 className={s.doneTitle}>
+          {nomDepose ? `Merci, votre objet « ${nomDepose} » est bien reçu.` : "Merci, votre objet est bien reçu."}
+        </h2>
+        <p>Votre objet est en attente de vérification. Une fois votre demande validée, votre objet sera publié.</p>
         <div className={s.doneActions}>
           {/* Un nouvel affichage de la page recalcule les tickets restants. */}
           <Button href="/espace-professionnel/deposer" onClick={() => setPhase("saisie")}>

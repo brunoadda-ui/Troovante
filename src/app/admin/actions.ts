@@ -8,6 +8,7 @@ import { getUnivers } from "@/lib/catalogue";
 import { STOCKAGE_DEPOTS, STOCKAGE_PHOTOS, estMarqueeIA } from "@/lib/depot";
 import { lireDepot } from "@/lib/depots";
 import { cleSous, lireEntier } from "@/lib/filtres";
+import { emailObjetPublie, emailObjetRefuse } from "@/lib/emailsVendeur";
 import { mettreEnSituation } from "@/lib/miseEnSituation";
 import { confirmerAjout, marquerIA, mettreEnPrincipale, preparerAjout, supprimerPhoto } from "@/lib/photosDepot";
 import { slugifier } from "@/lib/slug";
@@ -19,7 +20,7 @@ import { bougerTickets, lireVendeur, nomPublic } from "@/lib/vendeurs";
 export type EtatAction = { statut: "initial" } | { statut: "erreur"; message: string };
 
 /** Résultat d'une publication : réussie, ou refusée avec son motif. */
-export type EtatPublication = EtatAction | { statut: "publie" };
+export type EtatPublication = EtatAction | { statut: "publie"; avertissement?: string };
 
 const erreur = (message: string): EtatAction => ({ statut: "erreur", message });
 
@@ -215,6 +216,15 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
     if (!debit.ok) return erreur(`La fiche est en ligne, mais le ticket n’a pas pu être décompté : ${debit.message}`);
   }
 
+  // Le vendeur est prévenu par e-mail (sauf compte de test). Un échec n'annule pas la publication.
+  if (!vendeur?.compteTest) {
+    const envoi = await emailObjetPublie(vendeur?.email || depot.email, nom, slug);
+    if (!envoi.ok) {
+      console.error("E-mail de publication non envoyé :", envoi.message);
+      return { statut: "publie", avertissement: `La fiche est en ligne, mais l’e-mail au vendeur n’est pas parti : ${envoi.message}` };
+    }
+  }
+
   return { statut: "publie" };
 }
 
@@ -275,6 +285,18 @@ export async function changerStatutDepot(formulaire: FormData) {
     .update({ statut, ...(statut === "refuse" ? { note_interne: note || null } : {}) })
     .eq("id", depot.id);
   if (error) throw new Error(`Mise à jour du dépôt impossible : ${error.message}`);
+
+  // Refus : le vendeur est prévenu par e-mail (sauf compte de test), sans la note interne.
+  if (statut === "refuse") {
+    const vendeur = depot.vendeurId ? await lireVendeur(depot.vendeurId) : undefined;
+    if (!vendeur?.compteTest) {
+      const envoi = await emailObjetRefuse(vendeur?.email || depot.email, depot.titre);
+      if (!envoi.ok) {
+        console.error("E-mail de refus non envoyé :", envoi.message);
+        redirect("/admin?alerte=email-refus");
+      }
+    }
+  }
 
   redirect(statut === "refuse" ? "/admin" : `/admin/depots/${depot.id}`);
 }

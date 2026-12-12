@@ -66,7 +66,11 @@ export default function FichePublication({ depotId, initiale, univers, photos, v
       try {
         const resultat = await publierDepot(INITIAL, donnees);
         // Publié : la page se recharge et affiche le lien vers la fiche.
-        if (resultat.statut === "publie") router.refresh();
+        if (resultat.statut === "publie") {
+          // E-mail au vendeur non parti : on le signale avant d'afficher la fiche publiée.
+          if (resultat.avertissement) window.alert(resultat.avertissement);
+          router.refresh();
+        }
         else setEtat(resultat);
       } catch (probleme) {
         // Une session expirée renvoie vers la connexion : on laisse Next.js s'en charger.

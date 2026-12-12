@@ -7,7 +7,7 @@ import { formatPrix } from "@/lib/format";
 import s from "../admin.module.css";
 import SupprimerDepot from "./depots/SupprimerDepot";
 
-type Props = { searchParams: Promise<{ statut?: string }> };
+type Props = { searchParams: Promise<{ statut?: string; alerte?: string }> };
 
 const ONGLETS: Record<StatutDepot, string> = {
   nouveau: "À traiter",
@@ -20,7 +20,7 @@ const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeSt
 export default async function PageDepots({ searchParams }: Props) {
   await exigerAdmin();
 
-  const demande = (await searchParams).statut;
+  const { statut: demande, alerte } = await searchParams;
   const statut = STATUTS_DEPOT.find((valeur) => valeur === demande) ?? "nouveau";
   const [depots, comptes] = await Promise.all([listerDepots(statut), compterDepots()]);
   const vignettes = await liensPhotosPrivees(depots.flatMap((depot) => depot.photosOrigine.slice(0, 1)));
@@ -28,6 +28,12 @@ export default async function PageDepots({ searchParams }: Props) {
   return (
     <div className={`container ${s.page}`}>
       <h1 className={s.title}>Objets déposés par les professionnels</h1>
+
+      {alerte === "email-refus" && (
+        <p className={s.alerte} role="alert">
+          Le dépôt est bien refusé, mais l’e-mail au vendeur n’est pas parti. Prévenez-le directement.
+        </p>
+      )}
 
       <nav className={s.tabs} aria-label="Statut des dépôts">
         {STATUTS_DEPOT.map((valeur) => (
