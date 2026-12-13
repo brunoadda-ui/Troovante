@@ -21,6 +21,7 @@ import {
   type ReponseDepot,
   type ReponsePreparation,
 } from "@/lib/depot";
+import { alerterNouveauDepot } from "@/lib/emailsAdmin";
 import { cleSous, lireEntier } from "@/lib/filtres";
 import { mettreEnSituationAuto } from "@/lib/miseEnSituation";
 import { supabaseAdmin, supabaseAdminConfigure } from "@/lib/supabaseAdmin";
@@ -215,6 +216,10 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
 
   // La mise en situation, si elle est demandée, part une fois la réponse envoyée : le professionnel n'attend pas.
   if (formulaire.get("mise_en_situation") === "on") after(() => mettreEnSituationAuto(depotId));
+
+  // TROOVANTE est prévenue par e-mail, après la réponse : le vendeur n'attend pas l'envoi.
+  const nomVendeur = vendeur.societe ? `${vendeur.nom} (${vendeur.societe})` : vendeur.nom;
+  after(() => alerterNouveauDepot({ depotId, titre, vendeur: nomVendeur, prix, nombrePhotos: photos.length }));
 
   return { ok: true };
 }
