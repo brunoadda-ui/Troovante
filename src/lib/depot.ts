@@ -8,6 +8,9 @@ export const STOCKAGE_PHOTOS = "photos";
 
 export const PHOTOS_MAX = 5;
 
+/** Dans l'admin, on peut ajouter jusqu'à 2 images (détourage, mise en situation) aux 5 photos du vendeur. */
+export const PHOTOS_MAX_ADMIN = PHOTOS_MAX + 2;
+
 /** Début du nom de fichier d'une photo ajoutée à la main et marquée comme générée par l'IA. */
 const PREFIXE_IA = "ia-";
 

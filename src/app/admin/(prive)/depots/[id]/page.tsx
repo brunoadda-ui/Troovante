@@ -5,7 +5,7 @@ import Button from "@/components/ui/Button";
 import f from "@/components/ui/form.module.css";
 import { exigerAdmin } from "@/lib/auth";
 import { getUnivers } from "@/lib/catalogue";
-import { PHOTOS_MAX, PROFILS, estMarqueeIA } from "@/lib/depot";
+import { PHOTOS_MAX_ADMIN, PROFILS, estMarqueeIA } from "@/lib/depot";
 import { liensPhotosPrivees, lireDepot, type Depot } from "@/lib/depots";
 import { formatPrix } from "@/lib/format";
 import { lienTelephone } from "@/data/site";
@@ -126,8 +126,8 @@ export default async function PageDepot({ params }: Props) {
                 )}
               </div>
             )}
-            {modifiable && depot.photosOrigine.length < PHOTOS_MAX && (
-              <AjoutPhotos depotId={depot.id} places={PHOTOS_MAX - depot.photosOrigine.length} />
+            {modifiable && depot.photosOrigine.length < PHOTOS_MAX_ADMIN && (
+              <AjoutPhotos depotId={depot.id} places={PHOTOS_MAX_ADMIN - depot.photosOrigine.length} />
             )}
             <p className={s.muted}>
               Cliquer sur une photo l’ouvre en grand.

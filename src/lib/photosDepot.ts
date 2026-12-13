@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import {
   FORMATS_PHOTO,
-  PHOTOS_MAX,
+  PHOTOS_MAX_ADMIN,
   STOCKAGE_DEPOTS,
   TAILLE_PHOTO_MAX,
   cheminMarqueIA,
@@ -35,8 +35,8 @@ export async function preparerAjout(
   const depot = await depotAModifier(depotId);
   if (!depot) return refus(REFUS_STATUT);
   if (!Array.isArray(photos) || photos.length < 1) return refus("Choisissez au moins une photo.");
-  if (depot.photosOrigine.length + photos.length > PHOTOS_MAX) {
-    return refus(`Un dépôt compte ${PHOTOS_MAX} photos au maximum.`);
+  if (depot.photosOrigine.length + photos.length > PHOTOS_MAX_ADMIN) {
+    return refus(`Un dépôt compte ${PHOTOS_MAX_ADMIN} photos au maximum.`);
   }
   for (const photo of photos) {
     if (!FORMATS_PHOTO[photo.type]) return refus("Les photos doivent être au format JPEG, PNG ou WebP.");
@@ -71,7 +71,7 @@ export async function confirmerAjout(depotId: string, chemins: string[]): Promis
 
   const suivi = await base
     .from("depots")
-    .update({ photos_origine: [...depot.photosOrigine, ...nouvelles].slice(0, PHOTOS_MAX) })
+    .update({ photos_origine: [...depot.photosOrigine, ...nouvelles].slice(0, PHOTOS_MAX_ADMIN) })
     .eq("id", depot.id);
   if (suivi.error) return refus(`Mise à jour du dépôt impossible : ${suivi.error.message}`);
   return { ok: true };
