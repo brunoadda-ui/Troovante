@@ -15,7 +15,7 @@ import { slugifier } from "@/lib/slug";
 import { supprimerDepotEtObjet, type ResultatSuppression } from "@/lib/suppressionDepot";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import type { PhotoObjet } from "@/lib/types";
-import { bougerTickets, lireVendeur, nomPublic } from "@/lib/vendeurs";
+import { bougerTickets, lireVendeur, nomPublic, TICKETS_ILLIMITES } from "@/lib/vendeurs";
 
 export type EtatAction = { statut: "initial" } | { statut: "erreur"; message: string };
 
@@ -211,7 +211,7 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
     return erreur(`La fiche est en ligne, mais le dépôt n’a pas pu être marqué comme publié : ${suivi.error.message}`);
   }
 
-  if (vendeur && !vendeur.compteTest) {
+  if (vendeur && !vendeur.compteTest && !TICKETS_ILLIMITES) {
     const debit = await bougerTickets(vendeur.id, -1, "publication", { depotId: depot.id });
     if (!debit.ok) return erreur(`La fiche est en ligne, mais le ticket n’a pas pu être décompté : ${debit.message}`);
   }

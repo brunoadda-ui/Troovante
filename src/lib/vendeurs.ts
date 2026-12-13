@@ -13,6 +13,13 @@ import { supabaseAdmin } from "./supabaseAdmin";
  * refusé ne coûte rien.
  */
 
+/**
+ * Tant que c'est vrai, les tickets ne limitent plus rien : tout vendeur dépose
+ * et remet en ligne autant d'objets qu'il veut, et aucun ticket n'est décompté.
+ * Repasser à `false` pour rétablir la limite.
+ */
+export const TICKETS_ILLIMITES = true;
+
 /** Un compte créé depuis le site attend la vérification de ses justificatifs par TROOVANTE. */
 export type Validation = "en_attente" | "validee" | "refusee";
 
@@ -164,7 +171,7 @@ export type SoldeTickets = {
 export async function soldeTickets(vendeur: Vendeur): Promise<SoldeTickets> {
   const reserves = (await reservations([vendeur.id]))[vendeur.id] ?? 0;
   return {
-    illimite: vendeur.compteTest,
+    illimite: TICKETS_ILLIMITES || vendeur.compteTest,
     restants: vendeur.tickets,
     reserves,
     disponibles: Math.max(0, vendeur.tickets - reserves),

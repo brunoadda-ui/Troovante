@@ -49,9 +49,11 @@ function partieRemplie(formulaire: HTMLFormElement, id: string): boolean {
 
 type Props = {
   univers: { slug: string; nom: string; filtres: GroupeFiltres[] }[];
+  /** Sans limite de tickets, la mention du ticket réservé est masquée. */
+  illimite?: boolean;
 };
 
-export default function FormulaireDepot({ univers }: Props) {
+export default function FormulaireDepot({ univers, illimite = false }: Props) {
   const [universSlug, setUniversSlug] = useState("");
   // Valeur choisie dans chaque déroulant qui a des sous-catégories (la catégorie de la Galerie d’art…).
   const [choix, setChoix] = useState<Record<string, string>>({});
@@ -530,10 +532,12 @@ export default function FormulaireDepot({ univers }: Props) {
         )}
 
         <div className={s.submit}>
-          <p className={s.privacy}>
-            <Ticket size={15} strokeWidth={1.5} aria-hidden="true" />
-            <span>Un ticket est réservé à l’envoi, et décompté seulement si l’objet est publié.</span>
-          </p>
+          {!illimite && (
+            <p className={s.privacy}>
+              <Ticket size={15} strokeWidth={1.5} aria-hidden="true" />
+              <span>Un ticket est réservé à l’envoi, et décompté seulement si l’objet est publié.</span>
+            </p>
+          )}
           <button type="submit" className={s.submitButton} disabled={enEnvoi}>
             {enEnvoi ? (
               <>

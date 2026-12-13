@@ -39,7 +39,7 @@ export default async function PageDeposer() {
         <p className={s.chapo}>Environ cinq minutes : les photos d’abord, puis l’objet et son prix.</p>
 
         {peutDeposer ? (
-          <FormulaireDepot univers={univers} />
+          <FormulaireDepot univers={univers} illimite={solde.illimite} />
         ) : (
           <div className={s.done} role="status">
             <h2 className={s.doneTitle}>Vous n’avez plus de ticket disponible.</h2>

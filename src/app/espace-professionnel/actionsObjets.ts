@@ -9,7 +9,7 @@ import { lireEntier } from "@/lib/filtres";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { supprimerDepotEtObjet, supprimerObjet } from "@/lib/suppressionDepot";
 import type { PhotoObjet } from "@/lib/types";
-import { bougerTickets, soldeTickets, type Vendeur } from "@/lib/vendeurs";
+import { bougerTickets, soldeTickets, TICKETS_ILLIMITES, type Vendeur } from "@/lib/vendeurs";
 
 /**
  * Ce que le vendeur peut faire de ses objets en ligne. Comme décidé avec
@@ -138,7 +138,7 @@ export async function remettreEnLigne(objetId: string): Promise<Reponse> {
   if (objet.statut !== "retire") return refus("Cet objet n’est pas retiré de la vente.");
 
   const base = supabaseAdmin();
-  const payant = !vendeur.compteTest;
+  const payant = !vendeur.compteTest && !TICKETS_ILLIMITES;
   if (payant) {
     // Les tickets réservés par des dépôts en attente restent réservés.
     const solde = await soldeTickets(vendeur);
