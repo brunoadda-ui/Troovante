@@ -89,7 +89,7 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
 
   // Dépôt de l'espace vendeur : la publication décompte un ticket (sauf compte de test).
   const vendeur = depot.vendeurId ? await lireVendeur(depot.vendeurId) : undefined;
-  if (vendeur && !vendeur.compteTest && vendeur.tickets < 1) {
+  if (vendeur && !vendeur.compteTest && !TICKETS_ILLIMITES && vendeur.tickets < 1) {
     return erreur("Ce vendeur n’a plus de ticket. Ajoutez-en depuis sa fiche (menu Vendeurs), puis publiez.");
   }
 

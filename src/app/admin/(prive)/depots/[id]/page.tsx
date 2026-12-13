@@ -11,7 +11,7 @@ import { formatPrix } from "@/lib/format";
 import { lienTelephone } from "@/data/site";
 import { DECORS, decorParDefaut, photoroomConfigure } from "@/lib/miseEnSituation";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { lireVendeur, nomPublic } from "@/lib/vendeurs";
+import { lireVendeur, nomPublic, TICKETS_ILLIMITES } from "@/lib/vendeurs";
 import { changerStatutDepot } from "../../../actions";
 import s from "../../../admin.module.css";
 import ActionsPhoto from "./ActionsPhoto";
@@ -200,6 +200,8 @@ export default async function PageDepot({ params }: Props) {
                   Vendeur <Link href={`/admin/vendeurs/${vendeur.id}`}>{nomPublic(vendeur)}</Link> ·{" "}
                   {vendeur.compteTest
                     ? "compte de test, tickets illimités"
+                    : TICKETS_ILLIMITES
+                    ? "tickets illimités pour l’instant (aucun décompté)"
                     : `${vendeur.tickets} ticket${vendeur.tickets > 1 ? "s" : ""} (un sera décompté à la publication)`}
                 </div>
               ) : (
