@@ -24,7 +24,7 @@ export default function ObjetCard({ objet, ratio, sizes, badge, favori, mention 
     <div className={s.card}>
       <Link href={`/objets/${objet.slug}`} className={s.link}>
         <div className={s.media}>
-          <Photo src={objet.image} alt={objet.nom} legende="Photo à venir" ratio={ratio} sizes={sizes} />
+          <Photo src={objet.image} alt={objet.nom} legende="Photo à venir" ratio={ratio} sizes={sizes} entiere />
           {badge && (
             <span className={s.badge}>
               <PromoBadge>{badge}</PromoBadge>
