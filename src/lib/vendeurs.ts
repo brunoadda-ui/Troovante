@@ -23,9 +23,13 @@ export const TICKETS_ILLIMITES = true;
 /** Un compte créé depuis le site attend la vérification de ses justificatifs par TROOVANTE. */
 export type Validation = "en_attente" | "validee" | "refusee";
 
-/** L'entreprise du vendeur, telle que trouvée dans l'annuaire officiel à l'inscription. */
+/**
+ * L'entreprise du vendeur, telle que trouvée dans l'annuaire officiel à l'inscription,
+ * et ses justificatifs. Le SIREN est facultatif depuis le 15 décembre 2026 : un
+ * vendeur peut n'avoir que des justificatifs.
+ */
 export type EntrepriseVendeur = {
-  siren: string;
+  siren?: string;
   siret?: string;
   raisonSociale?: string;
   adresse?: string;
@@ -103,9 +107,10 @@ const versVendeur = (l: Ligne): Vendeur => ({
   actif: l.actif,
   validation: l.validation ?? "validee",
   validationLe: l.validation_le ?? undefined,
-  entreprise: l.siren
+  entreprise:
+    l.siren || l.justificatif_vigilance || l.justificatif_affiliation || l.justificatif_kbis
     ? {
-        siren: l.siren,
+        siren: l.siren ?? undefined,
         siret: l.siret ?? undefined,
         raisonSociale: l.raison_sociale ?? undefined,
         adresse: l.adresse_entreprise ?? undefined,

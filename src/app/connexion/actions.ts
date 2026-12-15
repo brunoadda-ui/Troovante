@@ -185,7 +185,7 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
   if (chiffres < 9 || chiffres > 15) return erreur("Ce numéro de téléphone ne semble pas valide.");
   if (motDePasse.length < MDP_MIN) return erreur(`Choisissez un mot de passe d’au moins ${MDP_MIN} caractères.`);
   if (motDePasse.length > MDP_MAX) return erreur(`Le mot de passe ne doit pas dépasser ${MDP_MAX} caractères.`);
-  if (!numero) return erreur("Indiquez le SIREN ou le SIRET de votre entreprise.");
+  // SIREN facultatif pour l'instant (décision du 15 décembre 2026) ; s'il est saisi, il est vérifié.
   if (formulaire.get("conditions") !== "on") return erreur("Acceptez les conditions de l’adhésion pour continuer.");
   // Un compte de l'espace privé ne doit jamais devenir un compte vendeur.
   if (ADMINS.includes(email)) return erreur("Cette adresse ne peut pas servir à un compte professionnel.");
@@ -196,9 +196,12 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
 
   try {
     // L'entreprise est revérifiée ici : on ne se fie jamais à ce que le navigateur a affiché.
-    const recherche = await rechercherEntreprise(numero);
-    if (!recherche.ok) return erreur(recherche.message);
-    const entreprise = recherche.entreprise;
+    let entreprise: Extract<ResultatRecherche, { ok: true }>["entreprise"] | null = null;
+    if (numero) {
+      const recherche = await rechercherEntreprise(numero);
+      if (!recherche.ok) return erreur(recherche.message);
+      entreprise = recherche.entreprise;
+    }
 
     // Justificatif facultatif : rangé dans la colonne de son type
     // (justificatif_affiliation, justificatif_vigilance ou justificatif_kbis).
@@ -259,11 +262,11 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
         actif: true,
         // Le compte ne s'ouvre qu'après la vérification de l'entreprise par TROOVANTE.
         validation: "en_attente",
-        siren: entreprise.siren,
-        siret: entreprise.siret ?? null,
-        raison_sociale: entreprise.nom,
-        adresse_entreprise: entreprise.adresse,
-        dirigeant: entreprise.dirigeant ?? null,
+        siren: entreprise?.siren ?? null,
+        siret: entreprise?.siret ?? null,
+        raison_sociale: entreprise?.nom ?? null,
+        adresse_entreprise: entreprise?.adresse ?? null,
+        dirigeant: entreprise?.dirigeant ?? null,
         ...justificatif,
         user_id: userId,
         marchand_id: marchandId,

@@ -60,7 +60,7 @@ export default async function PageVendeur({ params }: Props) {
           {(entreprise || vendeur.validation !== "validee") && (
             <div className={s.block}>
               <h2 className={s.subtitle}>Entreprise et justificatifs</h2>
-              {entreprise ? (
+              {entreprise?.siren ? (
                 <div className={s.card}>
                   <strong>{entreprise.raisonSociale ?? "Raison sociale inconnue"}</strong>
                   <span>
@@ -81,7 +81,7 @@ export default async function PageVendeur({ params }: Props) {
               ) : (
                 <p className={s.muted}>Aucun SIREN enregistré pour ce vendeur.</p>
               )}
-              {entreprise && (
+              {(entreprise || vendeur.validation !== "validee") && (
                 <ul className={s.historique}>
                   {justificatifs.length === 0 ? (
                     <li>

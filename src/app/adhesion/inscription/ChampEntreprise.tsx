@@ -17,8 +17,8 @@ const chiffres = (texte: string) => texte.replace(/\D/g, "");
 /**
  * Champ SIREN / SIRET. Dès que le numéro est complet (9 ou 14 chiffres), la
  * société est cherchée dans l'annuaire officiel et affichée en lecture seule.
- * Tant qu'elle n'est pas trouvée (ou si elle est fermée), le formulaire ne
- * peut pas être envoyé.
+ * Le champ est facultatif (depuis le 15 décembre 2026) : vide, le formulaire
+ * part ; rempli, il ne part que si la société est trouvée et ouverte.
  */
 export default function ChampEntreprise() {
   const [numero, setNumero] = useState("");
@@ -75,6 +75,7 @@ export default function ChampEntreprise() {
     <div className={a.champ}>
       <label htmlFor="inscription-siren" className={a.libelle}>
         SIREN ou SIRET
+        <span className={a.facultatif}> · facultatif</span>
       </label>
       <span id="inscription-siren-aide" className={a.aide}>
         9 chiffres pour l’entreprise, 14 pour un établissement précis.
@@ -87,7 +88,6 @@ export default function ChampEntreprise() {
           type="text"
           inputMode="numeric"
           autoComplete="off"
-          required
           maxLength={20}
           placeholder="123 456 789"
           value={numero}
