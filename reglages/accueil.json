@@ -2,6 +2,14 @@
   "visuel": {
     "photos": [
       {
+        "src": "/images/accueil-interieur5.webp",
+        "alt": "Salon chaleureux aux tons terracotta, chauffeuse en velours orange, lampe champignon et bougies",
+        "largeur": 1672,
+        "hauteur": 941,
+        "cadrageX": 40,
+        "cadrageY": 50
+      },
+      {
         "src": "/images/accueil-interieur.webp",
         "alt": "Grand séjour aux boiseries baigné de soleil, ouvert sur un jardin",
         "largeur": 1672,
