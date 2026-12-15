@@ -32,6 +32,7 @@ export const demoUnivers: Univers[] = [
       groupe("Catégories", [
         "Banc & banquette",
         "Bibliothèque",
+        "Buffet",
         "Bureau, secrétaire & coiffeuse",
         "Canapé",
         "Chaise",
