@@ -2,11 +2,11 @@
   "visuel": {
     "photos": [
       {
-        "src": "/images/accueil-interieur5.webp",
-        "alt": "Salon chaleureux aux tons terracotta, chauffeuse en velours orange, lampe champignon et bougies",
+        "src": "/images/accueil-interieur6.jpg",
+        "alt": "Salon aux tons terracotta, chauffeuse et pouf orange, étagères éclairées, lampe champignon et grande plante",
         "largeur": 1672,
         "hauteur": 941,
-        "cadrageX": 40,
+        "cadrageX": 50,
         "cadrageY": 50
       },
       {
