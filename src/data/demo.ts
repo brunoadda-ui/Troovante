@@ -155,7 +155,7 @@ export const demoUnivers: Univers[] = [
         Peinture: ["Huile", "Acrylique", "Aquarelle", "Gouache", "Encre", "Pastel"],
         Icône: [],
         "Dessin et illustration": ["Crayon", "Fusain", "Encre", "Illustration", "BD", "Carnet"],
-        Sculpture: ["Bronze", "Bois", "Pierre", "Céramique", "Métal", "Résine", "Terre cuite"],
+        Sculpture: ["Bronze", "Bois", "Pierre", "Marbre", "Céramique", "Métal", "Résine", "Terre cuite"],
         Photographie: ["Argentique", "Numérique", "Noir et blanc", "Portrait", "Paysage", "Architecture"],
         "Estampe et gravure": ["Lithographie", "Sérigraphie", "Linogravure", "Gravure sur bois", "Affiche d’art"],
         "Art numérique": ["Art généré", "NFT", "Animation", "Réalité augmentée", "Art génératif"],
