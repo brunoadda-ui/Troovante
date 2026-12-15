@@ -34,6 +34,7 @@ const QUALIFICATIFS: Record<string, string> = {
   Campagne: "d’esprit campagne",
   // Galerie d'art
   Abstrait: "abstraite",
+  "Art brut": "d’art brut",
   "Art naïf": "d’art naïf",
   Cubisme: "d’inspiration cubiste",
   Expressionnisme: "d’inspiration expressionniste",
@@ -73,6 +74,7 @@ const STYLES: Record<string, string> = {
   Campagne: "Elle a le charme généreux et sans façon des tables de campagne.",
   // Galerie d'art
   Abstrait: "Elle privilégie la forme, la couleur et le rythme plutôt que la représentation.",
+  "Art brut": "Elle en a la spontanéité, l’invention libre et l’indifférence aux conventions.",
   "Art naïf": "Elle en a la fraîcheur et la liberté de regard.",
   Cubisme: "Les formes y sont décomposées pour mieux être recomposées.",
   Expressionnisme: "La couleur et le geste y traduisent l’émotion.",
