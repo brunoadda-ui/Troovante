@@ -25,13 +25,13 @@ function lireChemin(chemin: string[] = []): Selection | undefined {
   return sous ? { categorie, sous } : undefined;
 }
 
-const titre = ({ categorie, sous }: Selection) => sous?.nom ?? categorie?.pluriel ?? "Talents";
+const titre = ({ categorie, sous }: Selection) => sous?.nom ?? categorie?.pluriel ?? "Créateurs";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const selection = lireChemin((await params).chemin);
   if (!selection) return {};
   return {
-    title: selection.categorie && !selection.sous ? `${selection.categorie.pluriel} — Talents` : titre(selection),
+    title: selection.categorie && !selection.sous ? `${selection.categorie.pluriel} — Créateurs` : titre(selection),
     description: "Les artistes, créateurs et artisans d’art présents sur TROOVANTE.",
   };
 }
@@ -46,11 +46,11 @@ function retenir(talents: Talent[], { categorie, sous }: Selection): Talent[] {
   );
 }
 
-/** Message d'une liste encore vide : « Bientôt nos premiers talents en céramique. » */
+/** Message d'une liste encore vide : « Bientôt nos premiers créateurs en céramique. » */
 function messageVide({ categorie, sous }: Selection): string {
-  if (sous) return `Bientôt nos premiers talents en ${sous.nom.toLocaleLowerCase("fr-FR")}.`;
+  if (sous) return `Bientôt nos premiers créateurs en ${sous.nom.toLocaleLowerCase("fr-FR")}.`;
   if (categorie) return `Bientôt nos premiers ${categorie.pluriel.toLocaleLowerCase("fr-FR")}.`;
-  return "Bientôt nos premiers talents.";
+  return "Bientôt nos premiers créateurs.";
 }
 
 /**
@@ -69,7 +69,7 @@ export default async function PageTalents({ params }: Props) {
       <nav className={s.breadcrumb} aria-label="Fil d’Ariane">
         <Link href="/">Accueil</Link>
         <span> / </span>
-        {categorie ? <Link href={lienTalent()}>Talents</Link> : <span className={s.courant}>Talents</span>}
+        {categorie ? <Link href={lienTalent()}>Créateurs</Link> : <span className={s.courant}>Créateurs</span>}
         {categorie && (
           <>
             <span> / </span>
@@ -99,7 +99,7 @@ export default async function PageTalents({ params }: Props) {
 
       {/* Navigation : les trois catégories, puis les spécialités de la catégorie ouverte. */}
       <div className={s.filtres}>
-        <div className={s.pastilles} role="group" aria-label="Catégories de talents">
+        <div className={s.pastilles} role="group" aria-label="Catégories de créateurs">
           <Link href={lienTalent()} className={s.pastille} aria-current={!categorie ? "page" : undefined}>
             Tous
           </Link>
@@ -132,7 +132,7 @@ export default async function PageTalents({ params }: Props) {
 
       {talents.length > 0 ? (
         <>
-          <h2 className={s.nombre}>{compter(talents.length, "talent", "talents")}</h2>
+          <h2 className={s.nombre}>{compter(talents.length, "créateur", "créateurs")}</h2>
           <div className={s.grille}>
             {talents.map((talent) => (
               <CarteTalent key={talent.marchand.id} talent={talent} categorie={categorie?.slug} />

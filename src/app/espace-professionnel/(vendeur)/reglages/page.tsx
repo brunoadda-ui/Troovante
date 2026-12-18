@@ -103,7 +103,7 @@ export default async function PageReglagesVendeur() {
         {vendeur.marchandId && (
           <section className={`${s.carte} ${s.carteLarge}`} aria-labelledby="titre-talents">
             <h2 id="titre-talents" className={s.sousTitre}>
-              Talents
+              Créateurs
             </h2>
             <ChoixTalents talents={boutique.talents} />
           </section>

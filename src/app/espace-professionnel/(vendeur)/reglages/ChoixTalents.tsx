@@ -10,7 +10,7 @@ import s from "./reglages.module.css";
 
 const INITIAL: EtatCoordonnees = { statut: "initial" };
 
-/** « Je suis un talent » et le choix des spécialités, affichées dans le menu Talents du site. */
+/** « Je suis un créateur » et le choix des spécialités, affichées dans le menu Créateurs du site. */
 export default function ChoixTalents({ talents }: { talents: string[] }) {
   const [actif, setActif] = useState(talents.length > 0);
   const [etat, setEtat] = useState<EtatCoordonnees>(INITIAL);
@@ -34,8 +34,8 @@ export default function ChoixTalents({ talents }: { talents: string[] }) {
       <label className={f.check}>
         <input type="checkbox" name="talent" value="oui" checked={actif} onChange={(e) => setActif(e.target.checked)} />
         <span>
-          Je suis un talent : je crée moi-même les pièces que je vends.
-          <span className={s.aide}> Votre boutique apparaît alors dans le menu « Talents » du site.</span>
+          Je suis un créateur : je crée moi-même les pièces que je vends.
+          <span className={s.aide}> Votre boutique apparaît alors dans le menu « Créateurs » du site.</span>
         </span>
       </label>
 

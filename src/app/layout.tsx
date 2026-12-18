@@ -66,11 +66,11 @@ async function construireMenu(): Promise<EntreeMenu[]> {
   entrees.push({
     slug: LIEN_TALENTS,
     href: LIEN_PAGE_TALENTS,
-    nom: "Talents",
-    titre: "Talents",
+    nom: "Créateurs",
+    titre: "Créateurs",
     accroche: "Artistes, créateurs et artisans d’art",
-    nombreObjets: compter(talents.length, "talent", "talents"),
-    voirTout: talents.length > 1 ? `Voir les ${formatNombre(talents.length)} talents` : "Voir les talents",
+    nombreObjets: compter(talents.length, "créateur", "créateurs"),
+    voirTout: talents.length > 1 ? `Voir les ${formatNombre(talents.length)} créateurs` : "Voir les créateurs",
     image: "/images/univers/createurs.webp",
     photos: [],
     colonnes: TALENTS.map((c) => ({

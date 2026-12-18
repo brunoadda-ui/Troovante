@@ -51,7 +51,7 @@ export const TALENTS: CategorieTalent[] = [
 /** Clé du lien « Talents » dans les réglages de la barre de navigation. */
 export const LIEN_TALENTS = "talents";
 
-export const LIEN_PAGE_TALENTS = "/talents";
+export const LIEN_PAGE_TALENTS = "/createurs";
 
 export const cleTalent = (categorie: string, sous: string) => `${categorie}/${sous}`;
 
