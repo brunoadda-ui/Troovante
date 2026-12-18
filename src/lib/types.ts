@@ -44,6 +44,8 @@ export type Marchand = {
   adresse?: string;
   /** Photo de profil de la boutique (adresse publique), envoyée par le vendeur. */
   photo?: string;
+  /** Spécialités du menu Talents (« artisan-d-art/ceramique ») ; vide si la boutique n'est pas un talent. */
+  talents?: string[];
 };
 
 export type PhotoObjet = {

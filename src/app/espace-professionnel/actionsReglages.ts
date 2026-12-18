@@ -6,6 +6,7 @@ import { vendeurConnecte } from "@/lib/authVendeur";
 import { FORMATS_PHOTO, STOCKAGE_PHOTOS } from "@/lib/depot";
 import { LIEN_REGLAGES_VENDEUR } from "@/lib/liensVendeur";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { CLES_TALENTS } from "@/lib/talents";
 
 /* ---------- Photo de profil de la boutique ---------- */
 
@@ -153,4 +154,40 @@ export async function modifierCoordonnees(_precedent: EtatCoordonnees, formulair
 
   revalidatePath(LIEN_REGLAGES_VENDEUR);
   return { statut: "ok", message: "Vos modifications sont enregistrées." };
+}
+
+/* ---------- Talents ---------- */
+
+/**
+ * Le vendeur se présente (ou non) comme talent et choisit ses spécialités :
+ * sa boutique apparaît aussitôt dans les listes du menu « Talents ».
+ */
+export async function modifierTalents(_precedent: EtatCoordonnees, formulaire: FormData): Promise<EtatCoordonnees> {
+  const vendeur = await vendeurConnecte();
+  if (!vendeur) return { statut: "erreur", message: "Votre session a expiré. Rechargez la page et reconnectez-vous." };
+  if (!vendeur.marchandId) return { statut: "erreur", message: "Votre boutique n’est pas encore créée. Écrivez-nous." };
+
+  const actif = formulaire.get("talent") === "oui";
+  const choisies = actif
+    ? [...new Set(formulaire.getAll("specialite").map(String))].filter((cle) => CLES_TALENTS.has(cle))
+    : [];
+  if (actif && choisies.length === 0) {
+    return { statut: "erreur", message: "Cochez au moins une spécialité, ou décochez « Je suis un talent »." };
+  }
+
+  const { error } = await supabaseAdmin().from("marchands").update({ talents: choisies }).eq("id", vendeur.marchandId);
+  if (error) {
+    return {
+      statut: "erreur",
+      message: /talents/i.test(error.message)
+        ? "Le menu Talents n’est pas encore activé sur le site. Écrivez-nous."
+        : `Enregistrement impossible : ${error.message}`,
+    };
+  }
+
+  revalidatePath(LIEN_REGLAGES_VENDEUR);
+  return {
+    statut: "ok",
+    message: actif ? "C’est enregistré : votre boutique apparaît dans le menu Talents." : "C’est enregistré : votre boutique ne figure plus dans le menu Talents.",
+  };
 }

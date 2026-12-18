@@ -23,6 +23,7 @@ import {
   type ReglagesVisuel,
 } from "@/lib/reglages/types";
 import { Case, Choix, ChoixPolice, Couleur, Curseur, EditeurStyle, LigneOrdonnee, Texte, deplacer } from "./Champs";
+import { LIEN_TALENTS } from "@/lib/talents";
 import s from "./reglages.module.css";
 
 /** Les cinq rubriques du formulaire. Chacune ne fait que modifier son brouillon. */
@@ -445,7 +446,12 @@ export function EditeurBarre({
   const liens = [...valeur.liens];
   for (const u of univers) if (!liens.some((l) => l.cle === u.slug)) liens.push({ cle: u.slug, afficher: true });
   if (!liens.some((l) => l.cle === LIEN_ESPACE_PRO)) liens.push({ cle: LIEN_ESPACE_PRO, afficher: true });
-  const libelle = (cle: string) => (cle === LIEN_ESPACE_PRO ? "Adhésion" : (univers.find((u) => u.slug === cle)?.nom ?? cle));
+  // « Talents » n'est pas un univers : il se place juste avant « Adhésion » s'il manque.
+  if (!liens.some((l) => l.cle === LIEN_TALENTS)) {
+    liens.splice(liens.findIndex((l) => l.cle === LIEN_ESPACE_PRO), 0, { cle: LIEN_TALENTS, afficher: true });
+  }
+  const libelle = (cle: string) =>
+    cle === LIEN_ESPACE_PRO ? "Adhésion" : cle === LIEN_TALENTS ? "Talents" : (univers.find((u) => u.slug === cle)?.nom ?? cle);
 
   return (
     <>

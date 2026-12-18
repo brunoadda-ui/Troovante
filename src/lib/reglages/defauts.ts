@@ -101,6 +101,7 @@ export const REGLAGES_ORIGINE: ReglagesAccueil = {
       { cle: "galerie", afficher: true, libelle: "GALERIE D’ART" },
       { cle: "createurs", afficher: false, libelle: "CREATEURS" },
       { cle: "curiosites", afficher: true, libelle: "CURIOSITES" },
+      { cle: "talents", afficher: true, libelle: "TALENTS" },
       { cle: "espace-professionnel", afficher: true, libelle: "ADHÉSION" },
     ],
     nom: { police: "jost", taille: 29, graisse: 500, espacement: 21, decalage: 100 },

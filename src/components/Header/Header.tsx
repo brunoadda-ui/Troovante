@@ -10,12 +10,15 @@ import SearchPill from "@/components/ui/SearchPill";
 import { useCompte } from "@/lib/compteClient";
 import { useFavoris } from "@/lib/favoris";
 import { LIEN_ADHESION, LIEN_MON_ESPACE } from "@/lib/liensVendeur";
+import { LIEN_TALENTS } from "@/lib/talents";
 import s from "./Header.module.css";
 import BoutonTheme from "./BoutonTheme";
 import MenuVendeur from "./MenuVendeur";
 
 export type EntreeMenu = {
   slug: string;
+  /** Page ouverte par « Voir tout » ; par défaut, celle de l'univers. */
+  href?: string;
   nom: string;
   titre: string;
   accroche: string;
@@ -53,7 +56,13 @@ type LienBarre = { cle: string; label: string; href: string; entree?: EntreeMenu
 /** Les liens à afficher, dans l'ordre réglé. Un univers absent des réglages s'ajoute à la fin. */
 function liensAffiches(menu: EntreeMenu[], reglage: ReglageBarre["liens"]): LienBarre[] {
   const ordre = [...reglage];
-  for (const m of menu) if (!ordre.some((l) => l.cle === m.slug)) ordre.push({ cle: m.slug, afficher: true });
+  for (const m of menu) {
+    if (ordre.some((l) => l.cle === m.slug)) continue;
+    // « Talents », ajouté après coup, se place juste avant « Adhésion ».
+    const adhesion = ordre.findIndex((l) => l.cle === "espace-professionnel");
+    if (m.slug === LIEN_TALENTS && adhesion !== -1) ordre.splice(adhesion, 0, { cle: m.slug, afficher: true });
+    else ordre.push({ cle: m.slug, afficher: true });
+  }
   if (!ordre.some((l) => l.cle === "espace-professionnel")) ordre.push({ cle: "espace-professionnel", afficher: true });
 
   return ordre.flatMap((lien): LienBarre[] => {
@@ -62,9 +71,12 @@ function liensAffiches(menu: EntreeMenu[], reglage: ReglageBarre["liens"]): Lien
       return [{ cle: lien.cle, label: lien.libelle || "Adhésion", href: LIEN_ADHESION }];
     }
     const entree = menu.find((m) => m.slug === lien.cle);
-    return entree ? [{ cle: entree.slug, label: lien.libelle || entree.nom, href: `/univers/${entree.slug}`, entree }] : [];
+    return entree ? [{ cle: entree.slug, label: lien.libelle || entree.nom, href: lienEntree(entree), entree }] : [];
   });
 }
+
+/** Page d'un univers, ou page propre d'une entrée comme « Talents ». */
+const lienEntree = (entree: EntreeMenu) => entree.href ?? `/univers/${entree.slug}`;
 
 const PLACEHOLDER_RECHERCHE = "Rechercher un objet, un style, une époque";
 
@@ -337,7 +349,7 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
                   {/* Sous les colonnes, comme les petits liens du modèle : l'accroche et « Voir tout ». */}
                   <div className={s.panelPied}>
                     <p className={s.promo}>{entree.accroche}</p>
-                    <Link href={`/univers/${entree.slug}`} className={s.voirTout} onClick={fermer}>
+                    <Link href={lienEntree(entree)} className={s.voirTout} onClick={fermer}>
                       {entree.voirTout}
                       <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
                     </Link>
@@ -348,7 +360,7 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
                 <div className={s.visuels}>
                   {(entree.photos.length > 0
                     ? entree.photos
-                    : [{ label: entree.titre, image: entree.image, href: `/univers/${entree.slug}` }]
+                    : [{ label: entree.titre, image: entree.image, href: lienEntree(entree) }]
                   ).map((photo) => {
                     const ratio = photo.image ? proportions[photo.image] : undefined;
                     const paysage = entree.slug === MENU_SERRE && ratio !== undefined && ratio > 1.05;

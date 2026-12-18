@@ -6,6 +6,7 @@ import ObjetCard from "@/components/ObjetCard/ObjetCard";
 import AvatarMarchand from "@/components/ui/AvatarMarchand";
 import { getBoutique, versCarte } from "@/lib/catalogue";
 import { compter } from "@/lib/format";
+import { resumeTalents } from "@/lib/talents";
 import s from "./boutique.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -28,6 +29,7 @@ export default async function PageBoutique({ params }: Props) {
   if (!boutique) notFound();
   const { marchand, objets } = boutique;
   const adresse = marchand.adresse || marchand.ville;
+  const talents = resumeTalents(marchand.talents);
 
   return (
     <div className={`container ${s.page}`}>
@@ -40,7 +42,10 @@ export default async function PageBoutique({ params }: Props) {
       <header className={s.entete}>
         <div className={s.identite}>
           <AvatarMarchand nom={marchand.nom} photo={marchand.photo} taille={72} />
-          <h1 className={s.titre}>{marchand.nom}</h1>
+          <div>
+            <h1 className={s.titre}>{marchand.nom}</h1>
+            {talents && <p className={s.talents}>{talents}</p>}
+          </div>
         </div>
         {adresse && (
           <p className={s.adresse}>

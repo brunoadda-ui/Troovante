@@ -38,15 +38,17 @@ type LigneMarchand = {
   adresse?: string | null;
   /** Absente tant que supabase/maj-2026-12-18-photo-profil.sql n'a pas été collé. */
   photo?: string | null;
+  /** Absente tant que supabase/maj-2026-12-18-talents.sql n'a pas été collé. */
+  talents?: string[] | null;
 };
 
 /** Colonne inconnue (mise à jour SQL pas encore passée). */
 const COLONNE_ABSENTE = new Set(["42703", "PGRST204"]);
 
-/** Les marchands, avec leur adresse et leur photo si ces colonnes existent déjà en base. */
+/** Les marchands, avec leur adresse, leur photo et leurs talents si ces colonnes existent déjà en base. */
 async function lireMarchands(base: ReturnType<typeof supabase>) {
   const colonnes = "id, slug, nom, ville, region, presentation, masque";
-  for (const enPlus of [", adresse, photo", ", adresse"]) {
+  for (const enPlus of [", adresse, photo, talents", ", adresse, photo", ", adresse"]) {
     const lecture = await base.from("marchands").select(`${colonnes}${enPlus}`);
     if (!lecture.error || !COLONNE_ABSENTE.has(lecture.error.code)) return lecture;
   }
@@ -132,6 +134,7 @@ async function lireSupabase(): Promise<{ univers: Univers[]; marchands: Marchand
       presentation: m.presentation ?? undefined,
       adresse: m.adresse ?? undefined,
       photo: m.photo ?? undefined,
+      talents: m.talents ?? [],
     })),
     objets: objetsVisibles.map((o) => ({
       id: o.id,
@@ -215,6 +218,21 @@ export async function getBoutique(slug: string): Promise<{ marchand: Marchand; o
   const marchand = catalogue.marchands.find((m) => m.slug === slug);
   if (!marchand) return undefined;
   return { marchand, objets: catalogue.objets.filter((o) => o.marchandId === marchand.id) };
+}
+
+export type Talent = { marchand: Marchand; /** Photos de ses deux objets les plus récents. */ photos: string[] };
+
+/** Les boutiques présentées comme talents, les plus récemment actives d'abord. */
+export async function getTalents(): Promise<Talent[]> {
+  const { marchands, objets } = await chargerCatalogue();
+  const talents = marchands
+    .filter((m) => (m.talents?.length ?? 0) > 0)
+    .map((marchand) => {
+      const siens = objets.filter((o) => o.marchandId === marchand.id && o.photos[0]);
+      return { marchand, photos: siens.slice(0, 2).map((o) => o.photos[0].src), recent: siens[0]?.publieLe ?? "" };
+    });
+  talents.sort((a, b) => b.recent.localeCompare(a.recent) || a.marchand.nom.localeCompare(b.marchand.nom, "fr"));
+  return talents.map(({ marchand, photos }) => ({ marchand, photos }));
 }
 
 /** Les objets correspondant à une liste de slugs, dans l'ordre demandé. */

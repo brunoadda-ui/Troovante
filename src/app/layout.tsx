@@ -3,12 +3,13 @@ import Footer from "@/components/Footer/Footer";
 import type { CSSProperties } from "react";
 import Header, { type EntreeMenu, type ReglageBarre } from "@/components/Header/Header";
 import { lienTelephone, photosMenu, site } from "@/data/site";
-import { getChiffres, getUnivers } from "@/lib/catalogue";
+import { getChiffres, getTalents, getUnivers } from "@/lib/catalogue";
 import { urlOption } from "@/lib/filtres";
 import { compter, formatNombre } from "@/lib/format";
 import { CLASSES_POLICES } from "@/lib/polices";
 import { police } from "@/lib/reglages/css";
 import { lireReglages } from "@/lib/reglages/fichier";
+import { LIEN_PAGE_TALENTS, LIEN_TALENTS, TALENTS, lienTalent } from "@/lib/talents";
 import { SCRIPT_THEME } from "@/lib/theme";
 import "./globals.css";
 
@@ -33,9 +34,9 @@ const LIENS_PAR_COLONNE = 20;
 
 /** Chaque lien du menu ouvre l'univers avec le filtre correspondant déjà coché. */
 async function construireMenu(): Promise<EntreeMenu[]> {
-  const [univers, chiffres] = await Promise.all([getUnivers(), getChiffres()]);
+  const [univers, chiffres, talents] = await Promise.all([getUnivers(), getChiffres(), getTalents()]);
 
-  return univers.map((u) => {
+  const entrees = univers.map((u): EntreeMenu => {
     const nombre = chiffres.parUnivers[u.slug] ?? 0;
     return {
       slug: u.slug,
@@ -60,6 +61,25 @@ async function construireMenu(): Promise<EntreeMenu[]> {
       })),
     };
   });
+
+  // « Talents » : les artistes, créateurs et artisans d'art, une colonne par catégorie.
+  entrees.push({
+    slug: LIEN_TALENTS,
+    href: LIEN_PAGE_TALENTS,
+    nom: "Talents",
+    titre: "Talents",
+    accroche: "Artistes, créateurs et artisans d’art",
+    nombreObjets: compter(talents.length, "talent", "talents"),
+    voirTout: talents.length > 1 ? `Voir les ${formatNombre(talents.length)} talents` : "Voir les talents",
+    image: "/images/univers/createurs.webp",
+    photos: [],
+    colonnes: TALENTS.map((c) => ({
+      label: c.nom,
+      liens: c.sous.map((sous) => ({ label: sous.nom, href: lienTalent(c.slug, sous.slug) })),
+    })),
+  });
+
+  return entrees;
 }
 
 /** Les réglages de la barre de navigation, traduits pour l'en-tête. */

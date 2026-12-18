@@ -3,6 +3,7 @@ import { site } from "@/data/site";
 import { exigerVendeur } from "@/lib/authVendeur";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { mouvementsTickets, nomPublic, prenomEtNom, soldeTickets } from "@/lib/vendeurs";
+import ChoixTalents from "./ChoixTalents";
 import FormulaireCoordonnees from "./FormulaireCoordonnees";
 import PhotoProfil from "./PhotoProfil";
 import s from "./reglages.module.css";
@@ -11,12 +12,12 @@ export const metadata: Metadata = { title: "Administration" };
 
 const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" });
 
-/** Adresse et photo publiques de la boutique (vides tant que les mises à jour SQL ne sont pas passées). */
-async function boutiquePublique(marchandId?: string): Promise<{ adresse?: string; photo?: string }> {
-  if (!marchandId) return {};
+/** Adresse, photo et talents publics de la boutique (vides tant que les mises à jour SQL ne sont pas passées). */
+async function boutiquePublique(marchandId?: string): Promise<{ adresse?: string; photo?: string; talents: string[] }> {
+  if (!marchandId) return { talents: [] };
   const { data } = await supabaseAdmin().from("marchands").select("*").eq("id", marchandId).maybeSingle();
-  const ligne = data as { adresse?: string | null; photo?: string | null } | null;
-  return { adresse: ligne?.adresse ?? undefined, photo: ligne?.photo ?? undefined };
+  const ligne = data as { adresse?: string | null; photo?: string | null; talents?: string[] | null } | null;
+  return { adresse: ligne?.adresse ?? undefined, photo: ligne?.photo ?? undefined, talents: ligne?.talents ?? [] };
 }
 
 const MOTIFS = { offert: "Ajout par TROOVANTE", publication: "Mise en ligne", correction: "Correction" } as const;
@@ -98,6 +99,15 @@ export default async function PageReglagesVendeur() {
             </>
           )}
         </section>
+
+        {vendeur.marchandId && (
+          <section className={`${s.carte} ${s.carteLarge}`} aria-labelledby="titre-talents">
+            <h2 id="titre-talents" className={s.sousTitre}>
+              Talents
+            </h2>
+            <ChoixTalents talents={boutique.talents} />
+          </section>
+        )}
       </div>
     </div>
   );

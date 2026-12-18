@@ -99,3 +99,10 @@
   align-items: center;
   gap: var(--space-md);
 }
+
+/* Spécialités du menu Talents, sous le nom : « Artisan d’art · Céramique ». */
+.talents {
+  margin: 4px 0 0;
+  font: var(--type-caption-md);
+  color: var(--charcoal);
+}

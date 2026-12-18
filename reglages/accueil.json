@@ -196,6 +196,11 @@
         "libelle": "Curiosités"
       },
       {
+        "cle": "talents",
+        "afficher": true,
+        "libelle": "Talents"
+      },
+      {
         "cle": "espace-professionnel",
         "afficher": true,
         "libelle": "Adhésion"
