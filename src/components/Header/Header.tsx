@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { ArrowRight, ChevronDown, Heart, Menu, Search, User, X } from "lucide-react";
 import IconButton from "@/components/ui/IconButton";
 import Photo from "@/components/ui/Photo";
@@ -129,8 +129,33 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
     setOuvert(null);
     setTiroir(false);
   };
+  // Ouverture au survol (souris seulement) : le menu se déroule au passage du pointeur
+  // et se replie peu après que le pointeur a quitté la barre et son menu.
+  const minuterieFermeture = useRef<number | undefined>(undefined);
+  const ouvertAuSurvolLe = useRef(0);
+  const annulerFermeture = () => window.clearTimeout(minuterieFermeture.current);
+  const survoler = (cle: string | null, evenement: ReactPointerEvent<HTMLElement>) => {
+    if (evenement.pointerType !== "mouse" || tiroir) return;
+    annulerFermeture();
+    if (cle === null) {
+      setOuvert(null);
+      return;
+    }
+    if (ouvert !== cle) ouvertAuSurvolLe.current = evenement.timeStamp;
+    setAffiche(cle);
+    setOuvert(cle);
+  };
+  const quitter = (evenement: ReactPointerEvent<HTMLElement>) => {
+    if (evenement.pointerType !== "mouse" || tiroir) return;
+    annulerFermeture();
+    minuterieFermeture.current = window.setTimeout(() => setOuvert(null), 250);
+  };
+  useEffect(() => () => window.clearTimeout(minuterieFermeture.current), []);
+
   /** Un clic sur un univers ouvre son menu ; un second clic le referme. */
-  const basculer = (cle: string) => {
+  const basculer = (cle: string, instant = Infinity) => {
+    // Le clic qui suit de près l'ouverture au survol ne doit pas refermer le menu aussitôt.
+    if (ouvert === cle && instant - ouvertAuSurvolLe.current < 600) return;
     setAffiche(cle);
     setOuvert((actuel) => (actuel === cle ? null : cle));
   };
@@ -209,7 +234,7 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
         .join(" ")}
       style={barre.style}
     >
-      <div ref={carteRef} className={s.carte}>
+      <div ref={carteRef} className={s.carte} onPointerEnter={(e) => e.pointerType === "mouse" && annulerFermeture()} onPointerLeave={quitter}>
         {/* ---------- La barre ---------- */}
         <div className={s.bar}>
           <Link href="/" className={s.logo} onClick={toutFermer} aria-label="TROOVANTE — accueil">
@@ -227,7 +252,8 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
                   aria-expanded={ouvert === lien.cle}
                   aria-controls="grand-menu"
                   aria-current={chemin.startsWith(lien.href) ? "page" : undefined}
-                  onClick={() => basculer(lien.cle)}
+                  onPointerEnter={(e) => survoler(lien.cle, e)}
+                  onClick={(e) => basculer(lien.cle, e.timeStamp)}
                 >
                   {lien.label}
                   <ChevronDown size={14} strokeWidth={1.75} className={s.chevron} aria-hidden="true" />
@@ -237,6 +263,7 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
                   key={lien.cle}
                   href={lien.href}
                   className={s.navLink}
+                  onPointerEnter={(e) => survoler(null, e)}
                   onClick={fermer}
                   aria-current={chemin.startsWith(lien.href) ? "page" : undefined}
                 >
