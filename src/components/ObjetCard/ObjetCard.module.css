@@ -31,6 +31,17 @@
   filter: none;
 }
 
+/* Vignettes des listes (accueil, résultats, univers, favoris) : en mode clair, le cadre
+   blanc se confond avec le fond blanc des photos, donc toutes paraissent de même taille.
+   En mode sombre on garde ce cadre blanc, sans assombrir la photo, pour le même rendu. */
+:global(:root[data-theme="sombre"]) .media > div {
+  background: #ffffff;
+}
+
+:global(:root[data-theme="sombre"]) .media img {
+  filter: none;
+}
+
 .badge {
   position: absolute;
   top: var(--space-sm);
