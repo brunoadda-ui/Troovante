@@ -103,11 +103,16 @@
   outline-offset: 2px;
 }
 
-/* Vignette aux proportions de sa photo : l'objet la remplit entièrement, sans bande ni recadrage. */
+/* Toutes les vignettes ont la même forme (3 × 4, celle des photos prises au téléphone).
+   Une photo d'un autre format, comme un détourage plus large que haut, y est montrée
+   entière et centrée sur fond blanc, sans être coupée. */
 .carte .vignettePhoto {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  background: #ffffff;
 }
 
 /* ---------- Grande photo ---------- */
@@ -216,13 +221,13 @@
     overflow-y: hidden;
   }
 
-  /* Sur téléphone, toutes les vignettes ont la même hauteur ; leur largeur suit la photo. */
+  /* Sur téléphone, les vignettes gardent la même forme, en plus petit. */
   .vignette {
     width: auto;
   }
 
   .carte .vignettePhoto {
-    width: auto;
+    width: 60px;
     height: 80px;
   }
 }
