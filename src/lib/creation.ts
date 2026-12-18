@@ -1,5 +1,4 @@
 import { CLES_TALENTS, TALENTS, cleTalent } from "./talents";
-import type { GroupeFiltres } from "./types";
 
 /**
  * Les pièces des créateurs ne figurent dans aucun menu d'objets : on les trouve
@@ -7,12 +6,6 @@ import type { GroupeFiltres } from "./types";
  * La base exige une catégorie : elles sont rangées dans celle-ci, masquée du menu.
  */
 export const UNIVERS_CREATIONS = "createurs";
-
-/** Les styles proposés aux créateurs : ceux de toutes les catégories du site, sans doublon. */
-export function stylesCreation(univers: { filtres: GroupeFiltres[] }[]): string[] {
-  const styles = univers.flatMap((u) => u.filtres.filter((g) => g.cle === "style").flatMap((g) => g.options));
-  return [...new Set(styles)].filter((style) => style !== "Autre").sort((a, b) => a.localeCompare(b, "fr"));
-}
 
 /** « artisan-d-art/ceramique » → la catégorie Artisan d'art et sa spécialité Céramique. */
 export function trouverSpecialite(cle: string) {

@@ -15,7 +15,6 @@ import {
   UNIVERS_CREATIONS,
   anneeValable,
   controlerCreation,
-  stylesCreation,
   texteExemplaires,
   versAttributs,
 } from "@/lib/creation";
@@ -162,8 +161,7 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
   if (!prix) return refus("Indiquez le prix de vente souhaité, en euros.");
   if (formulaire.get("droit_de_vendre") !== "on") return refus("Confirmez que vous avez le droit de vendre cet objet.");
 
-  const tousUnivers = await getUnivers();
-  const univers = tousUnivers.find((u) => u.slug === universSlug);
+  const univers = (await getUnivers()).find((u) => u.slug === universSlug);
   if (!univers) return refus("Choisissez la catégorie de l’objet.");
 
   // Un choix par déroulant. « Autre », ou une valeur retirée de la liste entre-temps, n'est pas gardé.
@@ -184,10 +182,8 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
     if (precisions.includes(precision)) attributs[cleSous(groupe.cle)] = [precision];
   }
 
-  // Créateurs : spécialité Talents, style facultatif, technique et nombre d'exemplaires.
+  // Créateurs : spécialité Talents, technique et nombre d'exemplaires.
   if (createur) {
-    const style = champ(formulaire, "style", 80);
-    if (stylesCreation(tousUnivers).includes(style)) attributs.style = [style];
     const tirage = champ(formulaire, "tirage", 20);
     const exemplaires = texteExemplaires(tirage, lireEntier(champ(formulaire, "nombre", 10)));
     if (tirage === "serie" && !exemplaires) return refus("Indiquez le nombre d’exemplaires de la série (2 au minimum).");

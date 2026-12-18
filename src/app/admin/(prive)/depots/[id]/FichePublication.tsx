@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import f from "@/components/ui/form.module.css";
-import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, UNIVERS_CREATIONS, lireCreation, stylesCreation } from "@/lib/creation";
+import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, UNIVERS_CREATIONS, lireCreation } from "@/lib/creation";
 import { listesDeClassement } from "@/lib/depot";
 import { cleSous } from "@/lib/filtres";
 import { TALENTS, cleTalent } from "@/lib/talents";
@@ -100,20 +100,7 @@ export default function FichePublication({ depotId, initiale, univers, photos, v
 
       <div className={s.row2}>
         {horsMenus ? (
-          <label className={f.field}>
-            <span>
-              Style <span className={f.optional}>(facultatif)</span>
-            </span>
-            <input type="hidden" name="univers" value={UNIVERS_CREATIONS} />
-            <select name="style" defaultValue={initiale.attributs.style?.[0] ?? ""}>
-              <option value="">Non précisé</option>
-              {stylesCreation(univers).map((style) => (
-                <option key={style} value={style}>
-                  {style}
-                </option>
-              ))}
-            </select>
-          </label>
+          <input type="hidden" name="univers" value={UNIVERS_CREATIONS} />
         ) : (
         <label className={f.field}>
           Catégorie

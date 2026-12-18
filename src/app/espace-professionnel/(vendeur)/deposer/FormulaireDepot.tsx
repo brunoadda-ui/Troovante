@@ -55,13 +55,11 @@ type Props = {
   illimite?: boolean;
   /** Formulaire des créateurs : spécialité Talents à la place de la catégorie du site, année, technique, exemplaires. */
   createur?: boolean;
-  /** Styles proposés aux créateurs. */
-  styles?: string[];
   /** Spécialité du créateur (« artisan-d-art/ceramique »), choisie d'office. */
   specialite?: string;
 };
 
-export default function FormulaireDepot({ univers, illimite = false, createur = false, styles = [], specialite = "" }: Props) {
+export default function FormulaireDepot({ univers, illimite = false, createur = false, specialite = "" }: Props) {
   const [categorieTalent, setCategorieTalent] = useState(specialite.split("/")[0]);
   const [tirage, setTirage] = useState("");
   const [universSlug, setUniversSlug] = useState("");
@@ -219,7 +217,6 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
     };
     const valeurs: Record<string, string> = {};
     if (createur) {
-      valeurs.style = valeur("style");
       valeurs.discipline = trouverSpecialite(valeur("specialite"))?.sous.nom ?? "";
     }
     for (const groupe of listes) {
@@ -397,7 +394,8 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
           )}
 
           <FieldRow>
-            <Field>
+            {/* Chez les créateurs, le nom est seul sur sa ligne. */}
+            <Field style={createur ? { gridColumn: "1 / -1" } : undefined}>
               <FieldLabel htmlFor="depot-titre">{createur ? "Nom de la création" : "Nom de l’objet"}</FieldLabel>
               <Input
                 id="depot-titre"
@@ -407,21 +405,7 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
                 placeholder={createur ? "Vase en grès émaillé bleu" : "Commode en noyer à façade galbée"}
               />
             </Field>
-            {createur ? (
-              <Field>
-                <FieldLabel htmlFor="depot-style" optionnel>
-                  Style
-                </FieldLabel>
-                <Select id="depot-style" name="style" defaultValue="">
-                  <option value="">Non précisé</option>
-                  {styles.map((style) => (
-                    <option key={style} value={style}>
-                      {style}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            ) : (
+            {!createur && (
             <Field>
               <FieldLabel htmlFor="depot-univers">Catégorie</FieldLabel>
               <Select
@@ -611,7 +595,7 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
             <p className={s.descriptionAide}>
               {propositions > 0
                 ? "Texte à personnaliser : ajoutez ce qui rend votre objet unique (matière, histoire, détails, marques)."
-                : `Le bouton propose un premier texte d’après ${createur ? "la spécialité, le style et l’année" : "la catégorie, le style et l’époque"} : choisissez-les d’abord, puis personnalisez-le.`}
+                : `Le bouton propose un premier texte d’après ${createur ? "la spécialité et l’année" : "la catégorie, le style et l’époque"} : choisissez-les d’abord, puis personnalisez-le.`}
             </p>
           </Field>
         </FormSection>
