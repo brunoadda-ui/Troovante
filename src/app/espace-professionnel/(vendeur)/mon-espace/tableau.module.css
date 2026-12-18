@@ -1,4 +1,36 @@
-/* Tableau des objets du vendeur (page « Mon espace »). */
+/* Tableau des objets du vendeur (page « Mon espace »). Toute la page en Inter. */
+
+.page {
+  font-family: var(--font-body);
+}
+
+.page button,
+.page a {
+  font-family: var(--font-body);
+}
+
+/* Titre à gauche, bouton « Déposer un objet » à droite. */
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.titre {
+  margin: 0;
+  font: var(--weight-medium) clamp(32px, 3vw, 46px) / 1.1 var(--font-body);
+  letter-spacing: -0.02em;
+}
+
+/* Tableau sans objet : une ligne d'explication. */
+.tableau td.vide {
+  padding: var(--space-xl) var(--space-lg);
+  font: var(--type-body-md);
+  color: var(--mute);
+  text-align: center;
+}
 
 /* Le cadre défile de côté sur téléphone, le tableau garde toutes ses colonnes. */
 .cadre {

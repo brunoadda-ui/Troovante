@@ -48,6 +48,13 @@ export default function TableauObjets({ lignes, legende = "Vos objets" }: Props)
           </tr>
         </thead>
         <tbody>
+          {lignes.length === 0 && (
+            <tr>
+              <td colSpan={5} className={s.vide}>
+                Vous n’avez encore déposé aucun objet.
+              </td>
+            </tr>
+          )}
           {lignes.map((ligne) => (
             <tr key={ligne.cle} className={ligne.href ? s.ligneLien : undefined}>
               <td>

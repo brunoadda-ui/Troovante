@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { exigerVendeur } from "@/lib/authVendeur";
 import { liensPhotosPrivees, listerDepotsDuVendeur } from "@/lib/depots";
 import { ETIQUETTES_OBJET, listerObjetsDuVendeur } from "@/lib/espaceVendeur";
+import Button from "@/components/ui/Button";
 import { formatPrix } from "@/lib/format";
+import { LIEN_DEPOT_VENDEUR } from "@/lib/liensVendeur";
 import s from "../../vendeur.module.css";
 import TableauObjets, { type LigneObjet } from "./TableauObjets";
+import t from "./tableau.module.css";
 
 export const metadata: Metadata = { title: "Mon espace vendeur" };
 
@@ -52,19 +55,15 @@ export default async function PageMonEspace() {
   ];
 
   return (
-    <div className={`container ${s.page}`}>
+    <div className={`container ${s.page} ${t.page}`}>
       <section className={s.section} aria-labelledby="titre-objets">
-        <h1 id="titre-objets" className={s.title}>
-          Vos objets
-        </h1>
-        {objets.length === 0 && enAttente.length === 0 && refuses.length === 0 ? (
-          <p className={s.lead}>
-            Vous n’avez encore déposé aucun objet. Pour commencer, choisissez « Déposer un objet » dans le menu à vos
-            initiales, en haut à droite.
-          </p>
-        ) : (
-          <TableauObjets lignes={lignes} />
-        )}
+        <div className={t.entete}>
+          <h1 id="titre-objets" className={t.titre}>
+            Vos objets
+          </h1>
+          <Button href={LIEN_DEPOT_VENDEUR}>Déposer un objet</Button>
+        </div>
+        <TableauObjets lignes={lignes} />
       </section>
     </div>
   );
