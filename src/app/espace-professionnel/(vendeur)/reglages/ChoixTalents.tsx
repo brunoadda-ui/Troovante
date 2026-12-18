@@ -55,7 +55,7 @@ export default function ChoixTalents({ talents }: { talents: string[] }) {
               })}
             </fieldset>
           ))}
-          <p className={s.aide}>Cochez une ou plusieurs spécialités : vous apparaîtrez dans chacune.</p>
+          <p className={s.aide}>Cochez une ou plusieurs spécialités : vous apparaîtrez dans chacune. Celles de vos créations en vente s’ajoutent d’elles-mêmes.</p>
         </div>
       )}
 

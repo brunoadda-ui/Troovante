@@ -188,6 +188,6 @@ export async function modifierTalents(_precedent: EtatCoordonnees, formulaire: F
   revalidatePath(LIEN_REGLAGES_VENDEUR);
   return {
     statut: "ok",
-    message: actif ? "C’est enregistré : votre boutique apparaît dans le menu Talents." : "C’est enregistré : votre boutique ne figure plus dans le menu Talents.",
+    message: actif ? "C’est enregistré : votre boutique apparaît dans le menu Talents." : "C’est enregistré. Vos créations en vente restent présentées dans le menu Talents, sous leur spécialité.",
   };
 }

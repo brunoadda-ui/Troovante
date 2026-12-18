@@ -135,7 +135,7 @@ export default async function PageTalents({ params }: Props) {
           <h2 className={s.nombre}>{compter(talents.length, "talent", "talents")}</h2>
           <div className={s.grille}>
             {talents.map((talent) => (
-              <CarteTalent key={talent.marchand.id} talent={talent} categorie={categorie?.slug} />
+              <CarteTalent key={talent.marchand.id} talent={talent} categorie={categorie?.slug} sous={sous?.slug} />
             ))}
           </div>
         </>
@@ -146,7 +146,21 @@ export default async function PageTalents({ params }: Props) {
   );
 }
 
-function CarteTalent({ talent: { marchand, photos }, categorie }: { talent: Talent; categorie?: string }) {
+function CarteTalent({
+  talent: { marchand, creations },
+  categorie,
+  sous,
+}: {
+  talent: Talent;
+  categorie?: string;
+  sous?: string;
+}) {
+  // Deux photos : d'abord les créations de la catégorie ou de la spécialité affichée, puis les plus récentes.
+  const debut = categorie ? `${categorie}/${sous ?? ""}` : "";
+  const deLaPage = (c: Talent["creations"][number]) => Boolean(c.specialite?.startsWith(debut));
+  const photos = [...creations.filter(deLaPage), ...creations.filter((c) => !deLaPage(c))]
+    .slice(0, 2)
+    .map((c) => c.photo);
   // Sur une page de catégorie, le métier affiché est celui de cette catégorie.
   const metier = metiers(marchand.talents, categorie).join(" · ");
   return (

@@ -167,7 +167,21 @@ export const chargerCatalogue = cache(async (): Promise<Catalogue> => {
   };
 
   const universParSlug = new Map(source.univers.map((u) => [u.slug, u]));
-  const marchandParId = new Map(source.marchands.map((m) => [m.id, m]));
+
+  // Publier une création suffit pour figurer dans le menu Talents : sa spécialité
+  // s'ajoute à celles que la boutique a cochées dans ses réglages.
+  const specialites = new Map<string, string[]>();
+  for (const objet of source.objets) {
+    const cle = lireCreation(objet.attributs)?.specialite;
+    if (cle && objet.marchandId && trouverSpecialite(cle)) {
+      specialites.set(objet.marchandId, [...(specialites.get(objet.marchandId) ?? []), cle]);
+    }
+  }
+  const marchands = source.marchands.map((m) => ({
+    ...m,
+    talents: [...new Set([...(m.talents ?? []), ...(specialites.get(m.id) ?? [])])],
+  }));
+  const marchandParId = new Map(marchands.map((m) => [m.id, m]));
 
   const objets: ObjetComplet[] = [];
   for (const objet of source.objets) {
@@ -178,7 +192,7 @@ export const chargerCatalogue = cache(async (): Promise<Catalogue> => {
   // Du plus récent au plus ancien : c'est l'ordre par défaut de toutes les listes.
   objets.sort((a, b) => b.publieLe.localeCompare(a.publieLe));
 
-  return { univers: source.univers, marchands: source.marchands, objets };
+  return { univers: source.univers, marchands, objets };
 });
 
 export async function getUnivers(): Promise<Univers[]> {
@@ -221,7 +235,11 @@ export async function getBoutique(slug: string): Promise<{ marchand: Marchand; o
   return { marchand, objets: catalogue.objets.filter((o) => o.marchandId === marchand.id) };
 }
 
-export type Talent = { marchand: Marchand; /** Photos de ses deux objets les plus récents. */ photos: string[] };
+export type Talent = {
+  marchand: Marchand;
+  /** Ses objets en vente, du plus récent au plus ancien ; la spécialité n'est connue que pour les créations. */
+  creations: { photo: string; specialite?: string }[];
+};
 
 /** Les boutiques présentées comme talents, les plus récemment actives d'abord. */
 export async function getTalents(): Promise<Talent[]> {
@@ -230,10 +248,14 @@ export async function getTalents(): Promise<Talent[]> {
     .filter((m) => (m.talents?.length ?? 0) > 0)
     .map((marchand) => {
       const siens = objets.filter((o) => o.marchandId === marchand.id && o.photos[0]);
-      return { marchand, photos: siens.slice(0, 2).map((o) => o.photos[0].src), recent: siens[0]?.publieLe ?? "" };
+      const creations = siens.map((o) => ({
+        photo: o.photos[0].src,
+        specialite: lireCreation(o.attributs)?.specialite,
+      }));
+      return { marchand, creations, recent: siens[0]?.publieLe ?? "" };
     });
   talents.sort((a, b) => b.recent.localeCompare(a.recent) || a.marchand.nom.localeCompare(b.marchand.nom, "fr"));
-  return talents.map(({ marchand, photos }) => ({ marchand, photos }));
+  return talents.map(({ marchand, creations }) => ({ marchand, creations }));
 }
 
 /** Les objets correspondant à une liste de slugs, dans l'ordre demandé. */
