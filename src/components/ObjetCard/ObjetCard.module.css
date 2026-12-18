@@ -25,6 +25,12 @@
   transform: scale(0.86);
 }
 
+/* En mode sombre, le site assombrit les photos (globals.css) : ici on le retire,
+   sinon leur fond blanc devient gris dans le cadre blanc. */
+:global(:root[data-theme="sombre"]) .media .tuile img {
+  filter: none;
+}
+
 .badge {
   position: absolute;
   top: var(--space-sm);
