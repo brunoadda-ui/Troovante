@@ -126,9 +126,7 @@ const TECHNIQUES: Record<string, string> = {
   Sculpture: "une sculpture",
   Photographie: "une photographie",
   "Estampe et gravure": "une estampe",
-  "Art numérique": "une œuvre numérique",
   "Techniques mixtes et collage": "une œuvre en technique mixte",
-  "Arts textiles et céramique": "une pièce d’art textile ou céramique",
   "Installation et vidéo": "une installation",
 };
 
