@@ -14,24 +14,15 @@
   position: relative;
 }
 
-/* Vignette : cadre gris clair identique pour toutes les cartes. Le fond blanc des
-   photos se fond dans le gris (multiply) et l'objet garde une marge autour. */
+/* Vignette : cadre blanc identique pour toutes les cartes, souligné d'un filet fin
+   pour rester visible sur la page blanche ; l'objet garde une marge autour. */
 .media .tuile {
-  background: var(--soft-cloud);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--hairline-soft);
 }
 
 .media .tuile img {
   transform: scale(0.86);
-  mix-blend-mode: multiply;
-}
-
-/* En mode sombre, les photos gardent leur fond blanc : le cadre reste blanc. */
-:global(:root[data-theme="sombre"]) .media .tuile {
-  background: #ffffff;
-}
-
-:global(:root[data-theme="sombre"]) .media .tuile img {
-  mix-blend-mode: normal;
 }
 
 .badge {
