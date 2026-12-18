@@ -5,6 +5,7 @@ import Button from "@/components/ui/Button";
 import FilterChip from "@/components/ui/FilterChip";
 import SearchPill from "@/components/ui/SearchPill";
 import { getObjets, getUnivers, versCarte } from "@/lib/catalogue";
+import { UNIVERS_CREATIONS } from "@/lib/creation";
 import { OBJETS_PAR_PAGE, lireEtat, rechercher, trier, urlListe, type ParametresPage } from "@/lib/filtres";
 import { formatNombre } from "@/lib/format";
 import s from "./recherche.module.css";
@@ -81,7 +82,7 @@ export default async function PageRecherche({ searchParams }: Props) {
               : "Saisissez un mot ci-dessus, ou parcourez un univers :"}
           </p>
           <div className={s.chips}>
-            {(await getUnivers()).map((u) => (
+            {(await getUnivers()).filter((u) => u.slug !== UNIVERS_CREATIONS).map((u) => (
               <FilterChip key={u.slug} href={`/univers/${u.slug}`}>
                 {u.nom}
               </FilterChip>

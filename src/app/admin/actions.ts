@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ADMINS, LIEN_CONNEXION, clientSession, connexionConfiguree, exigerAdmin } from "@/lib/auth";
 import { getUnivers } from "@/lib/catalogue";
-import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, controlerCreation, lireCreation, versAttributs } from "@/lib/creation";
+import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, UNIVERS_CREATIONS, controlerCreation, lireCreation, stylesCreation, versAttributs } from "@/lib/creation";
 import { STOCKAGE_DEPOTS, STOCKAGE_PHOTOS, estMarqueeIA } from "@/lib/depot";
 import { lireDepot } from "@/lib/depots";
 import { cleSous, lireEntier } from "@/lib/filtres";
@@ -111,7 +111,8 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
   if (!prix) return erreur("Indiquez le prix affiché, en euros.");
   if (!marchandNom) return erreur("Indiquez le nom public du marchand ou du créateur.");
 
-  const univers = (await getUnivers()).find((u) => u.slug === universSlug);
+  const tousUnivers = await getUnivers();
+  const univers = tousUnivers.find((u) => u.slug === universSlug);
   if (!univers) return erreur("Choisissez la catégorie de l’objet.");
 
   // Caractéristiques cochées : on ne garde que celles qui existent dans l'univers choisi.
@@ -142,6 +143,8 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
     };
     const manque = controlerCreation(creation);
     if (manque) return erreur(manque);
+    const style = champ(formulaire, "style", 80);
+    if (universSlug === UNIVERS_CREATIONS && stylesCreation(tousUnivers).includes(style)) attributs.style = [style];
     Object.assign(attributs, versAttributs(creation));
   }
 

@@ -8,10 +8,11 @@ import AvatarMarchand from "@/components/ui/AvatarMarchand";
 import DisclosureRow from "@/components/ui/DisclosureRow";
 import { site } from "@/data/site";
 import { getDuMemeMarchand, getObjetParSlug, versCarte } from "@/lib/catalogue";
-import { lireCreation } from "@/lib/creation";
+import { UNIVERS_CREATIONS, lireCreation, trouverSpecialite } from "@/lib/creation";
 import { cleSous, urlListe, urlOption, valeurSous } from "@/lib/filtres";
 import { formatPrix } from "@/lib/format";
 import { lienBoutique } from "@/lib/liensVendeur";
+import { lienTalent } from "@/lib/talents";
 import GalerieProduit from "@/components/ui/GalerieProduit";
 import s from "./objet.module.css";
 
@@ -46,6 +47,8 @@ export default async function PageObjet({ params }: Props) {
 
   // Pièce déposée par un créateur : technique et nombre d'exemplaires.
   const creation = lireCreation(objet.attributs);
+  // Hors des menus d'objets, le fil d'Ariane passe par le menu Talents.
+  const talent = objet.universSlug === UNIVERS_CREATIONS && creation ? trouverSpecialite(creation.specialite) : undefined;
 
   const provenance = [
     objet.origine,
@@ -69,9 +72,25 @@ export default async function PageObjet({ params }: Props) {
       <nav className={`container ${s.breadcrumb}`} aria-label="Fil d’Ariane">
         <Link href="/">Accueil</Link>
         <span> / </span>
-        <Link href={`/univers/${objet.univers.slug}`} className={s.breadcrumbStep}>
-          {objet.univers.nom}
-        </Link>
+        {talent ? (
+          <>
+            <Link href={lienTalent()} className={s.breadcrumbStep}>
+              Talents
+            </Link>
+            <span> / </span>
+            <Link href={lienTalent(talent.categorie.slug)} className={s.breadcrumbStep}>
+              {talent.categorie.pluriel}
+            </Link>
+            <span> / </span>
+            <Link href={lienTalent(talent.categorie.slug, talent.sous.slug)} className={s.breadcrumbStep}>
+              {talent.sous.nom}
+            </Link>
+          </>
+        ) : (
+          <Link href={`/univers/${objet.univers.slug}`} className={s.breadcrumbStep}>
+            {objet.univers.nom}
+          </Link>
+        )}
         <span> / </span>
         {groupe && categorie && (
           <>
@@ -105,7 +124,13 @@ export default async function PageObjet({ params }: Props) {
             photos={objet.photos}
             nom={objet.nom}
             slug={objet.slug}
-            retour={`/univers/${objet.univers.slug}`}
+            retour={
+              talent
+                ? objet.marchand
+                  ? lienBoutique(objet.marchand.slug)
+                  : lienTalent(talent.categorie.slug, talent.sous.slug)
+                : `/univers/${objet.univers.slug}`
+            }
           />
         </div>
 
@@ -158,7 +183,7 @@ export default async function PageObjet({ params }: Props) {
 
       {duMemeMarchand.length > 0 ? (
         <section className={`container ${s.related}`}>
-          <h2 className={s.h2}>Du même marchand</h2>
+          <h2 className={s.h2}>{talent ? "Du même créateur" : "Du même marchand"}</h2>
           <div className={s.relatedGrid}>
             {duMemeMarchand.slice(0, 4).map((autre) => (
               <ObjetCard

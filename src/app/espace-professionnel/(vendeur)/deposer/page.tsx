@@ -5,6 +5,7 @@ import CompteurTickets from "@/components/ui/CompteurTickets";
 import { site } from "@/data/site";
 import { LIEN_ESPACE_VENDEUR, exigerVendeur } from "@/lib/authVendeur";
 import { getUnivers } from "@/lib/catalogue";
+import { stylesCreation } from "@/lib/creation";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { soldeTickets } from "@/lib/vendeurs";
 import FormulaireDepot from "./FormulaireDepot";
@@ -60,6 +61,7 @@ export default async function PageDeposer() {
             univers={univers}
             illimite={solde.illimite}
             createur={createur}
+            styles={createur ? stylesCreation(univers) : []}
             specialite={specialites[0]}
           />
         ) : (

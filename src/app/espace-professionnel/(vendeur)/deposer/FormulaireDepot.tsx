@@ -14,7 +14,7 @@ import {
   TAILLE_PHOTO_MAX,
   listesDeClassement,
 } from "@/lib/depot";
-import { TECHNIQUE_MAX, TIRAGES } from "@/lib/creation";
+import { TECHNIQUE_MAX, TIRAGES, UNIVERS_CREATIONS, trouverSpecialite } from "@/lib/creation";
 import { proposerDescriptionModele } from "@/lib/descriptionModele";
 import { cleSous } from "@/lib/filtres";
 import { supabase } from "@/lib/supabase";
@@ -53,13 +53,15 @@ type Props = {
   univers: { slug: string; nom: string; filtres: GroupeFiltres[] }[];
   /** Sans limite de tickets, la mention du ticket réservé est masquée. */
   illimite?: boolean;
-  /** Formulaire des créateurs : spécialité Talents, année, technique et nombre d'exemplaires. */
+  /** Formulaire des créateurs : spécialité Talents à la place de la catégorie du site, année, technique, exemplaires. */
   createur?: boolean;
+  /** Styles proposés aux créateurs. */
+  styles?: string[];
   /** Spécialité du créateur (« artisan-d-art/ceramique »), choisie d'office. */
   specialite?: string;
 };
 
-export default function FormulaireDepot({ univers, illimite = false, createur = false, specialite = "" }: Props) {
+export default function FormulaireDepot({ univers, illimite = false, createur = false, styles = [], specialite = "" }: Props) {
   const [categorieTalent, setCategorieTalent] = useState(specialite.split("/")[0]);
   const [tirage, setTirage] = useState("");
   const [universSlug, setUniversSlug] = useState("");
@@ -200,12 +202,14 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
   const enEnvoi = phase === "envoi";
   const choisi = univers.find((u) => u.slug === universSlug);
   const listes = choisi ? listesDeClassement(choisi.slug, choisi.filtres) : [];
+  // La proposition de texte s'appuie sur la catégorie du site, ou sur la catégorie Talents d'un créateur.
+  const peutProposer = createur ? Boolean(categorieTalent) : Boolean(choisi);
   const metier = TALENTS.find((t) => t.slug === categorieTalent);
 
   /** Propose une description, sans IA, d'après la catégorie, les listes choisies et l'époque. */
   const proposer = () => {
     const formulaire = formulaireRef.current;
-    if (!formulaire || !choisi) return;
+    if (!formulaire || !peutProposer) return;
     if (description.trim() && !window.confirm("Remplacer le texte actuel par une nouvelle proposition ?")) return;
 
     const saisie = new FormData(formulaire);
@@ -214,6 +218,10 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
       return brute === CHOIX_AUTRE ? "" : brute;
     };
     const valeurs: Record<string, string> = {};
+    if (createur) {
+      valeurs.style = valeur("style");
+      valeurs.discipline = trouverSpecialite(valeur("specialite"))?.sous.nom ?? "";
+    }
     for (const groupe of listes) {
       valeurs[groupe.cle] = valeur(`attribut:${groupe.cle}`);
       valeurs[cleSous(groupe.cle)] = valeur(`attribut:${cleSous(groupe.cle)}`);
@@ -221,7 +229,7 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
 
     setDescription(
       proposerDescriptionModele({
-        universSlug: choisi.slug,
+        universSlug: choisi?.slug ?? UNIVERS_CREATIONS,
         valeurs,
         clePrecision: cleSous("categories"),
         origine: valeur("origine"),
@@ -399,8 +407,23 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
                 placeholder={createur ? "Vase en grès émaillé bleu" : "Commode en noyer à façade galbée"}
               />
             </Field>
+            {createur ? (
+              <Field>
+                <FieldLabel htmlFor="depot-style" optionnel>
+                  Style
+                </FieldLabel>
+                <Select id="depot-style" name="style" defaultValue="">
+                  <option value="">Non précisé</option>
+                  {styles.map((style) => (
+                    <option key={style} value={style}>
+                      {style}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : (
             <Field>
-              <FieldLabel htmlFor="depot-univers">{createur ? "Catégorie du site" : "Catégorie"}</FieldLabel>
+              <FieldLabel htmlFor="depot-univers">Catégorie</FieldLabel>
               <Select
                 id="depot-univers"
                 name="univers"
@@ -421,9 +444,11 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
                 ))}
               </Select>
             </Field>
+            )}
           </FieldRow>
 
-          {/* Les listes de la catégorie choisie : celles du menu de l'accueil, la sous-catégorie en premier. */}
+          {/* Marchands : les listes de la catégorie choisie, celles du menu de l'accueil, la sous-catégorie en premier. */}
+          {!createur && (
           <FieldRow>
             {listes.length === 0 ? (
               <Field>
@@ -477,6 +502,7 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
               })
             )}
           </FieldRow>
+          )}
 
           <FieldRow>
             <Field>
@@ -565,8 +591,8 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
                 type="button"
                 className={s.proposer}
                 onClick={proposer}
-                disabled={!choisi || enEnvoi}
-                title={choisi ? undefined : "Choisissez d’abord la catégorie"}
+                disabled={!peutProposer || enEnvoi}
+                title={peutProposer ? undefined : "Choisissez d’abord la catégorie"}
               >
                 <Sparkles size={15} strokeWidth={1.75} aria-hidden="true" />
                 {propositions > 0 ? "Proposer une autre description" : "Proposer une description"}
@@ -585,7 +611,7 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
             <p className={s.descriptionAide}>
               {propositions > 0
                 ? "Texte à personnaliser : ajoutez ce qui rend votre objet unique (matière, histoire, détails, marques)."
-                : "Le bouton propose un premier texte d’après la catégorie, le style et l’époque : choisissez-les d’abord, puis personnalisez-le."}
+                : `Le bouton propose un premier texte d’après ${createur ? "la spécialité, le style et l’année" : "la catégorie, le style et l’époque"} : choisissez-les d’abord, puis personnalisez-le.`}
             </p>
           </Field>
         </FormSection>

@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { demoMarchands, demoObjets, demoUnivers } from "@/data/demo";
 import { slugifier } from "./slug";
+import { UNIVERS_CREATIONS, lireCreation, trouverSpecialite } from "./creation";
 import { supabase, supabaseConfigure } from "./supabase";
 import type { CarteObjet, Catalogue, Marchand, Objet, ObjetComplet, Univers } from "./types";
 
@@ -277,7 +278,11 @@ export async function getChiffres(): Promise<Chiffres> {
 
 /** Résumé d'un objet pour une carte. `avecUnivers` : préciser l'univers plutôt que le marchand. */
 export function versCarte(objet: ObjetComplet, avecUnivers = false): CarteObjet {
-  const complement = avecUnivers ? [objet.univers.nom, objet.origine] : [objet.origine, objet.marchand?.nom];
+  // Pièce de créateur : sa spécialité (« Céramique ») dit mieux ce qu'elle est que sa catégorie masquée.
+  const specialite =
+    objet.universSlug === UNIVERS_CREATIONS && trouverSpecialite(lireCreation(objet.attributs)?.specialite ?? "");
+  const rayon = specialite ? specialite.sous.nom : objet.univers.nom;
+  const complement = avecUnivers ? [rayon, objet.origine] : [objet.origine, objet.marchand?.nom];
   return {
     slug: objet.slug,
     nom: objet.nom,

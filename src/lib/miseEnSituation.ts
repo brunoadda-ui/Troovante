@@ -141,6 +141,12 @@ const DECOR_PAR_ATTRIBUT: Record<string, string> = {
   "Lampe à poser": "console-travertin",
   "Abat-jour": "console-travertin",
   Sculpture: "console-travertin",
+  // Spécialités Talents des pièces de créateurs.
+  "artiste/peinture": "mur-moulures",
+  "artiste/photographie": "mur-moulures",
+  "artiste/illustration": "mur-moulures",
+  "artiste/art-numerique": "mur-moulures",
+  "artisan-d-art/ebenisterie": "salon-parisien",
   "Mobilier design": "moderniste",
   Design: "moderniste",
 };

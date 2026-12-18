@@ -10,7 +10,15 @@ import {
   vendeurConnecte,
 } from "@/lib/authVendeur";
 import { getUnivers } from "@/lib/catalogue";
-import { TECHNIQUE_MAX, anneeValable, controlerCreation, texteExemplaires, versAttributs } from "@/lib/creation";
+import {
+  TECHNIQUE_MAX,
+  UNIVERS_CREATIONS,
+  anneeValable,
+  controlerCreation,
+  stylesCreation,
+  texteExemplaires,
+  versAttributs,
+} from "@/lib/creation";
 import {
   CHOIX_AUTRE,
   FORMATS_PHOTO,
@@ -127,7 +135,8 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
   const createur = vendeur.profil === "createur";
 
   const titre = champ(formulaire, "titre", 160);
-  const universSlug = champ(formulaire, "univers", 80);
+  // Les créateurs ne choisissent pas de catégorie du site : leurs pièces restent hors des menus d'objets.
+  const universSlug = createur ? UNIVERS_CREATIONS : champ(formulaire, "univers", 80);
   const description = champ(formulaire, "description", 4000);
   const origine = champ(formulaire, "origine", 200);
   const signature = champ(formulaire, "signature", 200);
@@ -153,12 +162,14 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
   if (!prix) return refus("Indiquez le prix de vente souhaité, en euros.");
   if (formulaire.get("droit_de_vendre") !== "on") return refus("Confirmez que vous avez le droit de vendre cet objet.");
 
-  const univers = (await getUnivers()).find((u) => u.slug === universSlug);
+  const tousUnivers = await getUnivers();
+  const univers = tousUnivers.find((u) => u.slug === universSlug);
   if (!univers) return refus("Choisissez la catégorie de l’objet.");
 
   // Un choix par déroulant. « Autre », ou une valeur retirée de la liste entre-temps, n'est pas gardé.
   const attributs: Record<string, string[]> = {};
-  for (const [rang, groupe] of listesDeClassement(univers.slug, univers.filtres).entries()) {
+  const listes = createur ? [] : listesDeClassement(univers.slug, univers.filtres);
+  for (const [rang, groupe] of listes.entries()) {
     const choix = champ(formulaire, `attribut:${groupe.cle}`, 200);
     if (!choix) {
       return refus(rang === 0 ? "Choisissez la sous-catégorie de l’objet." : `Choisissez une valeur pour « ${groupe.label} ».`);
@@ -173,8 +184,10 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
     if (precisions.includes(precision)) attributs[cleSous(groupe.cle)] = [precision];
   }
 
-  // Créateurs : spécialité Talents, technique et nombre d'exemplaires.
+  // Créateurs : spécialité Talents, style facultatif, technique et nombre d'exemplaires.
   if (createur) {
+    const style = champ(formulaire, "style", 80);
+    if (stylesCreation(tousUnivers).includes(style)) attributs.style = [style];
     const tirage = champ(formulaire, "tirage", 20);
     const exemplaires = texteExemplaires(tirage, lireEntier(champ(formulaire, "nombre", 10)));
     if (tirage === "serie" && !exemplaires) return refus("Indiquez le nombre d’exemplaires de la série (2 au minimum).");

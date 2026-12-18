@@ -6,6 +6,7 @@ import ObjetCard from "@/components/ObjetCard/ObjetCard";
 import FilterChip from "@/components/ui/FilterChip";
 import Photo from "@/components/ui/Photo";
 import { getChiffres, getNouveautes, getUnivers, versCarte } from "@/lib/catalogue";
+import { UNIVERS_CREATIONS } from "@/lib/creation";
 import { compter } from "@/lib/format";
 import { couleurLisibleSur, police, styleSlogan, styleTexte, tailleFluide } from "@/lib/reglages/css";
 import { lireReglages } from "@/lib/reglages/fichier";
@@ -81,7 +82,7 @@ export default async function Accueil() {
       <section className={classeSection("univers")}>
         <h2 className={s.h2}>{sections.univers.titre}</h2>
         <div className={s.chips}>
-          {univers.map((u) => (
+          {univers.filter((u) => u.slug !== UNIVERS_CREATIONS).map((u) => (
             <FilterChip key={u.slug} href={`/univers/${u.slug}`}>
               {u.nom}
             </FilterChip>

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import f from "@/components/ui/form.module.css";
-import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, lireCreation } from "@/lib/creation";
+import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, UNIVERS_CREATIONS, lireCreation, stylesCreation } from "@/lib/creation";
 import { listesDeClassement } from "@/lib/depot";
 import { cleSous } from "@/lib/filtres";
 import { TALENTS, cleTalent } from "@/lib/talents";
@@ -57,6 +57,8 @@ export default function FichePublication({ depotId, initiale, univers, photos, v
   const router = useRouter();
   // Renseigné seulement pour un dépôt fait avec le formulaire des créateurs.
   const creation = lireCreation(initiale.attributs);
+  // Pièce de créateur : pas de catégorie du site, elle ne paraît dans aucun menu d'objets.
+  const horsMenus = Boolean(creation) && initiale.universSlug === UNIVERS_CREATIONS;
   const groupes = listesDeClassement(universSlug, univers.find((u) => u.slug === universSlug)?.filtres ?? []);
   // Les choix du professionnel ne valent que pour la catégorie qu'il a choisie.
   const choixDuPro = universSlug === initiale.universSlug ? initiale.attributs : {};
@@ -97,6 +99,22 @@ export default function FichePublication({ depotId, initiale, univers, photos, v
       </label>
 
       <div className={s.row2}>
+        {horsMenus ? (
+          <label className={f.field}>
+            <span>
+              Style <span className={f.optional}>(facultatif)</span>
+            </span>
+            <input type="hidden" name="univers" value={UNIVERS_CREATIONS} />
+            <select name="style" defaultValue={initiale.attributs.style?.[0] ?? ""}>
+              <option value="">Non précisé</option>
+              {stylesCreation(univers).map((style) => (
+                <option key={style} value={style}>
+                  {style}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
         <label className={f.field}>
           Catégorie
           <select name="univers" required value={universSlug} onChange={(e) => setUniversSlug(e.target.value)}>
@@ -110,13 +128,21 @@ export default function FichePublication({ depotId, initiale, univers, photos, v
             ))}
           </select>
         </label>
+        )}
         <label className={f.field}>
           Prix affiché (€)
           <input type="text" inputMode="numeric" name="prix" required maxLength={12} defaultValue={initiale.prix} />
         </label>
       </div>
 
-      {groupes.map((groupe, rang) => (
+      {horsMenus && (
+        <p className={s.muted}>
+          Pièce de créateur : visible dans la boutique du créateur, la recherche et les nouveautés, mais dans aucun menu
+          d’objets.
+        </p>
+      )}
+
+      {!horsMenus && groupes.map((groupe, rang) => (
         <fieldset key={`${universSlug}-${groupe.cle}`} className={s.group}>
           <legend className={s.groupLabel}>
             {rang === 0 ? "Sous-catégorie" : groupe.label} <span className={f.optional}>(filtres du site)</span>

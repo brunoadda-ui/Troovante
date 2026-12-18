@@ -145,6 +145,8 @@ const DISCIPLINES: Record<string, string> = {
   Ébénisterie: "Elle témoigne d’un savoir-faire d’ébéniste.",
   Verrerie: "Elle témoigne d’un savoir-faire de verrier.",
   Céramique: "Elle témoigne d’un savoir-faire de céramiste.",
+  "Verre et vitrail": "Elle témoigne d’un savoir-faire de verrier.",
+  Maroquinerie: "Elle témoigne d’un savoir-faire de maroquinier.",
   "Mobilier design": "Elle témoigne d’un regard de designer sur le mobilier.",
   "Luminaire d’auteur": "Elle relève du luminaire d’auteur, entre objet d’usage et pièce de collection.",
 };
