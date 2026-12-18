@@ -70,6 +70,11 @@
   letter-spacing: -0.01em;
 }
 
+.titreInter {
+  font: 600 30px / 1.15 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
 .sousTitre {
   margin: 0;
   font: var(--type-caption-md);

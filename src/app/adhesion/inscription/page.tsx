@@ -7,7 +7,7 @@ import ChampSecret from "@/components/Acces/ChampSecret";
 import a from "@/components/Acces/acces.module.css";
 import { LIEN_ESPACE_VENDEUR, connexionVendeurConfiguree, vendeurConnecte } from "@/lib/authVendeur";
 import { PROFILS } from "@/lib/depot";
-import { FORMATS_JUSTIFICATIF, JUSTIFICATIFS } from "@/lib/justificatifs";
+import { FORMATS_JUSTIFICATIF, JUSTIFICATIFS_PROPOSES } from "@/lib/justificatifs";
 import { LIEN_ADHESION, LIEN_MON_ESPACE } from "@/lib/liensVendeur";
 import ChampEntreprise from "./ChampEntreprise";
 import FormulaireInscription from "./FormulaireInscription";
@@ -28,6 +28,7 @@ export default async function PageInscriptionVendeur() {
   return (
     <CarteAcces
       large
+      titreInter
       titre="Devenir vendeur"
       sousTitre="Marchands et créateurs : demandez l’ouverture de votre espace. Nous vérifions votre entreprise, puis vous pourrez déposer vos objets."
       pied={
@@ -78,12 +79,11 @@ export default async function PageInscriptionVendeur() {
               Justificatif<span className={a.facultatif}> · facultatif</span>
             </legend>
             <p className={a.aide}>
-              Attestation d’affiliation URSSAF, attestation de vigilance URSSAF ou extrait Kbis. PDF ou photo, 10 Mo au
-              plus. Il n’est vu que par TROOVANTE.
+              Attestation URSSAF ou extrait Kbis. PDF ou photo, 10 Mo au plus. Il n’est vu que par TROOVANTE.
             </p>
             <select name="justificatif_type" defaultValue="" aria-label="Type de document" className={a.saisie}>
               <option value="">Choisir le type de document</option>
-              {JUSTIFICATIFS.map((justificatif) => (
+              {JUSTIFICATIFS_PROPOSES.map((justificatif) => (
                 <option key={justificatif.cle} value={justificatif.cle}>
                   {justificatif.libelle}
                 </option>

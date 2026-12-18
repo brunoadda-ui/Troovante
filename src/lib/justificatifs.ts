@@ -17,6 +17,16 @@ export const JUSTIFICATIFS = [
   { cle: "kbis", libelle: "Extrait Kbis" },
 ] as const;
 
+/**
+ * Les deux documents proposés dans le formulaire « Devenir vendeur » depuis le
+ * 18 décembre 2026. L'attestation d'affiliation reste lisible dans l'espace privé
+ * pour les vendeurs qui l'ont jointe avant.
+ */
+export const JUSTIFICATIFS_PROPOSES = [
+  { cle: "vigilance", libelle: "Attestation URSSAF" },
+  { cle: "kbis", libelle: "Extrait Kbis" },
+] as const;
+
 export type CleJustificatif = (typeof JUSTIFICATIFS)[number]["cle"];
 
 export const estCleJustificatif = (valeur: unknown): valeur is CleJustificatif =>

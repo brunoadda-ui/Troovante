@@ -21,9 +21,11 @@ type Props = {
   pied?: ReactNode;
   /** Carte plus large (formulaire d'inscription). */
   large?: boolean;
+  /** Titre en Inter, comme le reste du formulaire, au lieu de la police à empattements. */
+  titreInter?: boolean;
 };
 
-export default function CarteAcces({ titre, sousTitre, titreCache, children, pied, large = false }: Props) {
+export default function CarteAcces({ titre, sousTitre, titreCache, children, pied, large = false, titreInter = false }: Props) {
   return (
     <section className={s.scene}>
       <div className={`${s.cadre} ${large ? s.cadreLarge : ""}`}>
@@ -34,7 +36,7 @@ export default function CarteAcces({ titre, sousTitre, titreCache, children, pie
             <span aria-hidden="true" className={`${s.marque} ${s.entree}`} />
             {!titre && titreCache && <h1 className={s.masque}>{titreCache}</h1>}
             {titre && (
-              <h1 className={`${s.titre} ${s.entree}`} style={decale(1)}>
+              <h1 className={`${s.titre} ${titreInter ? s.titreInter : ""} ${s.entree}`} style={decale(1)}>
                 {titre}
               </h1>
             )}
