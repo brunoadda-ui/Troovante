@@ -159,6 +159,7 @@ export default async function PageObjet({ params }: Props) {
                 ratio="4 / 5"
                 sizes="(min-width: 1024px) 25vw, 50vw"
                 favori
+                tuile
               />
             ))}
           </div>

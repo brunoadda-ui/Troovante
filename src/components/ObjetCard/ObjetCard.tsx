@@ -16,15 +16,17 @@ type Props = {
   favori?: boolean;
   /** Mention en couleur d'accent, à côté du prix. */
   mention?: string;
+  /** Vignette sur fond gris clair : toutes les cartes ont le même cadre visible, la photo entière au centre. */
+  tuile?: boolean;
 };
 
 /** Carte objet : une photo, puis le texte directement dessous. Ni cadre, ni ombre. */
-export default function ObjetCard({ objet, ratio, sizes, badge, favori, mention }: Props) {
+export default function ObjetCard({ objet, ratio, sizes, badge, favori, mention, tuile }: Props) {
   return (
     <div className={s.card}>
       <Link href={`/objets/${objet.slug}`} className={s.link}>
         <div className={s.media}>
-          <Photo src={objet.image} alt={objet.nom} legende="Photo à venir" ratio={ratio} sizes={sizes} entiere />
+          <Photo src={objet.image} alt={objet.nom} legende="Photo à venir" ratio={ratio} sizes={sizes} entiere className={tuile ? s.tuile : undefined} />
           {badge && (
             <span className={s.badge}>
               <PromoBadge>{badge}</PromoBadge>
