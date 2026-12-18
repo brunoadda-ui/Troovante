@@ -61,7 +61,7 @@ export default async function PageMonEspace() {
           <h1 id="titre-objets" className={t.titre}>
             Vos objets
           </h1>
-          <Button href={LIEN_DEPOT_VENDEUR}>Déposer un objet</Button>
+          <Button href={LIEN_DEPOT_VENDEUR} size="sm">Déposer un objet</Button>
         </div>
         <TableauObjets lignes={lignes} />
       </section>

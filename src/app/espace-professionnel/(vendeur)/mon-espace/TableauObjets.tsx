@@ -1,7 +1,19 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight, Search, X } from "lucide-react";
 import s from "./tableau.module.css";
+
+/** Minuscules sans accents, pour que « lampe » trouve « Lampe » et « epoque » trouve « Époque ». */
+const normaliser = (texte: string) =>
+  texte
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/œ/g, "oe")
+    .trim();
 
 /** Une ligne du tableau : un objet en ligne, retiré, vendu, ou un dépôt pas encore publié. */
 export type LigneObjet = {
@@ -29,8 +41,29 @@ type Props = { lignes: LigneObjet[]; legende?: string };
  * prix, puis le lien pour gérer l'objet. Sur téléphone, le tableau défile
  * de côté plutôt que de cacher des colonnes.
  */
-export default function TableauObjets({ lignes, legende = "Vos objets" }: Props) {
+export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }: Props) {
+  const [recherche, setRecherche] = useState("");
+  const cherche = normaliser(recherche);
+  const lignes = cherche ? toutes.filter((ligne) => normaliser(ligne.titre).includes(cherche)) : toutes;
+
   return (
+    <>
+    <div className={s.recherche} role="search">
+      <Search size={18} strokeWidth={1.5} aria-hidden="true" className={s.rechercheIcone} />
+      <input
+        type="search"
+        value={recherche}
+        onChange={(e) => setRecherche(e.target.value)}
+        placeholder="Rechercher un objet…"
+        aria-label="Rechercher un objet par son nom"
+        className={s.rechercheChamp}
+      />
+      {recherche && (
+        <button type="button" className={s.rechercheEffacer} onClick={() => setRecherche("")} aria-label="Effacer la recherche">
+          <X size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      )}
+    </div>
     <div className={s.cadre}>
       <table className={s.tableau}>
         <caption className={s.legende}>{legende}</caption>
@@ -51,7 +84,9 @@ export default function TableauObjets({ lignes, legende = "Vos objets" }: Props)
           {lignes.length === 0 && (
             <tr>
               <td colSpan={5} className={s.vide}>
-                Vous n’avez encore déposé aucun objet.
+                {toutes.length === 0
+                  ? "Vous n’avez encore déposé aucun objet."
+                  : `Aucun objet ne correspond à « ${recherche.trim()} ».`}
               </td>
             </tr>
           )}
@@ -99,5 +134,6 @@ export default function TableauObjets({ lignes, legende = "Vos objets" }: Props)
         </tbody>
       </table>
     </div>
+    </>
   );
 }
