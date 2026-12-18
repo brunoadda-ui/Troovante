@@ -198,7 +198,7 @@
       {
         "cle": "talents",
         "afficher": true,
-        "libelle": "Créateurs"
+        "libelle": "Talents"
       },
       {
         "cle": "espace-professionnel",

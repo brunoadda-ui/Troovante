@@ -451,7 +451,7 @@ export function EditeurBarre({
     liens.splice(liens.findIndex((l) => l.cle === LIEN_ESPACE_PRO), 0, { cle: LIEN_TALENTS, afficher: true });
   }
   const libelle = (cle: string) =>
-    cle === LIEN_ESPACE_PRO ? "Adhésion" : cle === LIEN_TALENTS ? "Créateurs (talents)" : (univers.find((u) => u.slug === cle)?.nom ?? cle);
+    cle === LIEN_ESPACE_PRO ? "Adhésion" : cle === LIEN_TALENTS ? "Talents" : (univers.find((u) => u.slug === cle)?.nom ?? cle);
 
   return (
     <>

@@ -17,13 +17,6 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: imagesSupabase(),
   },
-  // Le menu « Talents » s'appelle « Créateurs » depuis le 18 décembre 2026 : les anciens liens suivent.
-  async redirects() {
-    return [
-      { source: "/talents", destination: "/createurs", permanent: true },
-      { source: "/talents/:chemin*", destination: "/createurs/:chemin*", permanent: true },
-    ];
-  },
 };
 
 export default nextConfig;

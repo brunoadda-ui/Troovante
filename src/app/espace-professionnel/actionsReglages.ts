@@ -160,7 +160,7 @@ export async function modifierCoordonnees(_precedent: EtatCoordonnees, formulair
 
 /**
  * Le vendeur se présente (ou non) comme talent et choisit ses spécialités :
- * sa boutique apparaît aussitôt dans les listes du menu « Créateurs ».
+ * sa boutique apparaît aussitôt dans les listes du menu « Talents ».
  */
 export async function modifierTalents(_precedent: EtatCoordonnees, formulaire: FormData): Promise<EtatCoordonnees> {
   const vendeur = await vendeurConnecte();
@@ -172,7 +172,7 @@ export async function modifierTalents(_precedent: EtatCoordonnees, formulaire: F
     ? [...new Set(formulaire.getAll("specialite").map(String))].filter((cle) => CLES_TALENTS.has(cle))
     : [];
   if (actif && choisies.length === 0) {
-    return { statut: "erreur", message: "Cochez au moins une spécialité, ou décochez « Je suis un créateur »." };
+    return { statut: "erreur", message: "Cochez au moins une spécialité, ou décochez « Je suis un talent »." };
   }
 
   const { error } = await supabaseAdmin().from("marchands").update({ talents: choisies }).eq("id", vendeur.marchandId);
@@ -180,7 +180,7 @@ export async function modifierTalents(_precedent: EtatCoordonnees, formulaire: F
     return {
       statut: "erreur",
       message: /talents/i.test(error.message)
-        ? "Le menu Créateurs n’est pas encore activé sur le site. Écrivez-nous."
+        ? "Le menu Talents n’est pas encore activé sur le site. Écrivez-nous."
         : `Enregistrement impossible : ${error.message}`,
     };
   }
@@ -188,6 +188,6 @@ export async function modifierTalents(_precedent: EtatCoordonnees, formulaire: F
   revalidatePath(LIEN_REGLAGES_VENDEUR);
   return {
     statut: "ok",
-    message: actif ? "C’est enregistré : votre boutique apparaît dans le menu Créateurs." : "C’est enregistré : votre boutique ne figure plus dans le menu Créateurs.",
+    message: actif ? "C’est enregistré : votre boutique apparaît dans le menu Talents." : "C’est enregistré : votre boutique ne figure plus dans le menu Talents.",
   };
 }
