@@ -197,6 +197,9 @@ on conflict (id) do nothing;
 alter table public.vendeurs add column if not exists prenom text;
 
 alter table public.depots add column if not exists vendeur_id uuid references public.vendeurs (id) on delete set null;
+
+-- Le vendeur a coché « Mise en situation » au dépôt (18 décembre 2026).
+alter table public.depots add column if not exists mise_en_situation_demandee boolean not null default false;
 create index if not exists depots_vendeur_idx on public.depots (vendeur_id, statut);
 
 -- ---------- L'historique des tickets de chaque vendeur ----------

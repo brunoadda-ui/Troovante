@@ -153,6 +153,35 @@
   color: var(--stone);
 }
 
+/* Filtre « mise en situation » sous les onglets : plus petit, souligné quand il est choisi. */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-lg);
+  margin-top: calc(-1 * var(--space-sm));
+}
+
+.filtre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 4px 0;
+  font: var(--type-caption-md);
+  color: var(--mute);
+  border-bottom: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.filtre:hover {
+  color: var(--ink);
+}
+
+.filtre[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
 /* ---------- Liste des dépôts ---------- */
 
 .list {
@@ -731,4 +760,23 @@
   color: var(--erreur);
   background: var(--erreur-fond);
   border: 1px solid var(--erreur-trait);
+}
+
+/* Le vendeur a coché « Mise en situation » au dépôt : pastille dans la liste, encadré sur la fiche. */
+.pastilleSituation {
+  display: inline-block;
+  margin-top: var(--space-xs);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--canvas);
+  font: var(--type-caption-sm);
+}
+
+.demandeSituation {
+  margin: 0;
+  padding: 12px 16px;
+  font: var(--type-body-strong);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-sm);
 }

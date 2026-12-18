@@ -184,7 +184,8 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
     .map((nomFichier) => `${depotId}/${nomFichier}`);
   if (photos.length === 0) return refus("Les photos n’ont pas été reçues. Réessayez l’envoi.");
 
-  const { error } = await base.from("depots").insert({
+  const situationDemandee = formulaire.get("mise_en_situation") === "on";
+  const ligneDepot = {
     id: depotId,
     vendeur_id: vendeur.id,
     // Les coordonnées viennent du compte du vendeur, pas du formulaire.
@@ -207,7 +208,15 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
     poids_kg: poids ?? null,
     prix_souhaite: prix,
     photos_origine: photos,
-  });
+    mise_en_situation_demandee: situationDemandee,
+  };
+  let { error } = await base.from("depots").insert(ligneDepot);
+  // Tant que la colonne manque (mise à jour SQL du 18 décembre 2026), le dépôt part sans elle.
+  if (error && /mise_en_situation_demandee/.test(error.message)) {
+    const sansChoix: Partial<typeof ligneDepot> = { ...ligneDepot };
+    delete sansChoix.mise_en_situation_demandee;
+    ({ error } = await base.from("depots").insert(sansChoix));
+  }
 
   if (error) {
     console.error("Enregistrement d'un dépôt impossible :", error.message);
@@ -215,11 +224,11 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
   }
 
   // La mise en situation, si elle est demandée, part une fois la réponse envoyée : le professionnel n'attend pas.
-  if (formulaire.get("mise_en_situation") === "on") after(() => mettreEnSituationAuto(depotId));
+  if (situationDemandee) after(() => mettreEnSituationAuto(depotId));
 
   // TROOVANTE est prévenue par e-mail, après la réponse : le vendeur n'attend pas l'envoi.
   const nomVendeur = vendeur.societe ? `${nomComplet(vendeur)} (${vendeur.societe})` : nomComplet(vendeur);
-  after(() => alerterNouveauDepot({ depotId, titre, vendeur: nomVendeur, prix, nombrePhotos: photos.length }));
+  after(() => alerterNouveauDepot({ depotId, titre, vendeur: nomVendeur, prix, nombrePhotos: photos.length, situationDemandee }));
 
   return { ok: true };
 }

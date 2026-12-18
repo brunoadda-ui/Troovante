@@ -7,7 +7,25 @@ import { formatPrix } from "@/lib/format";
 import s from "../admin.module.css";
 import SupprimerDepot from "./depots/SupprimerDepot";
 
-type Props = { searchParams: Promise<{ statut?: string; alerte?: string }> };
+type Props = { searchParams: Promise<{ statut?: string; alerte?: string; situation?: string }> };
+
+/** Filtre sur le choix « Mise en situation » coché (ou non) par le vendeur au dépôt. */
+type FiltreSituation = "tous" | "oui" | "non";
+
+const FILTRES_SITUATION: { valeur: FiltreSituation; libelle: string }[] = [
+  { valeur: "tous", libelle: "Tous" },
+  { valeur: "oui", libelle: "Mise en situation demandée" },
+  { valeur: "non", libelle: "Sans mise en situation" },
+];
+
+/** Adresse de la liste pour un statut et un filtre, sans paramètre inutile. */
+function lienListe(statut: StatutDepot, situation: FiltreSituation): string {
+  const params = new URLSearchParams();
+  if (statut !== "nouveau") params.set("statut", statut);
+  if (situation !== "tous") params.set("situation", situation);
+  const requete = params.toString();
+  return requete ? `/admin?${requete}` : "/admin";
+}
 
 const ONGLETS: Record<StatutDepot, string> = {
   nouveau: "À traiter",
@@ -20,9 +38,17 @@ const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeSt
 export default async function PageDepots({ searchParams }: Props) {
   await exigerAdmin();
 
-  const { statut: demande, alerte } = await searchParams;
+  const { statut: demande, alerte, situation: filtreDemande } = await searchParams;
   const statut = STATUTS_DEPOT.find((valeur) => valeur === demande) ?? "nouveau";
-  const [depots, comptes] = await Promise.all([listerDepots(statut), compterDepots()]);
+  const situation: FiltreSituation = filtreDemande === "oui" || filtreDemande === "non" ? filtreDemande : "tous";
+  const [tousLesDepots, comptes] = await Promise.all([listerDepots(statut), compterDepots()]);
+  const nombres: Record<FiltreSituation, number> = {
+    tous: tousLesDepots.length,
+    oui: tousLesDepots.filter((depot) => depot.situationDemandee).length,
+    non: tousLesDepots.filter((depot) => !depot.situationDemandee).length,
+  };
+  const depots =
+    situation === "tous" ? tousLesDepots : tousLesDepots.filter((depot) => depot.situationDemandee === (situation === "oui"));
   const vignettes = await liensPhotosPrivees(depots.flatMap((depot) => depot.photosOrigine.slice(0, 1)));
 
   return (
@@ -39,7 +65,7 @@ export default async function PageDepots({ searchParams }: Props) {
         {STATUTS_DEPOT.map((valeur) => (
           <Link
             key={valeur}
-            href={valeur === "nouveau" ? "/admin" : `/admin?statut=${valeur}`}
+            href={lienListe(valeur, situation)}
             className={s.tab}
             aria-current={valeur === statut ? "page" : undefined}
           >
@@ -49,9 +75,27 @@ export default async function PageDepots({ searchParams }: Props) {
         ))}
       </nav>
 
+      <nav className={s.filtres} aria-label="Mise en situation">
+        {FILTRES_SITUATION.map(({ valeur, libelle }) => (
+          <Link
+            key={valeur}
+            href={lienListe(statut, valeur)}
+            className={s.filtre}
+            aria-current={valeur === situation ? "page" : undefined}
+          >
+            {libelle}
+            <span className={s.tabCount}>({nombres[valeur]})</span>
+          </Link>
+        ))}
+      </nav>
+
       {depots.length === 0 ? (
         <p className={s.empty}>
-          {statut === "nouveau" ? "Aucun dépôt à traiter pour l’instant." : "Aucun dépôt dans cette liste."}
+          {situation !== "tous"
+            ? "Aucun dépôt ne correspond à ce filtre."
+            : statut === "nouveau"
+              ? "Aucun dépôt à traiter pour l’instant."
+              : "Aucun dépôt dans cette liste."}
         </p>
       ) : (
         <div className={s.list}>
@@ -67,6 +111,7 @@ export default async function PageDepots({ searchParams }: Props) {
                   <div>
                     <div className={s.rowTitle}>{depot.titre}</div>
                     <div className={s.rowMeta}>Reçu le {dateHeure.format(new Date(depot.creeLe))}</div>
+                    {depot.situationDemandee && <span className={s.pastilleSituation}>Mise en situation demandée</span>}
                   </div>
                   <div className={s.rowPro}>
                     <div>{depot.societe ?? depot.nom}</div>

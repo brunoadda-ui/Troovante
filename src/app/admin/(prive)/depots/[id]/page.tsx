@@ -138,6 +138,11 @@ export default async function PageDepot({ params }: Props) {
 
           <div className={s.block}>
             <h2 className={s.subtitle}>Mise en situation</h2>
+            <p className={depot.situationDemandee ? s.demandeSituation : s.muted}>
+              {depot.situationDemandee
+                ? "Le vendeur a demandé une mise en situation de l’objet."
+                : "Le vendeur n’a pas demandé de mise en situation."}
+            </p>
             <p className={s.muted}>
               {!photoroomConfigure
                 ? "La génération n’est pas activée : la clé Photoroom (PHOTOROOM_API_KEY) n’est pas renseignée dans .env.local."

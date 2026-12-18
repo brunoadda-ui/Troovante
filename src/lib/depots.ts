@@ -38,6 +38,8 @@ export type Depot = {
   /** Chemins des photos dans le stockage privé. */
   photosOrigine: string[];
   photosSituation: string[];
+  /** Le vendeur a coché « Mise en situation de l'objet » en déposant. */
+  situationDemandee: boolean;
   iaStatut: "en_attente" | "en_cours" | "terminee" | "echec";
   iaErreur?: string;
   statut: StatutDepot;
@@ -69,6 +71,8 @@ type Ligne = {
   prix_souhaite: number;
   photos_origine: string[] | null;
   photos_situation: string[] | null;
+  // Colonne ajoutée le 18 décembre 2026 : absente tant que la mise à jour SQL n'est pas passée.
+  mise_en_situation_demandee?: boolean | null;
   ia_statut: Depot["iaStatut"];
   ia_erreur: string | null;
   statut: StatutDepot;
@@ -100,6 +104,7 @@ const versDepot = (l: Ligne): Depot => ({
   prixSouhaite: l.prix_souhaite,
   photosOrigine: l.photos_origine ?? [],
   photosSituation: l.photos_situation ?? [],
+  situationDemandee: Boolean(l.mise_en_situation_demandee),
   iaStatut: l.ia_statut,
   iaErreur: l.ia_erreur ?? undefined,
   statut: l.statut,
