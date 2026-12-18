@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import f from "@/components/ui/form.module.css";
+import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, lireCreation } from "@/lib/creation";
 import { listesDeClassement } from "@/lib/depot";
 import { cleSous } from "@/lib/filtres";
+import { TALENTS, cleTalent } from "@/lib/talents";
 import type { GroupeFiltres } from "@/lib/types";
 import { publierDepot, type EtatAction } from "../../../actions";
 import s from "../../../admin.module.css";
@@ -53,6 +55,8 @@ export default function FichePublication({ depotId, initiale, univers, photos, v
   const [etat, setEtat] = useState<EtatAction>(INITIAL);
   const [enCours, demarrer] = useTransition();
   const router = useRouter();
+  // Renseigné seulement pour un dépôt fait avec le formulaire des créateurs.
+  const creation = lireCreation(initiale.attributs);
   const groupes = listesDeClassement(universSlug, univers.find((u) => u.slug === universSlug)?.filtres ?? []);
   // Les choix du professionnel ne valent que pour la catégorie qu'il a choisie.
   const choixDuPro = universSlug === initiale.universSlug ? initiale.attributs : {};
@@ -157,9 +161,44 @@ export default function FichePublication({ depotId, initiale, univers, photos, v
         </fieldset>
       ))}
 
+      {creation && (
+        <>
+          <div className={s.row2}>
+            <label className={f.field}>
+              Spécialité Talents
+              <select name="specialite" required defaultValue={creation.specialite}>
+                {TALENTS.map((t) => (
+                  <optgroup key={t.slug} label={t.nom}>
+                    {t.sous.map((sous) => (
+                      <option key={sous.slug} value={cleTalent(t.slug, sous.slug)}>
+                        {sous.nom}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+            <label className={f.field}>
+              Pièce unique ou en série
+              <input
+                type="text"
+                name="exemplaires"
+                required
+                maxLength={EXEMPLAIRES_MAX}
+                defaultValue={creation.exemplaires}
+              />
+            </label>
+          </div>
+          <label className={f.field}>
+            Matières et technique
+            <input type="text" name="technique" required maxLength={TECHNIQUE_MAX} defaultValue={creation.technique} />
+          </label>
+        </>
+      )}
+
       <div className={s.row2}>
         <label className={f.field}>
-          Époque et origine
+          {creation ? "Année de création" : "Époque et origine"}
           <input type="text" name="origine" required maxLength={200} defaultValue={initiale.origine} />
         </label>
         <label className={f.field}>

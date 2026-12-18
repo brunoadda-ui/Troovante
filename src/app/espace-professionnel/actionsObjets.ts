@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { vendeurConnecte } from "@/lib/authVendeur";
+import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, controlerCreation, lireCreation, versAttributs } from "@/lib/creation";
 import { FORMATS_PHOTO, STOCKAGE_PHOTOS, TAILLE_PHOTO_MAX, type ReponsePreparation } from "@/lib/depot";
 import { PHOTOS_OBJET_MAX, lireObjetDuVendeur, type ObjetVendeur } from "@/lib/espaceVendeur";
 import { lireEntier } from "@/lib/filtres";
@@ -70,7 +71,21 @@ export async function modifierObjet(_precedent: EtatModification, formulaire: Fo
 
   if (!nom) return erreur("Donnez un nom à l’objet.");
   if (!prix) return erreur("Indiquez le prix, en euros.");
-  if (!origine) return erreur("Indiquez l’époque et l’origine.");
+  const creation = lireCreation(objet.attributs);
+  if (!origine) return erreur(creation ? "Indiquez l’année de création." : "Indiquez l’époque et l’origine.");
+
+  // Pièce d'un créateur : la technique et les exemplaires se corrigent, le classement ne change pas.
+  let attributs = objet.attributs;
+  if (creation) {
+    const corrigee = {
+      ...creation,
+      technique: champ(formulaire, "technique", TECHNIQUE_MAX),
+      exemplaires: champ(formulaire, "exemplaires", EXEMPLAIRES_MAX),
+    };
+    const manque = controlerCreation(corrigee);
+    if (manque) return erreur(manque);
+    attributs = { ...attributs, ...versAttributs(corrigee) };
+  }
 
   const { error } = await supabaseAdmin()
     .from("objets")
@@ -79,6 +94,7 @@ export async function modifierObjet(_precedent: EtatModification, formulaire: Fo
       prix,
       origine,
       signature: signature || null,
+      ...(creation ? { attributs } : {}),
       histoire: histoire || null,
       dimensions: dimensions || null,
       etat: etat || null,

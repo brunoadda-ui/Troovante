@@ -29,6 +29,7 @@ export type ObjetVendeur = {
   statut: StatutObjetVendeur;
   photos: PhotoObjet[];
   origine: string;
+  attributs: Record<string, string[]>;
   signature?: string;
   histoire?: string;
   dimensions?: string;
@@ -44,6 +45,7 @@ type Ligne = {
   statut: string;
   photos: PhotoObjet[] | null;
   origine: string;
+  attributs: Record<string, string[]> | null;
   signature: string | null;
   histoire: string | null;
   dimensions: string | null;
@@ -59,6 +61,7 @@ const versObjet = (l: Ligne): ObjetVendeur => ({
   statut: l.statut as StatutObjetVendeur,
   photos: l.photos ?? [],
   origine: l.origine,
+  attributs: l.attributs ?? {},
   signature: l.signature ?? undefined,
   histoire: l.histoire ?? undefined,
   dimensions: l.dimensions ?? undefined,
@@ -66,7 +69,7 @@ const versObjet = (l: Ligne): ObjetVendeur => ({
   publieLe: l.publie_le ?? undefined,
 });
 
-const COLONNES = "id, slug, nom, prix, statut, photos, origine, signature, histoire, dimensions, etat, publie_le";
+const COLONNES = "id, slug, nom, prix, statut, photos, origine, attributs, signature, histoire, dimensions, etat, publie_le";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** Les objets en ligne, vendus ou retirés du vendeur, du plus récent au plus ancien. */

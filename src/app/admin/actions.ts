@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ADMINS, LIEN_CONNEXION, clientSession, connexionConfiguree, exigerAdmin } from "@/lib/auth";
 import { getUnivers } from "@/lib/catalogue";
+import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, controlerCreation, lireCreation, versAttributs } from "@/lib/creation";
 import { STOCKAGE_DEPOTS, STOCKAGE_PHOTOS, estMarqueeIA } from "@/lib/depot";
 import { lireDepot } from "@/lib/depots";
 import { cleSous, lireEntier } from "@/lib/filtres";
@@ -130,6 +131,18 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
 
     if (valides.length > 0) attributs[groupe.cle] = valides;
     if (precisions.length > 0) attributs[cleSous(groupe.cle)] = precisions;
+  }
+
+  // Dépôt d'un créateur : spécialité Talents, technique et exemplaires, tels que relus dans la fiche.
+  if (lireCreation(depot.attributs)) {
+    const creation = {
+      specialite: champ(formulaire, "specialite", 80),
+      technique: champ(formulaire, "technique", TECHNIQUE_MAX),
+      exemplaires: champ(formulaire, "exemplaires", EXEMPLAIRES_MAX),
+    };
+    const manque = controlerCreation(creation);
+    if (manque) return erreur(manque);
+    Object.assign(attributs, versAttributs(creation));
   }
 
   // Photos retenues : uniquement parmi celles du dépôt, mises en situation en tête.

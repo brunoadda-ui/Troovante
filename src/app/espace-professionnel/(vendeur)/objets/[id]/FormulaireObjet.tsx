@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import Button from "@/components/ui/Button";
 import f from "@/components/ui/form.module.css";
+import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, lireCreation } from "@/lib/creation";
 import { estRedirection } from "@/lib/redirection";
 import { modifierObjet, type EtatModification } from "../../../actionsObjets";
 import s from "../../../vendeur.module.css";
@@ -13,6 +14,7 @@ type Props = {
     nom: string;
     prix: number;
     origine: string;
+    attributs: Record<string, string[]>;
     signature?: string;
     histoire?: string;
     dimensions?: string;
@@ -28,6 +30,7 @@ const INITIAL: EtatModification = { statut: "initial" };
 export default function FormulaireObjet({ objet, modifiable }: Props) {
   const [etat, setEtat] = useState<EtatModification>(INITIAL);
   const [enCours, demarrer] = useTransition();
+  const creation = lireCreation(objet.attributs);
 
   const enregistrer = (evenement: FormEvent<HTMLFormElement>) => {
     evenement.preventDefault();
@@ -56,7 +59,7 @@ export default function FormulaireObjet({ objet, modifiable }: Props) {
             <input type="text" inputMode="numeric" name="prix" required maxLength={12} defaultValue={objet.prix} />
           </label>
           <label className={f.field}>
-            Époque et origine
+            {creation ? "Année de création" : "Époque et origine"}
             <input type="text" name="origine" required maxLength={200} defaultValue={objet.origine} />
           </label>
         </div>
@@ -66,6 +69,24 @@ export default function FormulaireObjet({ objet, modifiable }: Props) {
           </span>
           <input type="text" name="signature" maxLength={200} defaultValue={objet.signature} />
         </label>
+        {creation && (
+          <div className={s.deuxColonnes}>
+            <label className={f.field}>
+              Matières et technique
+              <input type="text" name="technique" required maxLength={TECHNIQUE_MAX} defaultValue={creation.technique} />
+            </label>
+            <label className={f.field}>
+              Pièce unique ou en série
+              <input
+                type="text"
+                name="exemplaires"
+                required
+                maxLength={EXEMPLAIRES_MAX}
+                defaultValue={creation.exemplaires}
+              />
+            </label>
+          </div>
+        )}
         <label className={f.field}>
           Description
           <span className={f.hint}>Une ligne vide sépare deux paragraphes.</span>

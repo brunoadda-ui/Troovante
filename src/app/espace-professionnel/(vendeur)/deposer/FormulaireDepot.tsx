@@ -14,9 +14,11 @@ import {
   TAILLE_PHOTO_MAX,
   listesDeClassement,
 } from "@/lib/depot";
+import { TECHNIQUE_MAX, TIRAGES } from "@/lib/creation";
 import { proposerDescriptionModele } from "@/lib/descriptionModele";
 import { cleSous } from "@/lib/filtres";
 import { supabase } from "@/lib/supabase";
+import { TALENTS, cleTalent } from "@/lib/talents";
 import { alleger } from "@/lib/imagesNavigateur";
 import type { GroupeFiltres } from "@/lib/types";
 import { LIEN_ESPACE_VENDEUR } from "@/lib/liensVendeur";
@@ -51,9 +53,15 @@ type Props = {
   univers: { slug: string; nom: string; filtres: GroupeFiltres[] }[];
   /** Sans limite de tickets, la mention du ticket réservé est masquée. */
   illimite?: boolean;
+  /** Formulaire des créateurs : spécialité Talents, année, technique et nombre d'exemplaires. */
+  createur?: boolean;
+  /** Spécialité du créateur (« artisan-d-art/ceramique »), choisie d'office. */
+  specialite?: string;
 };
 
-export default function FormulaireDepot({ univers, illimite = false }: Props) {
+export default function FormulaireDepot({ univers, illimite = false, createur = false, specialite = "" }: Props) {
+  const [categorieTalent, setCategorieTalent] = useState(specialite.split("/")[0]);
+  const [tirage, setTirage] = useState("");
   const [universSlug, setUniversSlug] = useState("");
   // Valeur choisie dans chaque déroulant qui a des sous-catégories (la catégorie de la Galerie d’art…).
   const [choix, setChoix] = useState<Record<string, string>>({});
@@ -86,7 +94,7 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
   // Les photos, la description proposée et la catégorie changent sans saisie au clavier.
   useEffect(() => {
     evaluer();
-  }, [evaluer, description, universSlug, choix]);
+  }, [evaluer, description, universSlug, choix, categorieTalent, tirage]);
 
   const ajouter = async (fichiers: FileList | null) => {
     if (!fichiers) return;
@@ -157,6 +165,9 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
       photos.forEach((p) => URL.revokeObjectURL(p.apercu));
       setPhotos([]);
       setUniversSlug("");
+      setChoix({});
+      setCategorieTalent(specialite.split("/")[0]);
+      setTirage("");
       setDescription("");
       setPropositions(0);
       setPhase("termine");
@@ -176,7 +187,7 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
         <div className={s.doneActions}>
           {/* Un nouvel affichage de la page recalcule les tickets restants. */}
           <Button href="/espace-professionnel/deposer" onClick={() => setPhase("saisie")}>
-            Déposer un autre objet
+            {createur ? "Déposer une autre création" : "Déposer un autre objet"}
           </Button>
           <Button variant="secondary" href={LIEN_ESPACE_VENDEUR}>
             Retour à mon espace
@@ -189,6 +200,7 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
   const enEnvoi = phase === "envoi";
   const choisi = univers.find((u) => u.slug === universSlug);
   const listes = choisi ? listesDeClassement(choisi.slug, choisi.filtres) : [];
+  const metier = TALENTS.find((t) => t.slug === categorieTalent);
 
   /** Propose une description, sans IA, d'après la catégorie, les listes choisies et l'époque. */
   const proposer = () => {
@@ -231,7 +243,7 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
               <li key={partie.id}>
                 <a href={`#${partie.id}`} className={`${s.etape} ${remplies[rang] ? s.etapeFaite : ""}`}>
                   {remplies[rang] && <Check size={13} strokeWidth={2} aria-hidden="true" />}
-                  {partie.titre}
+                  {createur && partie.id === "depot-partie-objet" ? "Votre création" : partie.titre}
                   {remplies[rang] && <span className="visually-hidden"> (remplie)</span>}
                 </a>
               </li>
@@ -332,20 +344,63 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
           />
         </FormSection>
 
-        <FormSection id="depot-partie-objet" titre="L’objet">
+        <FormSection id="depot-partie-objet" titre={createur ? "Votre création" : "L’objet"}>
+          {/* Créateurs : d'abord les catégories et spécialités du menu Talents. */}
+          {createur && (
+            <FieldRow>
+              <Field>
+                <FieldLabel htmlFor="depot-talent">Catégorie Talents</FieldLabel>
+                <Select
+                  id="depot-talent"
+                  required
+                  value={categorieTalent}
+                  onChange={(e) => setCategorieTalent(e.target.value)}
+                >
+                  <option value="" disabled>
+                    Choisir…
+                  </option>
+                  {TALENTS.map((t) => (
+                    <option key={t.slug} value={t.slug}>
+                      {t.nom}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field key={categorieTalent}>
+                <FieldLabel htmlFor="depot-specialite">Spécialité</FieldLabel>
+                <Select
+                  id="depot-specialite"
+                  name="specialite"
+                  required
+                  disabled={!metier}
+                  defaultValue={specialite.startsWith(`${categorieTalent}/`) ? specialite : ""}
+                >
+                  <option value="" disabled>
+                    {metier ? "Choisir…" : "Choisissez d’abord la catégorie"}
+                  </option>
+                  {metier?.sous.map((sous) => (
+                    <option key={sous.slug} value={cleTalent(metier.slug, sous.slug)}>
+                      {sous.nom}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            </FieldRow>
+          )}
+
           <FieldRow>
             <Field>
-              <FieldLabel htmlFor="depot-titre">Nom de l’objet</FieldLabel>
+              <FieldLabel htmlFor="depot-titre">{createur ? "Nom de la création" : "Nom de l’objet"}</FieldLabel>
               <Input
                 id="depot-titre"
                 name="titre"
                 required
                 maxLength={160}
-                placeholder="Commode en noyer à façade galbée"
+                placeholder={createur ? "Vase en grès émaillé bleu" : "Commode en noyer à façade galbée"}
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="depot-univers">Catégorie</FieldLabel>
+              <FieldLabel htmlFor="depot-univers">{createur ? "Catégorie du site" : "Catégorie"}</FieldLabel>
               <Select
                 id="depot-univers"
                 name="univers"
@@ -425,8 +480,21 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
 
           <FieldRow>
             <Field>
-              <FieldLabel htmlFor="depot-origine">Époque et origine</FieldLabel>
-              <Input id="depot-origine" name="origine" required maxLength={200} placeholder="France, vers 1760" />
+              <FieldLabel htmlFor="depot-origine">{createur ? "Année de création" : "Époque et origine"}</FieldLabel>
+              {createur ? (
+                <Input
+                  id="depot-origine"
+                  name="origine"
+                  required
+                  inputMode="numeric"
+                  pattern="[0-9]{4}"
+                  title="Une année en quatre chiffres"
+                  maxLength={4}
+                  placeholder={String(new Date().getFullYear())}
+                />
+              ) : (
+                <Input id="depot-origine" name="origine" required maxLength={200} placeholder="France, vers 1760" />
+              )}
             </Field>
             <Field>
               <FieldLabel htmlFor="depot-signature" optionnel>
@@ -436,6 +504,48 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
             </Field>
           </FieldRow>
 
+          {createur && (
+            <>
+              <Field>
+                <FieldLabel htmlFor="depot-technique">Matières et technique</FieldLabel>
+                <Input
+                  id="depot-technique"
+                  name="technique"
+                  required
+                  maxLength={TECHNIQUE_MAX}
+                  placeholder="Grès émaillé, tourné à la main"
+                />
+              </Field>
+              <FieldRow>
+                <Field>
+                  <FieldLabel htmlFor="depot-tirage">Pièce unique ou en série</FieldLabel>
+                  <Select
+                    id="depot-tirage"
+                    name="tirage"
+                    required
+                    value={tirage}
+                    onChange={(e) => setTirage(e.target.value)}
+                  >
+                    <option value="" disabled>
+                      Choisir…
+                    </option>
+                    {TIRAGES.map((t) => (
+                      <option key={t.valeur} value={t.valeur}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                {tirage === "serie" && (
+                  <Field>
+                    <FieldLabel htmlFor="depot-nombre">Nombre d’exemplaires</FieldLabel>
+                    <Input id="depot-nombre" name="nombre" required type="number" min={2} max={100000} step={1} />
+                  </Field>
+                )}
+              </FieldRow>
+            </>
+          )}
+
           <Field>
             <FieldLabel htmlFor="depot-etat">État</FieldLabel>
             <Textarea
@@ -444,7 +554,7 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
               required
               rows={3}
               maxLength={2000}
-              placeholder="Restaurations, manques, traces d’usage."
+              placeholder={createur ? "Neuf, sorti de l’atelier." : "Restaurations, manques, traces d’usage."}
             />
           </Field>
 

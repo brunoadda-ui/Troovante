@@ -10,6 +10,7 @@ import {
   vendeurConnecte,
 } from "@/lib/authVendeur";
 import { getUnivers } from "@/lib/catalogue";
+import { TECHNIQUE_MAX, anneeValable, controlerCreation, texteExemplaires, versAttributs } from "@/lib/creation";
 import {
   CHOIX_AUTRE,
   FORMATS_PHOTO,
@@ -119,6 +120,12 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
   // Champ invisible pour un humain : s'il est rempli, c'est un robot. On fait comme si de rien n'était.
   if (champ(formulaire, "site_web", 200)) return { ok: true };
 
+  // Le profil du compte, et non le formulaire reçu, dit quelles informations sont attendues.
+  const controle = await vendeurQuiPeutDeposer();
+  if ("message" in controle) return refus(controle.message);
+  const { vendeur } = controle;
+  const createur = vendeur.profil === "createur";
+
   const titre = champ(formulaire, "titre", 160);
   const universSlug = champ(formulaire, "univers", 80);
   const description = champ(formulaire, "description", 4000);
@@ -136,7 +143,9 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
 
   if (!titre) return refus("Donnez un nom à l’objet.");
   if (!description) return refus("Décrivez l’objet en quelques lignes.");
-  if (!origine) return refus("Indiquez l’époque et l’origine de l’objet.");
+  if (createur) {
+    if (!anneeValable(origine)) return refus("Indiquez l’année de création en quatre chiffres, sans dépasser l’année en cours.");
+  } else if (!origine) return refus("Indiquez l’époque et l’origine de l’objet.");
   if (!etat) return refus("Décrivez l’état de l’objet.");
   if (!hauteur || !largeur) return refus("Indiquez au moins la hauteur et la largeur, en centimètres.");
   if (profondeurSaisie && !profondeur) return refus("La profondeur doit être un nombre, en centimètres.");
@@ -164,10 +173,22 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
     if (precisions.includes(precision)) attributs[cleSous(groupe.cle)] = [precision];
   }
 
+  // Créateurs : spécialité Talents, technique et nombre d'exemplaires.
+  if (createur) {
+    const tirage = champ(formulaire, "tirage", 20);
+    const exemplaires = texteExemplaires(tirage, lireEntier(champ(formulaire, "nombre", 10)));
+    if (tirage === "serie" && !exemplaires) return refus("Indiquez le nombre d’exemplaires de la série (2 au minimum).");
+    const creation = {
+      specialite: champ(formulaire, "specialite", 80),
+      technique: champ(formulaire, "technique", TECHNIQUE_MAX),
+      exemplaires: exemplaires ?? "",
+    };
+    const manque = controlerCreation(creation);
+    if (manque) return refus(manque);
+    Object.assign(attributs, versAttributs(creation));
+  }
+
   if (!UUID.test(depotId)) return refus("Les photos n’ont pas été reçues. Réessayez l’envoi.");
-  const controle = await vendeurQuiPeutDeposer();
-  if ("message" in controle) return refus(controle.message);
-  const { vendeur } = controle;
 
   // On ne fait pas confiance à la liste de photos annoncée par le navigateur :
   // on regarde ce qui est réellement arrivé dans le stockage.

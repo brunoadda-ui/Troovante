@@ -8,6 +8,7 @@ import AvatarMarchand from "@/components/ui/AvatarMarchand";
 import DisclosureRow from "@/components/ui/DisclosureRow";
 import { site } from "@/data/site";
 import { getDuMemeMarchand, getObjetParSlug, versCarte } from "@/lib/catalogue";
+import { lireCreation } from "@/lib/creation";
 import { cleSous, urlListe, urlOption, valeurSous } from "@/lib/filtres";
 import { formatPrix } from "@/lib/format";
 import { lienBoutique } from "@/lib/liensVendeur";
@@ -20,7 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const objet = await getObjetParSlug(slug);
   if (!objet) return {};
-  const description = objet.histoire?.split("\n")[0] ?? `${objet.nom} — ${objet.origine}. Pièce unique, vérifiée par nos experts.`;
+  const exemplaires = lireCreation(objet.attributs)?.exemplaires || "Pièce unique";
+  const description =
+    objet.histoire?.split("\n")[0] ?? `${objet.nom} — ${objet.origine}. ${exemplaires}, vérifiée par nos experts.`;
   return { title: objet.nom, description };
 }
 
@@ -41,8 +44,12 @@ export default async function PageObjet({ params }: Props) {
     ? objet.attributs[cleSous(groupe.cle)]?.find((p) => precisionsPossibles.includes(p))
     : undefined;
 
+  // Pièce déposée par un créateur : technique et nombre d'exemplaires.
+  const creation = lireCreation(objet.attributs);
+
   const provenance = [
     objet.origine,
+    creation?.exemplaires,
     objet.signature,
     objet.marchand && [objet.marchand.nom, objet.marchand.ville].filter(Boolean).join(", "),
   ]
@@ -51,6 +58,7 @@ export default async function PageObjet({ params }: Props) {
 
   const rubriques = [
     { titre: "Histoire de l’objet", texte: objet.histoire },
+    { titre: "Matières et technique", texte: creation?.technique },
     { titre: "Dimensions et poids", texte: objet.dimensions },
     { titre: "État", texte: objet.etat },
     { titre: "Livraison et retours", texte: objet.livraison ?? site.livraisonParDefaut },
