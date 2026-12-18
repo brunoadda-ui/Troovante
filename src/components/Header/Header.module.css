@@ -197,8 +197,10 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 8px 12px;
-  font: var(--liens-graisse, 400) var(--liens-taille, 15px) / 1.4 var(--liens-police, var(--font-ui));
+  /* Pastilles resserrées et texte un peu réduit (×0,94) : avec « Talents », tous les menus
+     doivent tenir dans la barre. */
+  padding: 8px 9px;
+  font: var(--liens-graisse, 400) calc(var(--liens-taille, 15px) * 0.94) / 1.4 var(--liens-police, var(--font-ui));
   color: inherit;
   white-space: nowrap;
   background: transparent;
@@ -815,8 +817,8 @@
   }
 
   .navLink {
-    padding-inline: 8px;
-    font-size: calc(var(--liens-taille, 15px) * 0.9);
+    padding-inline: 6px;
+    font-size: calc(var(--liens-taille, 15px) * 0.86);
   }
 
   .photoLien {
@@ -840,7 +842,8 @@
   }
 
   .navLink {
-    padding-inline: 6px;
+    padding-inline: 4px;
+    font-size: calc(var(--liens-taille, 15px) * 0.82);
   }
 }
 

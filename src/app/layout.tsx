@@ -74,7 +74,7 @@ async function construireMenu(): Promise<EntreeMenu[]> {
     image: "/images/univers/createurs.webp",
     photos: [],
     colonnes: TALENTS.map((c) => ({
-      label: c.nom,
+      label: c.pluriel,
       liens: c.sous.map((sous) => ({ label: sous.nom, href: lienTalent(c.slug, sous.slug) })),
     })),
   });
