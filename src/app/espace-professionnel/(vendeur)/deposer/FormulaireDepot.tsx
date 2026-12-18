@@ -423,6 +423,31 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
             )}
           </FieldRow>
 
+          <FieldRow>
+            <Field>
+              <FieldLabel htmlFor="depot-origine">Époque et origine</FieldLabel>
+              <Input id="depot-origine" name="origine" required maxLength={200} placeholder="France, vers 1760" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="depot-signature" optionnel>
+                Signature ou estampille
+              </FieldLabel>
+              <Input id="depot-signature" name="signature" maxLength={200} placeholder="Telle qu’elle figure sur l’objet" />
+            </Field>
+          </FieldRow>
+
+          <Field>
+            <FieldLabel htmlFor="depot-etat">État</FieldLabel>
+            <Textarea
+              id="depot-etat"
+              name="etat"
+              required
+              rows={3}
+              maxLength={2000}
+              placeholder="Restaurations, manques, traces d’usage."
+            />
+          </Field>
+
           <Field>
             <div className={s.descriptionTete}>
               <FieldLabel htmlFor="depot-description">Description</FieldLabel>
@@ -452,31 +477,6 @@ export default function FormulaireDepot({ univers, illimite = false }: Props) {
                 ? "Texte à personnaliser : ajoutez ce qui rend votre objet unique (matière, histoire, détails, marques)."
                 : "Le bouton propose un premier texte d’après la catégorie, le style et l’époque : choisissez-les d’abord, puis personnalisez-le."}
             </p>
-          </Field>
-
-          <FieldRow>
-            <Field>
-              <FieldLabel htmlFor="depot-origine">Époque et origine</FieldLabel>
-              <Input id="depot-origine" name="origine" required maxLength={200} placeholder="France, vers 1760" />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="depot-signature" optionnel>
-                Signature ou estampille
-              </FieldLabel>
-              <Input id="depot-signature" name="signature" maxLength={200} placeholder="Telle qu’elle figure sur l’objet" />
-            </Field>
-          </FieldRow>
-
-          <Field>
-            <FieldLabel htmlFor="depot-etat">État</FieldLabel>
-            <Textarea
-              id="depot-etat"
-              name="etat"
-              required
-              rows={3}
-              maxLength={2000}
-              placeholder="Restaurations, manques, traces d’usage."
-            />
           </Field>
         </FormSection>
 

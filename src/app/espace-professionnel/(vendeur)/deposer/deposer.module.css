@@ -53,8 +53,15 @@
 
 .titre {
   margin: 0 0 var(--space-sm);
-  font: var(--weight-medium) 44px / 1.05 var(--font-serif);
+  font: var(--weight-medium) 40px / 1.1 var(--font-body);
+  letter-spacing: -0.01em;
   color: var(--ink);
+}
+
+/* Titres des parties du formulaire : en Inter comme le reste de la page. */
+.form h2 {
+  font: var(--weight-medium) 24px / 1.25 var(--font-body);
+  letter-spacing: -0.005em;
 }
 
 .chapo {
