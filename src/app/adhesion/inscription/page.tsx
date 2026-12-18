@@ -52,17 +52,19 @@ export default async function PageInscriptionVendeur() {
           <ChampEntreprise />
 
           <div className={a.deuxColonnes}>
-            <Champ prefixe="inscription" name="nom" libelle="Votre nom" autoComplete="name" maxLength={120} placeholder="Prénom Nom" />
-            <Champ
-              prefixe="inscription"
-              name="societe"
-              libelle="Boutique ou atelier"
-              autoComplete="organization"
-              maxLength={160}
-              requis={false}
-            />
+            <Champ prefixe="inscription" name="prenom" libelle="Prénom" autoComplete="given-name" maxLength={80} />
+            <Champ prefixe="inscription" name="nom" libelle="Nom" autoComplete="family-name" maxLength={120} />
           </div>
-          <p className={a.aide}>Le nom de la boutique (sinon le vôtre) s’affiche sur les fiches de vos objets.</p>
+
+          <Champ
+            prefixe="inscription"
+            name="societe"
+            libelle="Nom de la boutique ou de l’atelier"
+            autoComplete="organization"
+            maxLength={160}
+            requis={false}
+            aide="Il s’affiche sur les fiches de vos objets (sinon votre prénom et votre nom). Modifiable ensuite dans vos réglages."
+          />
 
           <Champ prefixe="inscription" name="email" libelle="E-mail" type="email" autoComplete="email" maxLength={160} placeholder="vous@exemple.fr" />
 

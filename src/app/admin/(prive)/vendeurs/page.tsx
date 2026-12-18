@@ -2,7 +2,7 @@ import Link from "next/link";
 import Button from "@/components/ui/Button";
 import { exigerAdmin } from "@/lib/auth";
 import { PROFILS } from "@/lib/depot";
-import { listerVendeurs, nomPublic, reservations } from "@/lib/vendeurs";
+import { listerVendeurs, nomComplet, nomPublic, reservations } from "@/lib/vendeurs";
 import s from "../../admin.module.css";
 
 export default async function PageVendeurs() {
@@ -31,7 +31,7 @@ export default async function PageVendeurs() {
                 <div>
                   <div className={s.rowTitle}>{nomPublic(vendeur)}</div>
                   <div className={s.rowMeta}>
-                    {vendeur.nom} · {vendeur.email}
+                    {nomComplet(vendeur)} · {vendeur.email}
                   </div>
                 </div>
                 <div className={s.rowMeta}>

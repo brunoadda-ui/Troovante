@@ -44,6 +44,8 @@ export type Vendeur = {
   userId?: string;
   marchandId?: string;
   profil: Profil;
+  /** Prénom du contact (colonne ajoutée le 18 décembre 2026 ; avant, `nom` contenait « Prénom Nom »). */
+  prenom?: string;
   nom: string;
   societe?: string;
   email: string;
@@ -67,6 +69,8 @@ type Ligne = {
   user_id: string | null;
   marchand_id: string | null;
   profil: Profil;
+  // Colonne ajoutée le 18 décembre 2026 : absente tant que la mise à jour SQL n'est pas passée.
+  prenom?: string | null;
   nom: string;
   societe: string | null;
   email: string;
@@ -97,6 +101,7 @@ const versVendeur = (l: Ligne): Vendeur => ({
   userId: l.user_id ?? undefined,
   marchandId: l.marchand_id ?? undefined,
   profil: l.profil,
+  prenom: l.prenom ?? undefined,
   nom: l.nom,
   societe: l.societe ?? undefined,
   email: l.email,
@@ -126,7 +131,23 @@ const versVendeur = (l: Ligne): Vendeur => ({
 });
 
 /** Le nom affiché du vendeur : sa boutique ou son atelier, sinon son nom. */
-export const nomPublic = (vendeur: Pick<Vendeur, "nom" | "societe">) => vendeur.societe ?? vendeur.nom;
+export const nomPublic = (vendeur: Pick<Vendeur, "nom" | "societe" | "prenom">) =>
+  vendeur.societe ?? nomComplet(vendeur);
+
+/** « Prénom Nom » du contact. */
+export const nomComplet = (vendeur: Pick<Vendeur, "nom" | "prenom">) =>
+  [vendeur.prenom, vendeur.nom].filter(Boolean).join(" ");
+
+/**
+ * Prénom et nom pour les deux champs des réglages. Les comptes d'avant le
+ * 18 décembre 2026 n'ont que « Prénom Nom » dans `nom` : le premier mot
+ * sert alors de prénom, à corriger par le vendeur si besoin.
+ */
+export function prenomEtNom(vendeur: Pick<Vendeur, "nom" | "prenom">): { prenom: string; nom: string } {
+  if (vendeur.prenom) return { prenom: vendeur.prenom, nom: vendeur.nom };
+  const [premier = "", ...reste] = vendeur.nom.trim().split(/\s+/);
+  return reste.length > 0 ? { prenom: premier, nom: reste.join(" ") } : { prenom: "", nom: premier };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 

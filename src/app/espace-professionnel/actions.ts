@@ -25,7 +25,7 @@ import { alerterNouveauDepot } from "@/lib/emailsAdmin";
 import { cleSous, lireEntier } from "@/lib/filtres";
 import { mettreEnSituationAuto } from "@/lib/miseEnSituation";
 import { supabaseAdmin, supabaseAdminConfigure } from "@/lib/supabaseAdmin";
-import { soldeTickets, type Vendeur } from "@/lib/vendeurs";
+import { nomComplet, soldeTickets, type Vendeur } from "@/lib/vendeurs";
 
 // ---------------------------------------------------------------------------
 // Déconnexion de l'espace vendeur (la connexion, unique, est dans app/connexion/actions.ts)
@@ -189,7 +189,7 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
     vendeur_id: vendeur.id,
     // Les coordonnées viennent du compte du vendeur, pas du formulaire.
     profil: vendeur.profil,
-    nom: vendeur.nom,
+    nom: nomComplet(vendeur),
     societe: vendeur.societe ?? null,
     email: vendeur.email,
     telephone: vendeur.telephone,
@@ -218,7 +218,7 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
   if (formulaire.get("mise_en_situation") === "on") after(() => mettreEnSituationAuto(depotId));
 
   // TROOVANTE est prévenue par e-mail, après la réponse : le vendeur n'attend pas l'envoi.
-  const nomVendeur = vendeur.societe ? `${vendeur.nom} (${vendeur.societe})` : vendeur.nom;
+  const nomVendeur = vendeur.societe ? `${nomComplet(vendeur)} (${vendeur.societe})` : nomComplet(vendeur);
   after(() => alerterNouveauDepot({ depotId, titre, vendeur: nomVendeur, prix, nombrePhotos: photos.length }));
 
   return { ok: true };

@@ -1,6 +1,7 @@
-/* Page « Administration » du vendeur : compte, coordonnées, tickets. */
+/* Page « Administration » du vendeur : compte, coordonnées, tickets. Tout en Inter. */
 
 .page {
+  font-family: var(--font-body);
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
@@ -10,7 +11,8 @@
 
 .titre {
   margin: 0;
-  font: var(--weight-medium) clamp(36px, 3.4vw, 54px) / 1.05 var(--font-campaign);
+  font: var(--weight-medium) clamp(32px, 3vw, 46px) / 1.1 var(--font-body);
+  letter-spacing: -0.02em;
 }
 
 .grille {
@@ -37,7 +39,28 @@
 
 .sousTitre {
   margin: 0;
-  font: var(--type-heading-lg);
+  font: var(--weight-medium) 24px / 1.2 var(--font-body);
+  letter-spacing: -0.01em;
+}
+
+/* Les champs du formulaire prennent aussi la police de la page. */
+.page input,
+.page select,
+.page textarea,
+.page button {
+  font-family: var(--font-body);
+}
+
+.deuxColonnes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+@media (max-width: 520px) {
+  .deuxColonnes {
+    grid-template-columns: 1fr;
+  }
 }
 
 .petitTitre {
@@ -98,9 +121,23 @@
   color: var(--succes);
 }
 
+/* Compteur des tickets restants. */
+.compteur {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
 .chiffre {
-  margin: 0;
-  font: var(--weight-medium) clamp(28px, 2.6vw, 38px) / 1.1 var(--font-campaign);
+  font: var(--weight-medium) clamp(48px, 4.4vw, 64px) / 1 var(--font-body);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.compteurLibelle {
+  font: var(--type-body-md);
+  color: var(--mute);
 }
 
 .historique {
@@ -132,4 +169,41 @@
 .quantite {
   font: var(--type-body-strong);
   white-space: nowrap;
+}
+
+/* ---------- Photo de profil de la boutique ---------- */
+
+.photoProfil {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-md);
+}
+
+.photoProfilActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.lienAction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0;
+  font: var(--type-caption-md);
+  color: var(--ink);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.lienAction[aria-disabled="true"],
+.lienAction:disabled {
+  color: var(--mute);
+  cursor: default;
 }

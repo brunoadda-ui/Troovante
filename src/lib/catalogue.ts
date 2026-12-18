@@ -34,7 +34,24 @@ type LigneMarchand = {
   presentation: string | null;
   /** Absent tant que supabase/installation.sql n'a pas été relancé. */
   masque?: boolean | null;
+  /** Absente tant que supabase/maj-2026-12-18-adresse-boutique.sql n'a pas été collé. */
+  adresse?: string | null;
+  /** Absente tant que supabase/maj-2026-12-18-photo-profil.sql n'a pas été collé. */
+  photo?: string | null;
 };
+
+/** Colonne inconnue (mise à jour SQL pas encore passée). */
+const COLONNE_ABSENTE = new Set(["42703", "PGRST204"]);
+
+/** Les marchands, avec leur adresse et leur photo si ces colonnes existent déjà en base. */
+async function lireMarchands(base: ReturnType<typeof supabase>) {
+  const colonnes = "id, slug, nom, ville, region, presentation, masque";
+  for (const enPlus of [", adresse, photo", ", adresse"]) {
+    const lecture = await base.from("marchands").select(`${colonnes}${enPlus}`);
+    if (!lecture.error || !COLONNE_ABSENTE.has(lecture.error.code)) return lecture;
+  }
+  return base.from("marchands").select(colonnes);
+}
 
 type LigneObjet = {
   id: string;
@@ -68,7 +85,7 @@ async function lireSupabase(): Promise<{ univers: Univers[]; marchands: Marchand
   const base = supabase();
   const [univers, marchands, objets] = await Promise.all([
     base.from("univers").select("*").order("position"),
-    base.from("marchands").select("id, slug, nom, ville, region, presentation, masque"),
+    lireMarchands(base),
     base.from("objets").select("*").eq("statut", "publie").order("publie_le", { ascending: false }),
   ]);
 
@@ -113,6 +130,8 @@ async function lireSupabase(): Promise<{ univers: Univers[]; marchands: Marchand
       ville: m.ville ?? undefined,
       region: m.region ?? undefined,
       presentation: m.presentation ?? undefined,
+      adresse: m.adresse ?? undefined,
+      photo: m.photo ?? undefined,
     })),
     objets: objetsVisibles.map((o) => ({
       id: o.id,
@@ -188,6 +207,14 @@ export async function getDuMemeMarchand(objet: ObjetComplet, nombre: number): Pr
   return (await chargerCatalogue()).objets
     .filter((o) => o.marchandId === objet.marchandId && o.id !== objet.id)
     .slice(0, nombre);
+}
+
+/** Un marchand visible et ses objets en vente (page boutique), du plus récent au plus ancien. */
+export async function getBoutique(slug: string): Promise<{ marchand: Marchand; objets: ObjetComplet[] } | undefined> {
+  const catalogue = await chargerCatalogue();
+  const marchand = catalogue.marchands.find((m) => m.slug === slug);
+  if (!marchand) return undefined;
+  return { marchand, objets: catalogue.objets.filter((o) => o.marchandId === marchand.id) };
 }
 
 /** Les objets correspondant à une liste de slugs, dans l'ordre demandé. */

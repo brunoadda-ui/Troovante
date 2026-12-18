@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import FavoriButton from "@/components/Favoris/FavoriButton";
@@ -17,8 +18,6 @@ type Props = {
   slug: string;
   /** Page où ramène la flèche de retour (l'univers de l'objet). */
   retour: string;
-  /** Titre de la carte. */
-  titre?: string;
   /** Photo affichée au départ (0 = la principale). */
   depart?: number;
   onChangement?: (rang: number) => void;
@@ -28,11 +27,11 @@ const TAILLE_GRANDE = "(min-width: 800px) 40vw, 100vw";
 
 /**
  * Galerie de la fiche produit, d'après le composant « Product Image Card » :
- * une carte arrondie avec en-tête (retour, titre, favori), vignettes en colonne
+ * une carte arrondie avec en-tête (retour, favori), vignettes en colonne
  * à gauche (en bande sous la photo sur téléphone), grande photo avec flèches
  * précédente / suivante, et flèches du clavier.
  */
-export default function GalerieProduit({ photos, nom, slug, retour, titre = "Détails du produit", depart = 0, onChangement }: Props) {
+export default function GalerieProduit({ photos, nom, slug, retour, depart = 0, onChangement }: Props) {
   const [rang, setRang] = useState(depart);
   const vignettes = useRef<(HTMLButtonElement | null)[]>([]);
   const total = photos.length;
@@ -68,7 +67,6 @@ export default function GalerieProduit({ photos, nom, slug, retour, titre = "Dé
         <Link href={retour} className={s.rond} aria-label="Retour">
           <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />
         </Link>
-        <h2 className={s.titre}>{titre}</h2>
         <FavoriButton slug={slug} nom={nom} className={s.rond} />
       </div>
 
@@ -89,7 +87,8 @@ export default function GalerieProduit({ photos, nom, slug, retour, titre = "Dé
                 aria-label={`Photo ${i + 1} sur ${total}${photo.miseEnSituation ? " (mise en situation)" : ""}`}
                 onClick={() => aller(i)}
               >
-                <Photo src={photo.src} alt="" sizes="200px" entiere className={s.vignettePhoto} />
+                {/* La vignette prend la forme de sa photo : ni bande autour, ni bord coupé. */}
+                <Image src={photo.src} alt="" width={200} height={200} sizes="200px" className={s.vignettePhoto} />
               </button>
             ))}
           </div>

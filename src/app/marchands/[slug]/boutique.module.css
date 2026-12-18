@@ -1,0 +1,101 @@
+/* Page boutique d'un marchand. */
+
+.page {
+  padding-bottom: var(--space-section);
+}
+
+.breadcrumb {
+  padding-top: var(--space-lg);
+  padding-bottom: var(--space-lg);
+  font: var(--type-caption-md);
+  color: var(--mute);
+}
+
+.breadcrumb a {
+  color: var(--ink);
+}
+
+.breadcrumb a:hover {
+  color: var(--mute);
+}
+
+.breadcrumbCurrent {
+  color: var(--ink);
+}
+
+.entete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-width: 720px;
+  padding: 24px;
+  margin-bottom: var(--space-section);
+  background: color-mix(in srgb, var(--canvas) 70%, transparent);
+  border: 1px solid var(--hairline-soft);
+  border-radius: 24px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.titre {
+  margin: 0;
+  font: 600 28px / 1.25 var(--font-heading);
+  text-wrap: balance;
+}
+
+.adresse {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  font: var(--type-caption-md);
+  color: var(--mute);
+}
+
+.adresse svg {
+  flex: 0 0 auto;
+}
+
+.presentation {
+  margin: var(--space-xs) 0 0;
+  font: var(--type-body-md);
+  color: var(--charcoal);
+  text-wrap: pretty;
+}
+
+.sousTitre {
+  margin: 0 0 var(--space-lg);
+  font: 600 24px / 1.3 var(--font-heading);
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-sm);
+}
+
+.vide {
+  font: var(--type-body-md);
+  color: var(--mute);
+}
+
+@media (max-width: 639px) {
+  .entete {
+    padding: 16px;
+  }
+
+  .titre {
+    font-size: 22px;
+  }
+
+  .grille {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg) var(--space-sm);
+  }
+}
+
+/* Photo de profil à gauche du nom. */
+.identite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}

@@ -12,3 +12,5 @@ export const LIEN_MON_ESPACE = "/connexion";
 export const LIEN_DEPOT_VENDEUR = "/espace-professionnel/deposer";
 export const LIEN_DEMANDES_VENDEUR = "/espace-professionnel/demandes";
 export const LIEN_REGLAGES_VENDEUR = "/espace-professionnel/reglages";
+/** Page publique d'un marchand (sa boutique) : présentation, adresse et objets en vente. */
+export const lienBoutique = (slugMarchand: string) => `/marchands/${slugMarchand}`;

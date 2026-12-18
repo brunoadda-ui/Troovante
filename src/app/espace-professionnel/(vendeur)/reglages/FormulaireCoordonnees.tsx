@@ -7,12 +7,12 @@ import { estRedirection } from "@/lib/redirection";
 import { modifierCoordonnees, type EtatCoordonnees } from "../../actionsReglages";
 import s from "./reglages.module.css";
 
-type Props = { nom: string; telephone: string; ville?: string };
+type Props = { boutique: string; prenom: string; nom: string; telephone: string; ville?: string; adresse?: string };
 
 const INITIAL: EtatCoordonnees = { statut: "initial" };
 
-/** Nom du contact, téléphone et ville du vendeur. En cas de refus, la saisie reste en place. */
-export default function FormulaireCoordonnees({ nom, telephone, ville }: Props) {
+/** Nom de la boutique et coordonnées du vendeur. En cas de refus, la saisie reste en place. */
+export default function FormulaireCoordonnees({ boutique, prenom, nom, telephone, ville, adresse }: Props) {
   const [etat, setEtat] = useState<EtatCoordonnees>(INITIAL);
   const [enCours, demarrer] = useTransition();
 
@@ -32,9 +32,23 @@ export default function FormulaireCoordonnees({ nom, telephone, ville }: Props) 
   return (
     <form onSubmit={enregistrer} className={s.formulaire}>
       <label className={f.field}>
-        Votre nom
-        <input name="nom" defaultValue={nom} required maxLength={120} autoComplete="name" />
+        Nom de la boutique
+        <input name="boutique" defaultValue={boutique} required maxLength={160} autoComplete="organization" />
+        <span className={f.hint}>Il s’affiche sur les fiches de vos objets et sur votre page boutique.</span>
       </label>
+
+      <hr className={s.separateur} />
+      <h3 className={s.petitTitre}>Vos coordonnées</h3>
+      <div className={s.deuxColonnes}>
+        <label className={f.field}>
+          Prénom
+          <input name="prenom" defaultValue={prenom} required maxLength={80} autoComplete="given-name" />
+        </label>
+        <label className={f.field}>
+          Nom
+          <input name="nom" defaultValue={nom} required maxLength={120} autoComplete="family-name" />
+        </label>
+      </div>
       <label className={f.field}>
         Téléphone
         <input name="telephone" type="tel" defaultValue={telephone} required maxLength={40} autoComplete="tel" />
@@ -42,6 +56,20 @@ export default function FormulaireCoordonnees({ nom, telephone, ville }: Props) 
       <label className={f.field}>
         Ville
         <input name="ville" defaultValue={ville ?? ""} maxLength={120} autoComplete="address-level2" />
+      </label>
+      <label className={f.field}>
+        Adresse de la boutique (visible sur le site)
+        <input
+          name="adresse"
+          defaultValue={adresse ?? ""}
+          maxLength={200}
+          autoComplete="street-address"
+          placeholder="12 rue Jacob, 75006 Paris"
+        />
+        <span className={f.hint}>
+          Facultative. Elle s’affiche sous la fiche de vos objets et sur votre page boutique. Sans adresse, seule la
+          ville apparaît.
+        </span>
       </label>
       {etat.statut === "erreur" && (
         <p className={f.error} role="alert">

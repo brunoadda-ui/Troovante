@@ -134,6 +134,12 @@ alter table public.depots alter column exclusivite set default false;
 -- Un marchand « masqué » (vendeur désactivé ou compte de test) n'a plus d'objet visible sur le site.
 alter table public.marchands add column if not exists masque boolean not null default false;
 
+-- Adresse publique de la boutique, saisie par le vendeur (mise à jour du 18 décembre 2026).
+alter table public.marchands add column if not exists adresse text;
+
+-- Photo de profil de la boutique, envoyée par le vendeur (mise à jour du 18 décembre 2026).
+alter table public.marchands add column if not exists photo text;
+
 -- ---------- Les vendeurs (comptes de l'espace vendeur) ----------
 -- Table privée. Un vendeur se connecte avec son e-mail et un code d'accès
 -- personnel, créé par TROOVANTE : c'est le mot de passe de son compte
@@ -186,6 +192,9 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('justificatifs', 'justificatifs', false, 10485760,
         array['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
+
+-- Prénom du contact, distinct du nom (18 décembre 2026).
+alter table public.vendeurs add column if not exists prenom text;
 
 alter table public.depots add column if not exists vendeur_id uuid references public.vendeurs (id) on delete set null;
 create index if not exists depots_vendeur_idx on public.depots (vendeur_id, statut);

@@ -168,6 +168,7 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
   if (!connexionVendeurConfiguree) return erreur(NON_BRANCHE);
 
   const profil = champ(formulaire, "profil", 20);
+  const prenom = champ(formulaire, "prenom", 80);
   const nom = champ(formulaire, "nom", 120);
   const societe = champ(formulaire, "societe", 160);
   const email = champ(formulaire, "email", 160).toLowerCase();
@@ -179,6 +180,7 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
   const typeJustificatif = champ(formulaire, "justificatif_type", 20);
 
   if (!PROFILS.some((p) => p.valeur === profil)) return erreur("Précisez si vous êtes marchand ou créateur.");
+  if (!prenom) return erreur("Indiquez votre prénom.");
   if (!nom) return erreur("Indiquez votre nom.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erreur("Cette adresse e-mail ne semble pas valide.");
   const chiffres = telephone.replace(/\D/g, "").length;
@@ -190,7 +192,7 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
   // Un compte de l'espace privé ne doit jamais devenir un compte vendeur.
   if (ADMINS.includes(email)) return erreur("Cette adresse ne peut pas servir à un compte professionnel.");
 
-  const affiche = societe || nom;
+  const affiche = societe || `${prenom} ${nom}`;
   const racine = slugifier(affiche);
   if (!racine) return erreur("Le nom de votre boutique doit contenir au moins une lettre ou un chiffre.");
 
@@ -249,32 +251,36 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
     }
     const marchandId = marchand.data.id as string;
 
-    const vendeur = await base
-      .from("vendeurs")
-      .insert({
-        profil,
-        nom,
-        societe: societe || null,
-        email,
-        telephone,
-        ville: ville || null,
-        compte_test: false,
-        actif: true,
-        // Le compte ne s'ouvre qu'après la vérification de l'entreprise par TROOVANTE.
-        validation: "en_attente",
-        siren: entreprise?.siren ?? null,
-        siret: entreprise?.siret ?? null,
-        raison_sociale: entreprise?.nom ?? null,
-        adresse_entreprise: entreprise?.adresse ?? null,
-        dirigeant: entreprise?.dirigeant ?? null,
-        ...justificatif,
-        user_id: userId,
-        marchand_id: marchandId,
-        tickets: 0,
-        note_interne: "Compte créé par le professionnel depuis le site.",
-      })
-      .select("id")
-      .single();
+    const ligneVendeur = {
+      profil,
+      prenom,
+      nom,
+      societe: societe || null,
+      email,
+      telephone,
+      ville: ville || null,
+      compte_test: false,
+      actif: true,
+      // Le compte ne s'ouvre qu'après la vérification de l'entreprise par TROOVANTE.
+      validation: "en_attente",
+      siren: entreprise?.siren ?? null,
+      siret: entreprise?.siret ?? null,
+      raison_sociale: entreprise?.nom ?? null,
+      adresse_entreprise: entreprise?.adresse ?? null,
+      dirigeant: entreprise?.dirigeant ?? null,
+      ...justificatif,
+      user_id: userId,
+      marchand_id: marchandId,
+      tickets: 0,
+      note_interne: "Compte créé par le professionnel depuis le site.",
+    };
+    let vendeur = await base.from("vendeurs").insert(ligneVendeur).select("id").single();
+    // Tant que la colonne « prenom » manque (mise à jour SQL du 18 décembre 2026), le nom complet va dans « nom ».
+    if (vendeur.error && /prenom/i.test(vendeur.error.message)) {
+      const sansPrenom: Partial<typeof ligneVendeur> = { ...ligneVendeur };
+      delete sansPrenom.prenom;
+      vendeur = await base.from("vendeurs").insert({ ...sansPrenom, nom: `${prenom} ${nom}` }).select("id").single();
+    }
     if (vendeur.error) {
       // Pas de compte de connexion ni de boutique sans vendeur.
       await base.auth.admin.deleteUser(userId);

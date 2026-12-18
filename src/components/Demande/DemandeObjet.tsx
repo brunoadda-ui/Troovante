@@ -129,10 +129,10 @@ export default function DemandeObjet({ slug, nom, prix }: Props) {
 
   return (
     <>
-      <Button size="lg" full onClick={() => ouvrir("achat")}>
+      <Button size="md" full onClick={() => ouvrir("achat")}>
         Acheter — {prix}
       </Button>
-      <Button variant="secondary" size="lg" full onClick={() => ouvrir("question")}>
+      <Button variant="secondary" size="md" full onClick={() => ouvrir("question")}>
         Poser une question au vendeur
       </Button>
 

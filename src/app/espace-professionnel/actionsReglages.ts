@@ -1,9 +1,97 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { vendeurConnecte } from "@/lib/authVendeur";
+import { FORMATS_PHOTO, STOCKAGE_PHOTOS } from "@/lib/depot";
 import { LIEN_REGLAGES_VENDEUR } from "@/lib/liensVendeur";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+
+/* ---------- Photo de profil de la boutique ---------- */
+
+export type ReponsePhoto = { ok: true } | { ok: false; message: string };
+
+/** Une photo de profil s'affiche petite : 5 Mo suffisent largement (elle est allégée avant l'envoi). */
+const TAILLE_PROFIL_MAX = 5 * 1024 * 1024;
+
+/** La boutique (marchand) du vendeur connecté, avec sa photo actuelle. */
+async function boutiqueDuVendeur(): Promise<{ id: string; photo?: string } | { message: string }> {
+  const vendeur = await vendeurConnecte();
+  if (!vendeur) return { message: "Votre session a expiré. Rechargez la page et reconnectez-vous." };
+  if (!vendeur.marchandId) return { message: "Votre boutique n’est pas encore créée. Écrivez-nous." };
+  const { data, error } = await supabaseAdmin().from("marchands").select("photo").eq("id", vendeur.marchandId).maybeSingle();
+  if (error) return { message: "La photo de profil n’est pas encore activée sur le site. Écrivez-nous." };
+  return { id: vendeur.marchandId, photo: (data as { photo?: string | null } | null)?.photo ?? undefined };
+}
+
+/** Chemin d'un fichier du stockage « photos » d'après son adresse publique. */
+function cheminPhoto(src: string): string | undefined {
+  const repere = `/storage/v1/object/public/${STOCKAGE_PHOTOS}/`;
+  const position = src.indexOf(repere);
+  return position === -1 ? undefined : decodeURIComponent(src.slice(position + repere.length));
+}
+
+/** Autorise l'envoi d'une photo de profil ; le navigateur envoie ensuite le fichier lui-même. */
+export async function preparerPhotoProfil(
+  photo: { type: string; taille: number },
+): Promise<{ ok: true; chemin: string; jeton: string } | { ok: false; message: string }> {
+  const boutique = await boutiqueDuVendeur();
+  if ("message" in boutique) return { ok: false, message: boutique.message };
+  const extension = FORMATS_PHOTO[photo?.type];
+  if (!extension) return { ok: false, message: "La photo doit être au format JPEG, PNG ou WebP." };
+  if (!(photo.taille > 0) || photo.taille > TAILLE_PROFIL_MAX) {
+    return { ok: false, message: "La photo dépasse la taille maximale de 5 Mo." };
+  }
+  const chemin = `marchands/${boutique.id}/profil-${randomUUID()}.${extension}`;
+  const { data, error } = await supabaseAdmin().storage.from(STOCKAGE_PHOTOS).createSignedUploadUrl(chemin);
+  if (error || !data) return { ok: false, message: `Autorisation d’envoi impossible : ${error?.message ?? "motif inconnu"}` };
+  return { ok: true, chemin: data.path, jeton: data.token };
+}
+
+/** Enregistre la photo réellement arrivée dans le stockage et retire l'ancienne. */
+export async function confirmerPhotoProfil(chemin: string): Promise<ReponsePhoto> {
+  const boutique = await boutiqueDuVendeur();
+  if ("message" in boutique) return { ok: false, message: boutique.message };
+  const dossier = `marchands/${boutique.id}`;
+  if (typeof chemin !== "string" || !chemin.startsWith(`${dossier}/profil-`)) {
+    return { ok: false, message: "La photo n’a pas été reçue. Réessayez l’envoi." };
+  }
+
+  const base = supabaseAdmin();
+  const { data: fichiers, error: erreurListe } = await base.storage.from(STOCKAGE_PHOTOS).list(dossier);
+  if (erreurListe) return { ok: false, message: `Lecture de la photo impossible : ${erreurListe.message}` };
+  if (!(fichiers ?? []).some((fichier) => `${dossier}/${fichier.name}` === chemin)) {
+    return { ok: false, message: "La photo n’a pas été reçue. Réessayez l’envoi." };
+  }
+
+  const src = base.storage.from(STOCKAGE_PHOTOS).getPublicUrl(chemin).data.publicUrl;
+  const { error } = await base.from("marchands").update({ photo: src }).eq("id", boutique.id);
+  if (error) return { ok: false, message: `Enregistrement de la photo impossible : ${error.message}` };
+
+  await retirerDuStockage(boutique.photo, dossier);
+  revalidatePath(LIEN_REGLAGES_VENDEUR);
+  return { ok: true };
+}
+
+export async function supprimerPhotoProfil(): Promise<ReponsePhoto> {
+  const boutique = await boutiqueDuVendeur();
+  if ("message" in boutique) return { ok: false, message: boutique.message };
+  const { error } = await supabaseAdmin().from("marchands").update({ photo: null }).eq("id", boutique.id);
+  if (error) return { ok: false, message: `Suppression impossible : ${error.message}` };
+  await retirerDuStockage(boutique.photo, `marchands/${boutique.id}`);
+  revalidatePath(LIEN_REGLAGES_VENDEUR);
+  return { ok: true };
+}
+
+/** L'ancienne photo n'est plus affichée : un fichier resté dans le stockage ne gêne rien. */
+async function retirerDuStockage(src: string | undefined, dossier: string) {
+  const ancien = src ? cheminPhoto(src) : undefined;
+  if (!ancien?.startsWith(`${dossier}/`)) return;
+  const retrait = await supabaseAdmin().storage.from(STOCKAGE_PHOTOS).remove([ancien]);
+  if (retrait.error) console.error("Suppression d'une photo de profil du stockage impossible :", retrait.error.message);
+}
+
+/* ---------- Coordonnées ---------- */
 
 export type EtatCoordonnees = { statut: "initial" } | { statut: "erreur"; message: string } | { statut: "ok"; message: string };
 
@@ -12,28 +100,57 @@ const champ = (formulaire: FormData, nom: string, longueurMax: number) =>
     .trim()
     .slice(0, longueurMax);
 
+/** La colonne « prenom » manque tant que la mise à jour SQL du 18 décembre 2026 n'est pas passée. */
+const sansColonnePrenom = (message: string) => /prenom/i.test(message);
+
 /**
- * Le vendeur met à jour ses coordonnées de contact. Le nom de la boutique et
- * l'e-mail de connexion ne se changent pas ici : ils passent par TROOVANTE.
+ * Le vendeur met à jour le nom de sa boutique et ses coordonnées de contact.
+ * L'adresse de la boutique (lien public) ne change pas avec le nom.
  */
 export async function modifierCoordonnees(_precedent: EtatCoordonnees, formulaire: FormData): Promise<EtatCoordonnees> {
   const vendeur = await vendeurConnecte();
   if (!vendeur) return { statut: "erreur", message: "Votre session a expiré. Rechargez la page et reconnectez-vous." };
 
+  const boutique = champ(formulaire, "boutique", 160);
+  const prenom = champ(formulaire, "prenom", 80);
   const nom = champ(formulaire, "nom", 120);
   const telephone = champ(formulaire, "telephone", 40);
   const ville = champ(formulaire, "ville", 120);
+  const adresse = champ(formulaire, "adresse", 200);
+  if (!boutique) return { statut: "erreur", message: "Indiquez le nom de votre boutique." };
+  if (!/[\p{L}\p{N}]/u.test(boutique)) {
+    return { statut: "erreur", message: "Le nom de la boutique doit contenir au moins une lettre ou un chiffre." };
+  }
+  if (!prenom) return { statut: "erreur", message: "Indiquez votre prénom." };
   if (!nom) return { statut: "erreur", message: "Indiquez votre nom." };
   if (!/\d{6,}/.test(telephone.replace(/[\s.\-+()]/g, ""))) {
     return { statut: "erreur", message: "Indiquez un numéro de téléphone valide." };
   }
 
-  const { error } = await supabaseAdmin()
-    .from("vendeurs")
-    .update({ nom, telephone, ville: ville || null })
-    .eq("id", vendeur.id);
+  const base = supabaseAdmin();
+  const commun = { societe: boutique, telephone, ville: ville || null };
+  let { error } = await base.from("vendeurs").update({ ...commun, prenom, nom }).eq("id", vendeur.id);
+  // Sans la colonne « prenom », le nom complet reste dans « nom » comme avant.
+  if (error && sansColonnePrenom(error.message)) {
+    ({ error } = await base.from("vendeurs").update({ ...commun, nom: `${prenom} ${nom}` }).eq("id", vendeur.id));
+  }
   if (error) return { statut: "erreur", message: `Enregistrement impossible : ${error.message}` };
 
+  // Nom, ville et adresse publics : ceux de la boutique, affichés sur le site.
+  if (vendeur.marchandId) {
+    const maj = await base
+      .from("marchands")
+      .update({ nom: boutique, ville: ville || null, adresse: adresse || null })
+      .eq("id", vendeur.marchandId);
+    if (maj.error) {
+      return {
+        statut: "erreur",
+        message: "Vos coordonnées sont enregistrées, mais pas la boutique sur le site. Écrivez-nous si cela persiste.",
+      };
+    }
+    // Les fiches, la page boutique et le menu de l’en-tête relisent la base à chaque visite.
+  }
+
   revalidatePath(LIEN_REGLAGES_VENDEUR);
-  return { statut: "ok", message: "Vos coordonnées sont enregistrées." };
+  return { statut: "ok", message: "Vos modifications sont enregistrées." };
 }

@@ -40,6 +40,10 @@ export type Marchand = {
   ville?: string;
   region?: string;
   presentation?: string;
+  /** Adresse de la galerie ou de l'atelier, saisie par le vendeur et visible de tous. */
+  adresse?: string;
+  /** Photo de profil de la boutique (adresse publique), envoyée par le vendeur. */
+  photo?: string;
 };
 
 export type PhotoObjet = {

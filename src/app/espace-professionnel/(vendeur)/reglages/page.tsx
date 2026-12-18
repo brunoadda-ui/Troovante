@@ -1,20 +1,38 @@
 import type { Metadata } from "next";
-import { lienTelephone, site } from "@/data/site";
+import { site } from "@/data/site";
 import { exigerVendeur } from "@/lib/authVendeur";
-import { mouvementsTickets, nomPublic, phraseTickets, soldeTickets } from "@/lib/vendeurs";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { mouvementsTickets, nomPublic, prenomEtNom, soldeTickets } from "@/lib/vendeurs";
 import FormulaireCoordonnees from "./FormulaireCoordonnees";
+import PhotoProfil from "./PhotoProfil";
 import s from "./reglages.module.css";
 
 export const metadata: Metadata = { title: "Administration" };
 
 const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" });
 
+/** Adresse et photo publiques de la boutique (vides tant que les mises à jour SQL ne sont pas passées). */
+async function boutiquePublique(marchandId?: string): Promise<{ adresse?: string; photo?: string }> {
+  if (!marchandId) return {};
+  const { data } = await supabaseAdmin().from("marchands").select("*").eq("id", marchandId).maybeSingle();
+  const ligne = data as { adresse?: string | null; photo?: string | null } | null;
+  return { adresse: ligne?.adresse ?? undefined, photo: ligne?.photo ?? undefined };
+}
+
 const MOTIFS = { offert: "Ajout par TROOVANTE", publication: "Mise en ligne", correction: "Correction" } as const;
 
 /** Réglages du vendeur : son compte, ses coordonnées et ses tickets. */
 export default async function PageReglagesVendeur() {
   const vendeur = await exigerVendeur();
-  const [solde, mouvements] = await Promise.all([soldeTickets(vendeur), mouvementsTickets(vendeur.id)]);
+  const [solde, mouvements, boutique] = await Promise.all([
+    soldeTickets(vendeur),
+    mouvementsTickets(vendeur.id),
+    boutiquePublique(vendeur.marchandId),
+  ]);
+
+  // L'historique ne montre que les tickets reçus : les mises en ligne (−1) n'y figurent plus.
+  const ajouts = mouvements.filter((m) => m.quantite > 0);
+  const contact = prenomEtNom(vendeur);
 
   return (
     <div className={`container ${s.page}`}>
@@ -25,48 +43,46 @@ export default async function PageReglagesVendeur() {
           <h2 id="titre-compte" className={s.sousTitre}>
             Votre compte
           </h2>
-          <dl className={s.infos}>
-            <div>
-              <dt>Boutique</dt>
-              <dd>{nomPublic(vendeur)}</dd>
-            </div>
-            <div>
-              <dt>E-mail de connexion</dt>
-              <dd>{vendeur.email}</dd>
-            </div>
-          </dl>
-          <p className={s.aide}>
-            Pour changer le nom de la boutique, l’e-mail ou votre code d’accès, écrivez-nous à{" "}
-            <a href={`mailto:${site.email}`}>{site.email}</a> ou appelez le{" "}
-            <a href={lienTelephone(site.telephone)}>{site.telephone}</a>.
-          </p>
-          <hr className={s.separateur} />
-          <h3 className={s.petitTitre}>Vos coordonnées</h3>
-          <FormulaireCoordonnees nom={vendeur.nom} telephone={vendeur.telephone} ville={vendeur.ville} />
+          {vendeur.marchandId && (
+            <>
+              <h3 className={s.petitTitre}>Photo de profil</h3>
+              <PhotoProfil nom={nomPublic(vendeur)} photo={boutique.photo} />
+              <hr className={s.separateur} />
+            </>
+          )}
+          <FormulaireCoordonnees
+            boutique={nomPublic(vendeur)}
+            prenom={contact.prenom}
+            nom={contact.nom}
+            telephone={vendeur.telephone}
+            ville={vendeur.ville}
+            adresse={boutique.adresse}
+          />
         </section>
 
         <section className={s.carte} aria-labelledby="titre-tickets">
           <h2 id="titre-tickets" className={s.sousTitre}>
             Vos tickets
           </h2>
-          <p className={s.chiffre}>{phraseTickets(solde)}</p>
-          <p className={s.aide}>
-            Un ticket met un objet en ligne jusqu’à sa vente. Il n’est décompté qu’à la publication : un objet refusé
-            ne vous coûte rien.
-            {solde.reserves > 0 &&
-              ` ${solde.reserves} objet${solde.reserves > 1 ? "s" : ""} en attente de validation ${solde.reserves > 1 ? "réservent" : "réserve"} déjà ${solde.reserves > 1 ? "leur" : "son"} ticket.`}
-          </p>
+          <div className={s.compteur}>
+            <span className={s.chiffre}>{solde.illimite ? "∞" : solde.disponibles}</span>
+            <span className={s.compteurLibelle}>
+              {solde.illimite
+                ? "Tickets restants : illimités pour l’instant"
+                : `ticket${solde.disponibles > 1 ? "s" : ""} restant${solde.disponibles > 1 ? "s" : ""}`}
+            </span>
+          </div>
           {!solde.illimite && solde.disponibles === 0 && (
             <p className={s.aide}>
               Pour obtenir des tickets, écrivez-nous à <a href={`mailto:${site.email}`}>{site.email}</a>.
             </p>
           )}
-          {mouvements.length > 0 && (
+          {ajouts.length > 0 && (
             <>
               <hr className={s.separateur} />
               <h3 className={s.petitTitre}>Historique</h3>
               <ul className={s.historique}>
-                {mouvements.slice(0, 20).map((m) => (
+                {ajouts.slice(0, 20).map((m) => (
                   <li key={m.id}>
                     <span>
                       <span className={s.motif}>{MOTIFS[m.motif]}</span>
@@ -75,7 +91,7 @@ export default async function PageReglagesVendeur() {
                         {m.note ? ` · ${m.note}` : ""}
                       </span>
                     </span>
-                    <span className={s.quantite}>{m.quantite > 0 ? `+${m.quantite}` : m.quantite}</span>
+                    <span className={s.quantite}>+{m.quantite}</span>
                   </li>
                 ))}
               </ul>

@@ -1,26 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, ShieldCheck, Truck } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import DemandeObjet from "@/components/Demande/DemandeObjet";
-import FavoriButton from "@/components/Favoris/FavoriButton";
 import ObjetCard from "@/components/ObjetCard/ObjetCard";
+import AvatarMarchand from "@/components/ui/AvatarMarchand";
 import DisclosureRow from "@/components/ui/DisclosureRow";
 import { site } from "@/data/site";
 import { getDuMemeMarchand, getObjetParSlug, versCarte } from "@/lib/catalogue";
 import { cleSous, urlListe, urlOption, valeurSous } from "@/lib/filtres";
-import { compter, formatPrix } from "@/lib/format";
-import type { ObjetComplet } from "@/lib/types";
+import { formatPrix } from "@/lib/format";
+import { lienBoutique } from "@/lib/liensVendeur";
 import GalerieProduit from "@/components/ui/GalerieProduit";
 import s from "./objet.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
-
-const GARANTIES = [
-  { Icone: BadgeCheck, texte: "Authenticité et datation vérifiées par nos experts" },
-  { Icone: ShieldCheck, texte: "Paiement sécurisé, remboursé sous 14 jours après réception" },
-  { Icone: Truck, texte: "Expédié par le marchand ; frais de livraison en sus, indiqués avant l’achat" },
-];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -28,22 +22,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!objet) return {};
   const description = objet.histoire?.split("\n")[0] ?? `${objet.nom} — ${objet.origine}. Pièce unique, vérifiée par nos experts.`;
   return { title: objet.nom, description };
-}
-
-/** « Galerie Bertheau — antiquaire à Paris depuis 1987… 9 objets proposés sur TROOVANTE. » */
-function presenterMarchand(objet: ObjetComplet, nombreObjets: number): string | undefined {
-  const marchand = objet.marchand;
-  if (!marchand) return undefined;
-  const presentation = marchand.presentation
-    ? ` — ${marchand.presentation.charAt(0).toLowerCase()}${marchand.presentation.slice(1)}`
-    : marchand.ville
-      ? ` — ${marchand.ville}.`
-      : ".";
-  const confies =
-    nombreObjets > 1
-      ? ` ${compter(nombreObjets, "objet", "objets")} proposés sur TROOVANTE.`
-      : " Cet objet est proposé sur TROOVANTE.";
-  return `${marchand.nom}${presentation}${confies}`;
 }
 
 export default async function PageObjet({ params }: Props) {
@@ -76,7 +54,6 @@ export default async function PageObjet({ params }: Props) {
     { titre: "Dimensions et poids", texte: objet.dimensions },
     { titre: "État", texte: objet.etat },
     { titre: "Livraison et retours", texte: objet.livraison ?? site.livraisonParDefaut },
-    { titre: "Le marchand", texte: presenterMarchand(objet, duMemeMarchand.length + 1) },
   ].filter((rubrique): rubrique is { titre: string; texte: string } => Boolean(rubrique.texte));
 
   return (
@@ -120,60 +97,54 @@ export default async function PageObjet({ params }: Props) {
             photos={objet.photos}
             nom={objet.nom}
             slug={objet.slug}
-            titre={objet.nom}
             retour={`/univers/${objet.univers.slug}`}
           />
         </div>
 
-        <div className={s.details}>
-          <div className={s.heading}>
-            <div className={s.exclusive}>
-              <span className={s.exclusiveDot} />
-              Sélection TROOVANTE
+        <div className={s.colonne}>
+          {/* Colonne d'achat : un cadre compact, aux mêmes contours que la carte des photos. */}
+          <div className={s.details}>
+            <div className={s.heading}>
+              <h1 className={s.title}>{objet.nom}</h1>
+              <div className={s.provenance}>{provenance}</div>
             </div>
-            <h1 className={s.title}>{objet.nom}</h1>
-            <div className={s.provenance}>{provenance}</div>
-          </div>
 
-          <div className={s.priceBlock}>
-            <div className={s.price}>{prix}</div>
-            <div className={s.priceNote}>
-              Hors frais de livraison · Paiement en 3 fois possible
+            <div className={s.priceBlock}>
+              <div className={s.price}>{prix}</div>
+              <div className={s.priceNote}>
+                Hors frais de livraison · Paiement en 3 fois possible
+              </div>
+            </div>
+
+            {/* Histoire, dimensions, état… juste sous le prix. */}
+            <div className={s.rubriques}>
+              {rubriques.map((rubrique, i) => (
+                <DisclosureRow key={rubrique.titre} label={rubrique.titre} defaultOpen={i === 0}>
+                  {rubrique.texte.split(/\n\s*\n/).map((paragraphe) => (
+                    <p key={paragraphe}>{paragraphe}</p>
+                  ))}
+                </DisclosureRow>
+              ))}
+            </div>
+
+            <div className={s.actions}>
+              <DemandeObjet slug={objet.slug} nom={objet.nom} prix={prix} />
             </div>
           </div>
 
-          <div className={s.unique}>
-            <div className={s.uniqueTitle}>Un seul exemplaire disponible</div>
-            <div className={s.uniqueText}>
-              Cette pièce n’est proposée que sur TROOVANTE. Une fois vendue, elle disparaît du catalogue : nous ne
-              rééditons rien.
-            </div>
-          </div>
-
-          <div className={s.actions}>
-            <DemandeObjet slug={objet.slug} nom={objet.nom} prix={prix} />
-            <div className={s.callNote}>Ou appelez-nous au {site.telephone} — nous connaissons l’objet.</div>
-            <FavoriButton slug={objet.slug} nom={objet.nom} variante="texte" />
-          </div>
-
-          <ul className={s.guarantees}>
-            {GARANTIES.map(({ Icone, texte }) => (
-              <li key={texte}>
-                <Icone size={20} strokeWidth={1.5} aria-hidden="true" />
-                <span>{texte}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div>
-            {rubriques.map((rubrique, i) => (
-              <DisclosureRow key={rubrique.titre} label={rubrique.titre} defaultOpen={i === 0}>
-                {rubrique.texte.split(/\n\s*\n/).map((paragraphe) => (
-                  <p key={paragraphe}>{paragraphe}</p>
-                ))}
-              </DisclosureRow>
-            ))}
-          </div>
+          {/* Le marchand : photo, nom et adresse, toute la carte mène à sa boutique. */}
+          {objet.marchand && (
+            <Link href={lienBoutique(objet.marchand.slug)} className={s.marchand}>
+              <AvatarMarchand nom={objet.marchand.nom} photo={objet.marchand.photo} taille={48} />
+              <span className={s.marchandTexte}>
+                <span className={s.marchandNom}>{objet.marchand.nom}</span>
+                {(objet.marchand.adresse || objet.marchand.ville) && (
+                  <span className={s.marchandAdresse}>{objet.marchand.adresse || objet.marchand.ville}</span>
+                )}
+              </span>
+              <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" className={s.marchandFleche} />
+            </Link>
+          )}
         </div>
       </div>
 
