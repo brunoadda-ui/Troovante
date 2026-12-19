@@ -825,3 +825,13 @@
   accent-color: var(--ink);
   cursor: inherit;
 }
+
+/* Attente affichée dès le clic, avant l'arrivée de la page. */
+.chargement {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 40vh;
+  margin: 0;
+  color: var(--mute);
+}
