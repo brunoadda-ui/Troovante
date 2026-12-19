@@ -780,3 +780,48 @@
   border: 1px solid var(--ink);
   border-radius: var(--radius-sm);
 }
+
+/* ---------- Publication groupée, onglet « À traiter » ---------- */
+
+.barreSelection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-xl);
+}
+
+.ligneSelection {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ligneSelection > .ligne {
+  border-bottom: none;
+}
+
+.ligneSelection > .supprimerErreur {
+  padding-bottom: var(--space-md);
+}
+
+.ligneSelection > .supprimerErreur a,
+.succes a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Zone cliquable plus large que la case, pour ne pas ouvrir la fiche par erreur. */
+.caseLigne {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: stretch;
+  padding: 0 var(--space-sm) 0 0;
+  cursor: pointer;
+}
+
+.caseLigne input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: inherit;
+}

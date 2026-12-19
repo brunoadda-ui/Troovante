@@ -15,6 +15,7 @@ import { confirmerAjout, marquerIA, mettreEnPrincipale, preparerAjout, supprimer
 import { slugifier } from "@/lib/slug";
 import { supprimerDepotEtObjet, type ResultatSuppression } from "@/lib/suppressionDepot";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { ficheParDefaut } from "@/lib/publicationDirecte";
 import type { PhotoObjet } from "@/lib/types";
 import { bougerTickets, lireVendeur, nomPublic, TICKETS_ILLIMITES } from "@/lib/vendeurs";
 
@@ -70,11 +71,30 @@ export async function seDeconnecter() {
  */
 export async function publierDepot(_precedent: EtatAction, formulaire: FormData): Promise<EtatPublication> {
   await exigerAdmin();
+  return avecMotif(() => publierSansControle(formulaire));
+}
 
-  // Toute erreur imprévue est renvoyée avec son motif, pour s'afficher sous le bouton
-  // au lieu de remplacer la page par un écran d'erreur générique.
+/** Publie un dépôt depuis la liste, tel que le professionnel l'a rempli, sans passer par sa fiche. */
+export async function publierDepotDirect(depotId: string): Promise<EtatPublication> {
+  await exigerAdmin();
+  return avecMotif(async () => {
+    const depot = await lireDepot(String(depotId).slice(0, 40));
+    if (!depot) return erreur("Ce dépôt est introuvable.");
+    if (depot.statut !== "nouveau") return erreur("Ce dépôt n’est plus à traiter.");
+    if (depot.iaStatut === "en_cours") {
+      return erreur("Sa mise en situation est en cours de génération. Réessayez dans une minute.");
+    }
+    return publierSansControle(ficheParDefaut(depot, await getUnivers()));
+  });
+}
+
+/**
+ * Toute erreur imprévue est renvoyée avec son motif, pour s'afficher dans la page
+ * au lieu de la remplacer par un écran d'erreur générique.
+ */
+async function avecMotif(publier: () => Promise<EtatPublication>): Promise<EtatPublication> {
   try {
-    return await publierSansControle(formulaire);
+    return await publier();
   } catch (probleme) {
     const motif = probleme instanceof Error ? probleme.message : String(probleme);
     console.error("Publication d'un dépôt impossible :", probleme);

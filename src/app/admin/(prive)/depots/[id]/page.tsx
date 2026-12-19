@@ -6,10 +6,11 @@ import f from "@/components/ui/form.module.css";
 import { exigerAdmin } from "@/lib/auth";
 import { getUnivers } from "@/lib/catalogue";
 import { PHOTOS_MAX_ADMIN, PROFILS, estMarqueeIA } from "@/lib/depot";
-import { liensPhotosPrivees, lireDepot, type Depot } from "@/lib/depots";
+import { liensPhotosPrivees, lireDepot } from "@/lib/depots";
 import { formatPrix } from "@/lib/format";
 import { lienTelephone } from "@/data/site";
 import { DECORS, decorParDefaut, photoroomConfigure } from "@/lib/miseEnSituation";
+import { dimensionsEnTexte } from "@/lib/publicationDirecte";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { lireVendeur, nomPublic, TICKETS_ILLIMITES } from "@/lib/vendeurs";
 import { changerStatutDepot } from "../../../actions";
@@ -26,21 +27,6 @@ export const maxDuration = 120;
 type Props = { params: Promise<{ id: string }> };
 
 const dateHeure = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" });
-
-/** 42.5 → « 42,5 » */
-const mesure = (valeur: number) => String(valeur).replace(".", ",");
-
-/** « Hauteur 85 cm · Largeur 128,5 cm · Profondeur 60 cm · 62 kg » */
-function dimensionsEnTexte(depot: Depot): string {
-  return [
-    `Hauteur ${mesure(depot.hauteurCm)} cm`,
-    `Largeur ${mesure(depot.largeurCm)} cm`,
-    depot.profondeurCm && `Profondeur ${mesure(depot.profondeurCm)} cm`,
-    depot.poidsKg && `${mesure(depot.poidsKg)} kg`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
 
 export default async function PageDepot({ params }: Props) {
   await exigerAdmin();
