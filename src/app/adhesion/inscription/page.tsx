@@ -74,6 +74,31 @@ export default async function PageInscriptionVendeur() {
             <Champ prefixe="inscription" name="ville" libelle="Ville" autoComplete="address-level2" maxLength={120} requis={false} />
           </div>
 
+          <div className={a.champ}>
+            <div className={a.deuxColonnes}>
+              <Champ
+                prefixe="inscription"
+                name="site_internet"
+                libelle="Site internet"
+                autoComplete="url"
+                inputMode="url"
+                maxLength={200}
+                placeholder="www.maboutique.fr"
+                requis={false}
+              />
+              <Champ
+                prefixe="inscription"
+                name="instagram"
+                libelle="Instagram"
+                autoComplete="off"
+                maxLength={200}
+                placeholder="@maboutique"
+                requis={false}
+              />
+            </div>
+            <span className={a.aide}>Visibles de tous, sur votre boutique et sous vos objets. Modifiables dans vos réglages.</span>
+          </div>
+
           <fieldset className={a.justificatifs}>
             <legend className={a.libelle}>
               Justificatif<span className={a.facultatif}> · facultatif</span>

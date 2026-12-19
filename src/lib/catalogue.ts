@@ -45,6 +45,9 @@ type LigneMarchand = {
   /** Absents tant que supabase/maj-2026-12-19-contact-boutique.sql n'a pas été collé. */
   telephone?: string | null;
   email?: string | null;
+  /** Absents tant que supabase/maj-2026-12-19-site-instagram.sql n'a pas été collé. */
+  site_internet?: string | null;
+  instagram?: string | null;
 };
 
 /** Colonne inconnue (mise à jour SQL pas encore passée). */
@@ -53,7 +56,13 @@ const COLONNE_ABSENTE = new Set(["42703", "PGRST204"]);
 /** Les marchands, avec leurs coordonnées publiques, leur photo et leurs talents si ces colonnes existent déjà en base. */
 async function lireMarchands(base: ReturnType<typeof supabase>) {
   const colonnes = "id, slug, nom, ville, region, presentation, masque";
-  for (const enPlus of [", adresse, photo, talents, telephone, email", ", adresse, photo, talents", ", adresse, photo", ", adresse"]) {
+  for (const enPlus of [
+    ", adresse, photo, talents, telephone, email, site_internet, instagram",
+    ", adresse, photo, talents, telephone, email",
+    ", adresse, photo, talents",
+    ", adresse, photo",
+    ", adresse",
+  ]) {
     const lecture = await base.from("marchands").select(`${colonnes}${enPlus}`);
     if (!lecture.error || !COLONNE_ABSENTE.has(lecture.error.code)) return lecture;
   }
@@ -142,6 +151,8 @@ async function lireSupabase(): Promise<{ univers: Univers[]; marchands: Marchand
       adresse: m.adresse ?? undefined,
       telephone: m.telephone ?? undefined,
       email: m.email ?? undefined,
+      siteInternet: m.site_internet ?? undefined,
+      instagram: m.instagram ?? undefined,
       photo: m.photo ?? undefined,
       talents: m.talents ?? [],
     })),

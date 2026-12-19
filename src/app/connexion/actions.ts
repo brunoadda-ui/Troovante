@@ -18,6 +18,7 @@ import {
   type CleJustificatif,
 } from "@/lib/justificatifs";
 import { retourSur } from "@/lib/liensAcheteur";
+import { lireInstagram, lireSiteInternet, sansColonnesLiens } from "@/lib/liensPublics";
 import { LIEN_INSCRIPTION_ENVOYEE } from "@/lib/liensVendeur";
 import { slugifier } from "@/lib/slug";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
@@ -176,6 +177,9 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
   const email = champ(formulaire, "email", 160).toLowerCase();
   const telephone = champ(formulaire, "telephone", 30);
   const ville = champ(formulaire, "ville", 120);
+  // « site_web », plus haut, est le piège à robots : le vrai champ s'appelle « site_internet ».
+  const siteInternet = lireSiteInternet(champ(formulaire, "site_internet", 200));
+  const instagram = lireInstagram(champ(formulaire, "instagram", 200));
   const motDePasse = String(formulaire.get("mot_de_passe") ?? "");
   const numero = chiffresSeuls(champ(formulaire, "siren", 30));
   const dossier = champ(formulaire, "dossier", 40);
@@ -187,6 +191,8 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erreur("Cette adresse e-mail ne semble pas valide.");
   const chiffres = telephone.replace(/\D/g, "").length;
   if (chiffres < 9 || chiffres > 15) return erreur("Ce numéro de téléphone ne semble pas valide.");
+  if (!siteInternet.ok) return erreur(siteInternet.message);
+  if (!instagram.ok) return erreur(instagram.message);
   if (motDePasse.length < MDP_MIN) return erreur(`Choisissez un mot de passe d’au moins ${MDP_MIN} caractères.`);
   if (motDePasse.length > MDP_MAX) return erreur(`Le mot de passe ne doit pas dépasser ${MDP_MAX} caractères.`);
   // SIREN facultatif pour l'instant (décision du 15 décembre 2026) ; s'il est saisi, il est vérifié.
@@ -246,7 +252,16 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
     }
     const userId = compte.data.user.id;
 
-    const marchand = await base.from("marchands").insert({ slug, nom: affiche, ville: ville || null, masque: false }).select("id").single();
+    const ligneMarchand = { slug, nom: affiche, ville: ville || null, masque: false };
+    let marchand = await base
+      .from("marchands")
+      .insert({ ...ligneMarchand, site_internet: siteInternet.valeur, instagram: instagram.valeur })
+      .select("id")
+      .single();
+    // Sans ces deux colonnes, l'inscription aboutit quand même ; le vendeur les saisira dans ses réglages.
+    if (marchand.error && sansColonnesLiens(marchand.error.message)) {
+      marchand = await base.from("marchands").insert(ligneMarchand).select("id").single();
+    }
     if (marchand.error) {
       await base.auth.admin.deleteUser(userId);
       throw new Error(marchand.error.message);

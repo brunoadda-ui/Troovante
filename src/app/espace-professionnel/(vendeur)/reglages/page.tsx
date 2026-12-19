@@ -14,16 +14,18 @@ export const metadata: Metadata = { title: "Administration" };
 const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" });
 
 /** Coordonnées, photo et talents publics de la boutique (vides tant que les mises à jour SQL ne sont pas passées). */
-type BoutiquePublique = { adresse?: string; telephone?: string; email?: string; photo?: string; talents: string[] };
+type BoutiquePublique = { adresse?: string; telephone?: string; email?: string; siteInternet?: string; instagram?: string; photo?: string; talents: string[] };
 
 async function boutiquePublique(marchandId?: string): Promise<BoutiquePublique> {
   if (!marchandId) return { talents: [] };
   const { data } = await supabaseAdmin().from("marchands").select("*").eq("id", marchandId).maybeSingle();
-  const ligne = data as { [cle in "adresse" | "telephone" | "email" | "photo"]?: string | null } & { talents?: string[] | null } | null;
+  const ligne = data as { [cle in "adresse" | "telephone" | "email" | "site_internet" | "instagram" | "photo"]?: string | null } & { talents?: string[] | null } | null;
   return {
     adresse: ligne?.adresse ?? undefined,
     telephone: ligne?.telephone ?? undefined,
     email: ligne?.email ?? undefined,
+    siteInternet: ligne?.site_internet ?? undefined,
+    instagram: ligne?.instagram ?? undefined,
     photo: ligne?.photo ?? undefined,
     talents: ligne?.talents ?? [],
   };
@@ -69,6 +71,8 @@ export default async function PageReglagesVendeur() {
             adresse={boutique.adresse}
             telephonePublic={boutique.telephone}
             emailPublic={boutique.email}
+            siteInternet={boutique.siteInternet}
+            instagram={boutique.instagram}
           />
           <hr className={s.separateur} />
           <FormulaireEmailConnexion email={vendeur.email} />

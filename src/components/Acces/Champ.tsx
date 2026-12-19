@@ -9,7 +9,7 @@ type Props = {
   requis?: boolean;
   placeholder?: string;
   aide?: string;
-  inputMode?: "numeric";
+  inputMode?: "numeric" | "url";
   pattern?: string;
   /** Préfixe des identifiants, pour éviter les doublons dans la page. */
   prefixe?: string;

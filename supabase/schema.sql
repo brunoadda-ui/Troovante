@@ -144,6 +144,10 @@ alter table public.marchands add column if not exists photo text;
 alter table public.marchands add column if not exists telephone text;
 alter table public.marchands add column if not exists email text;
 
+-- Site internet et compte Instagram de la boutique, saisis par le vendeur (mise à jour du 19 décembre 2026).
+alter table public.marchands add column if not exists site_internet text;
+alter table public.marchands add column if not exists instagram text;
+
 -- ---------- Les vendeurs (comptes de l'espace vendeur) ----------
 -- Table privée. Un vendeur se connecte avec son e-mail et un code d'accès
 -- personnel, créé par TROOVANTE : c'est le mot de passe de son compte
