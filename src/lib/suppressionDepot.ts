@@ -6,7 +6,7 @@ import { supabaseAdmin } from "./supabaseAdmin";
 export type ResultatSuppression = { ok: true; slug?: string } | { ok: false; message: string };
 
 /** Efface tous les fichiers d'un dossier du stockage (un seul niveau, comme les dépôts et les objets). */
-async function viderDossier(stockage: string, dossier: string): Promise<string | null> {
+export async function viderDossier(stockage: string, dossier: string): Promise<string | null> {
   const fichiers = supabaseAdmin().storage.from(stockage);
   const { data, error } = await fichiers.list(dossier, { limit: 1000 });
   if (error) return error.message;

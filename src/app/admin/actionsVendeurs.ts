@@ -8,6 +8,7 @@ import { changerEmailConnexion } from "@/lib/emailConnexion";
 import { lireEntier } from "@/lib/filtres";
 import { slugifier } from "@/lib/slug";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { supprimerVendeurNonValide } from "@/lib/suppressionVendeur";
 import { bougerTickets, lireVendeur, nomPublic } from "@/lib/vendeurs";
 
 /**
@@ -223,6 +224,18 @@ export async function nouveauCode(vendeurId: string): Promise<ReponseCode> {
 
   revalidatePath(`/admin/vendeurs/${vendeur.id}`);
   return { ok: true, code, email: vendeur.email };
+}
+
+// ---------------------------------------------------------------------------
+// Suppression définitive (vendeurs refusés ou en attente seulement)
+// ---------------------------------------------------------------------------
+
+export async function supprimerVendeur(vendeurId: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  await exigerAdmin();
+  const resultat = await supprimerVendeurNonValide(String(vendeurId).slice(0, 40));
+  // La fiche ouverte n'est pas rechargée : le navigateur revient de lui-même à la liste.
+  if (resultat.ok) revalidatePath("/admin/vendeurs");
+  return resultat;
 }
 
 // ---------------------------------------------------------------------------

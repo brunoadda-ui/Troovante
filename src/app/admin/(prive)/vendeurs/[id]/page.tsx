@@ -11,6 +11,7 @@ import s from "../../../admin.module.css";
 import ChampsVendeur from "../ChampsVendeur";
 import FormulaireAction from "../FormulaireAction";
 import NouveauCode from "../NouveauCode";
+import SupprimerVendeur from "../SupprimerVendeur";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -274,6 +275,17 @@ export default async function PageVendeur({ params }: Props) {
               }
             />
           </div>
+
+          {vendeur.validation !== "validee" && (
+            <div className={s.zoneSuppression}>
+              <h2 className={s.subtitle}>Supprimer le vendeur</h2>
+              <p>
+                Sa fiche, son compte de connexion, sa boutique et ses justificatifs seront effacés, sans retour possible.
+                La personne pourra se réinscrire avec la même adresse.
+              </p>
+              <SupprimerVendeur vendeurId={vendeur.id} nom={nomPublic(vendeur)} email={vendeur.email} />
+            </div>
+          )}
         </div>
       </div>
     </div>
