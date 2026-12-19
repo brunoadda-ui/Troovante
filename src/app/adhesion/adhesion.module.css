@@ -22,7 +22,7 @@
 
 .title {
   margin: 0;
-  font: var(--weight-medium) clamp(42px, 4.6vw, 76px) / 1.02 var(--font-campaign);
+  font: var(--weight-medium) clamp(42px, 4.6vw, 76px) / 1.02 var(--font-heading);
 }
 
 .lead {
@@ -52,7 +52,7 @@
 
 .h2 {
   margin: 0 0 var(--space-lg);
-  font: var(--type-heading-lg);
+  font: var(--weight-medium) 28px / 1.18 var(--font-heading);
 }
 
 .text {
@@ -80,7 +80,7 @@
 
 .publicTitle {
   margin: 0;
-  font: var(--weight-medium) 34px / 1.05 var(--font-campaign);
+  font: var(--weight-medium) 24px / 1.2 var(--font-heading);
 }
 
 /* ---------- Les quatre étapes ---------- */
@@ -100,7 +100,7 @@
 }
 
 .stepNum {
-  font: var(--weight-medium) 48px / 1 var(--font-campaign);
+  font: var(--weight-medium) 48px / 1 var(--font-heading);
   color: var(--accent);
 }
 
@@ -165,7 +165,7 @@
 
 .ctaTitle {
   margin: 0;
-  font: var(--type-heading-xl);
+  font: var(--weight-medium) 38px / 1.12 var(--font-heading);
   text-wrap: pretty;
 }
 
