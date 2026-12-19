@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { mouvementsTickets, nomPublic, prenomEtNom, soldeTickets } from "@/lib/vendeurs";
 import ChoixTalents from "./ChoixTalents";
 import FormulaireCoordonnees from "./FormulaireCoordonnees";
+import FormulaireEmailConnexion from "./FormulaireEmailConnexion";
 import PhotoProfil from "./PhotoProfil";
 import s from "./reglages.module.css";
 
@@ -69,6 +70,8 @@ export default async function PageReglagesVendeur() {
             telephonePublic={boutique.telephone}
             emailPublic={boutique.email}
           />
+          <hr className={s.separateur} />
+          <FormulaireEmailConnexion email={vendeur.email} />
         </section>
 
         <section className={s.carte} aria-labelledby="titre-tickets">

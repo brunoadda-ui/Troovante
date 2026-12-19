@@ -32,3 +32,15 @@ export function emailObjetRefuse(a: string, nomObjet: string): Promise<Resultat>
     html: gabaritEmail(["Bonjour,", corps]),
   });
 }
+
+/** Prévient l'ancienne adresse que la connexion se fait désormais avec une autre. */
+export function emailAdresseChangee(ancienne: string, nouvelle: string): Promise<Resultat> {
+  const corps = `L’adresse de connexion de votre espace professionnel TROOVANTE a été remplacée par ${nouvelle}. Votre mot de passe n’a pas changé.`;
+  const alerte = "Si vous n’êtes pas à l’origine de ce changement, écrivez-nous sans attendre.";
+  return envoyerEmail({
+    a: ancienne,
+    sujet: "Votre adresse de connexion TROOVANTE a changé",
+    texte: `Bonjour,\n\n${corps}\n\n${alerte}\n`,
+    html: gabaritEmail(["Bonjour,", corps, alerte]),
+  });
+}

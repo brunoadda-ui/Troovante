@@ -1,10 +1,15 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { vendeurConnecte } from "@/lib/authVendeur";
+import { normaliserCode } from "@/lib/codeAcces";
 import { FORMATS_PHOTO, STOCKAGE_PHOTOS } from "@/lib/depot";
+import { changerEmailConnexion } from "@/lib/emailConnexion";
+import { emailAdresseChangee } from "@/lib/emailsVendeur";
 import { LIEN_REGLAGES_VENDEUR } from "@/lib/liensVendeur";
+import { cleSupabase, urlSupabase } from "@/lib/supabase";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { CLES_TALENTS } from "@/lib/talents";
 
@@ -178,6 +183,51 @@ export async function modifierCoordonnees(_precedent: EtatCoordonnees, formulair
 
   revalidatePath(LIEN_REGLAGES_VENDEUR);
   return { statut: "ok", message: "Vos modifications sont enregistrées." };
+}
+
+/* ---------- E-mail de connexion ---------- */
+
+/**
+ * Le vendeur change l'adresse avec laquelle il se connecte. Son mot de passe (ou code d'accès) est
+ * redemandé : une session restée ouverte ne suffit pas pour s'approprier le compte.
+ */
+export async function modifierEmailConnexion(_precedent: EtatCoordonnees, formulaire: FormData): Promise<EtatCoordonnees> {
+  const vendeur = await vendeurConnecte();
+  if (!vendeur || !urlSupabase || !cleSupabase) {
+    return { statut: "erreur", message: "Votre session a expiré. Rechargez la page et reconnectez-vous." };
+  }
+  const secret = String(formulaire.get("secret") ?? "").slice(0, 72);
+  if (!secret) return { statut: "erreur", message: "Saisissez votre mot de passe actuel." };
+
+  // Client éphémère : il sert seulement à vérifier le mot de passe, sans toucher à la session en cours.
+  const verif = createClient(urlSupabase, cleSupabase, { auth: { persistSession: false, autoRefreshToken: false } });
+  const code = normaliserCode(secret);
+  let reconnu = false;
+  for (const essai of code && code !== secret ? [secret, code] : [secret]) {
+    const { data, error } = await verif.auth.signInWithPassword({ email: vendeur.email, password: essai });
+    if (error?.status === 429) {
+      return { statut: "erreur", message: "Trop de tentatives. Patientez quelques minutes avant de réessayer." };
+    }
+    if (!error && data.user?.id === vendeur.userId) {
+      reconnu = true;
+      await verif.auth.signOut({ scope: "local" });
+      break;
+    }
+  }
+  if (!reconnu) return { statut: "erreur", message: "Mot de passe ou code d’accès incorrect." };
+
+  const changement = await changerEmailConnexion(vendeur, champ(formulaire, "email", 160));
+  if (!changement.ok) return { statut: "erreur", message: changement.message };
+
+  // L'ancienne adresse est prévenue, au cas où le vendeur ne serait pas à l'origine du changement.
+  const avis = await emailAdresseChangee(vendeur.email, changement.email);
+  if (!avis.ok) console.error("Avis de changement d'adresse non envoyé :", avis.message);
+
+  revalidatePath(LIEN_REGLAGES_VENDEUR);
+  return {
+    statut: "ok",
+    message: `C’est enregistré : connectez-vous désormais avec ${changement.email}. Votre mot de passe reste le même.`,
+  };
 }
 
 /* ---------- Talents ---------- */

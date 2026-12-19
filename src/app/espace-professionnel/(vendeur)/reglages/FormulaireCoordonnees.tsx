@@ -101,6 +101,7 @@ export default function FormulaireCoordonnees({
       <label className={f.field}>
         E-mail public
         <input name="emailPublic" type="email" defaultValue={emailPublic ?? ""} maxLength={160} autoComplete="off" />
+        <span className={f.hint}>Pour les visiteurs seulement : il ne change pas votre adresse de connexion.</span>
       </label>
       {etat.statut === "erreur" && (
         <p className={f.error} role="alert">
