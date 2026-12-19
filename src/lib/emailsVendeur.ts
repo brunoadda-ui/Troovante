@@ -1,6 +1,7 @@
 import "server-only";
 
 import { adresseSite, envoyerEmail, gabaritEmail } from "@/lib/email";
+import { LIEN_CONNEXION_VENDEUR } from "@/lib/liensVendeur";
 
 /**
  * E-mails envoyés au vendeur quand TROOVANTE publie ou refuse son dépôt.
@@ -30,6 +31,21 @@ export function emailObjetRefuse(a: string, nomObjet: string): Promise<Resultat>
     sujet: `Votre objet « ${nomObjet} » n’a pas été retenu`,
     texte: `Bonjour,\n\n${corps}\n`,
     html: gabaritEmail(["Bonjour,", corps]),
+  });
+}
+
+/** « Votre espace professionnel est ouvert », quand TROOVANTE valide l'inscription. */
+export function emailCompteValide(a: string, boutique: string): Promise<Resultat> {
+  const lien = `${adresseSite()}${LIEN_CONNEXION_VENDEUR}`;
+  const intro = `Bonne nouvelle : votre inscription est validée. L’espace professionnel de « ${boutique} » est ouvert et vous pouvez y déposer vos objets.`;
+  const acces = `Connectez-vous avec l’adresse ${a} et le mot de passe choisi à l’inscription.`;
+  const oubli = "Mot de passe oublié ? Un lien sur la page de connexion permet d’en choisir un nouveau.";
+  const signature = "L’équipe TROOVANTE";
+  return envoyerEmail({
+    a,
+    sujet: "Votre espace professionnel TROOVANTE est ouvert",
+    texte: `Bonjour,\n\n${intro}\n\n${acces}\n\nSe connecter : ${lien}\n\n${oubli}\n\n${signature}\n`,
+    html: gabaritEmail(["Bonjour,", intro, acces], { libelle: "Se connecter", lien }, [oubli, signature]),
   });
 }
 

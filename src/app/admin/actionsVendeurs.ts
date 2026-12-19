@@ -5,6 +5,7 @@ import { ADMINS, exigerAdmin } from "@/lib/auth";
 import { genererCode } from "@/lib/codeAcces";
 import { PROFILS } from "@/lib/depot";
 import { changerEmailConnexion } from "@/lib/emailConnexion";
+import { emailCompteValide } from "@/lib/emailsVendeur";
 import { lireEntier } from "@/lib/filtres";
 import { slugifier } from "@/lib/slug";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
@@ -350,9 +351,16 @@ export async function changerValidation(_precedent: EtatFormulaire, formulaire: 
 
   revalidatePath(`/admin/vendeurs/${vendeur.id}`);
   revalidatePath("/admin/vendeurs");
-  return ok(
-    decision === "validee"
-      ? `Compte validé : ${nomPublic(vendeur)} peut maintenant se connecter et déposer ses objets.`
-      : `Demande refusée : ${nomPublic(vendeur)} ne peut pas se connecter.`,
-  );
+  if (decision === "refusee") return ok(`Demande refusée : ${nomPublic(vendeur)} ne peut pas se connecter.`);
+  if (!vendeur.actif) return ok("Compte validé, mais il est désactivé : le vendeur n’a pas été prévenu et ne peut pas encore se connecter.");
+
+  const valide = `Compte validé : ${nomPublic(vendeur)} peut maintenant se connecter et déposer ses objets.`;
+  // Déjà validé (page restée ouverte, double clic) : pas de second e-mail.
+  if (vendeur.validation === "validee") return ok(valide);
+  const envoi = await emailCompteValide(vendeur.email, nomPublic(vendeur));
+  if (!envoi.ok) {
+    console.error("E-mail de validation du compte non envoyé :", envoi.message);
+    return ok(`${valide} L’e-mail n’a pas pu partir : prévenez-le vous-même à ${vendeur.email}.`);
+  }
+  return ok(`${valide} Un e-mail vient de lui être envoyé à ${vendeur.email}.`);
 }
