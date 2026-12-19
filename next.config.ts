@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: imagesSupabase(),
   },
+  experimental: {
+    // Site local seulement : les pages attendaient des messages de débogage envoyés à part, par la
+    // connexion de rechargement automatique. S'ils se perdaient, la page restait sur « Chargement… ».
+    reactDebugChannel: false,
+  },
 };
 
 export default nextConfig;
