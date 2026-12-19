@@ -395,11 +395,25 @@
 }
 
 .colonnes {
+  --ecart-colonnes: var(--space-section);
   display: grid;
-  gap: var(--space-xl) var(--space-section);
+  gap: var(--space-xl) var(--ecart-colonnes);
+}
+
+/* Trait fin vertical entre deux listes, au milieu de l'écart. */
+.col + .col::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--ecart-colonnes) / -2);
+  width: 1px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  pointer-events: none;
 }
 
 .col {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -541,7 +555,8 @@
 }
 
 .panelSerre .colonnes {
-  gap: var(--space-lg) var(--space-xl);
+  --ecart-colonnes: var(--space-xl);
+  row-gap: var(--space-lg);
 }
 
 .panelSerre .col {
