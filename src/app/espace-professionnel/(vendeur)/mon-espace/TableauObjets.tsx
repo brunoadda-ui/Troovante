@@ -54,7 +54,7 @@ type Props = { lignes: LigneObjet[]; legende?: string };
  * La liste des objets du vendeur, en tableau : photo et nom, statut, date,
  * prix, puis le lien pour gérer l'objet. Les objets cochés se suppriment
  * ensemble ou changent de place dans la boutique (objets en ligne seulement). Sur téléphone, le tableau défile
- * de côté plutôt que de cacher des colonnes.
+ * de côté plutôt que de cacher des colonnes, et « Gérer » reste fixe à droite.
  */
 export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }: Props) {
   const [recherche, setRecherche] = useState("");
@@ -218,7 +218,7 @@ export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }
             <th scope="col" className={s.droite}>
               Prix
             </th>
-            <th scope="col" className={s.droite}>
+            <th scope="col" className={`${s.droite} ${s.colonneGerer}`}>
               <span className={s.legende}>Gérer</span>
             </th>
           </tr>
@@ -278,7 +278,7 @@ export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }
                 )}
               </td>
               <td className={`${s.droite} ${s.prix}`}>{ligne.prix}</td>
-              <td className={s.droite}>
+              <td className={`${s.droite} ${s.colonneGerer}`}>
                 {ligne.href && (
                   <Link href={ligne.href} className={s.gerer} aria-label={`Gérer « ${ligne.titre} »`} tabIndex={-1}>
                     Gérer

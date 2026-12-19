@@ -322,3 +322,56 @@
   margin: 0 0 var(--space-md);
   font: var(--type-caption-md);
 }
+
+/* Écran étroit : « Gérer » reste collé au bord droit pendant que le tableau défile dessous. */
+@media (max-width: 899px) {
+  .tableau .colonneGerer {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    padding: 0;
+    background: var(--canvas);
+  }
+
+  /* Trait de séparation (une bordure de cellule ne suivrait pas le défilement). */
+  .tableau .colonneGerer::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 1px;
+    background: var(--hairline);
+  }
+
+  .ligneLien:hover .colonneGerer {
+    background: var(--soft-cloud);
+  }
+
+  /* Toute la largeur de la colonne réagit au doigt. */
+  .gerer {
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--space-sm);
+  }
+}
+
+/* Téléphone : colonnes resserrées, pour lire le nom de l'objet sans faire défiler. */
+@media (max-width: 639px) {
+  .tableau th,
+  .tableau td {
+    padding: var(--space-sm);
+  }
+
+  .tableau .colonneCase {
+    width: 44px;
+    padding: 0;
+  }
+
+  .tableau .colonneObjet {
+    min-width: 210px;
+    padding-left: 0;
+  }
+
+  .objet {
+    gap: var(--space-sm);
+  }
+}
