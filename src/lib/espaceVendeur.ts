@@ -35,6 +35,8 @@ export type ObjetVendeur = {
   dimensions?: string;
   etat?: string;
   publieLe?: string;
+  /** Place choisie dans la boutique (1 = premier) ; absente si jamais classé. */
+  rangBoutique?: number;
 };
 
 type Ligne = {
@@ -51,6 +53,7 @@ type Ligne = {
   dimensions: string | null;
   etat: string | null;
   publie_le: string | null;
+  rang_boutique?: number | null;
 };
 
 const versObjet = (l: Ligne): ObjetVendeur => ({
@@ -67,6 +70,7 @@ const versObjet = (l: Ligne): ObjetVendeur => ({
   dimensions: l.dimensions ?? undefined,
   etat: l.etat ?? undefined,
   publieLe: l.publie_le ?? undefined,
+  rangBoutique: l.rang_boutique ?? undefined,
 });
 
 const COLONNES = "id, slug, nom, prix, statut, photos, origine, attributs, signature, histoire, dimensions, etat, publie_le";
@@ -77,7 +81,8 @@ export async function listerObjetsDuVendeur(vendeur: Vendeur): Promise<ObjetVend
   if (!vendeur.marchandId) return [];
   const { data, error } = await supabaseAdmin()
     .from("objets")
-    .select(COLONNES)
+    // Toutes les colonnes : « rang_boutique » manque tant que sa mise à jour SQL n'est pas passée.
+    .select("*")
     .eq("marchand_id", vendeur.marchandId)
     .in("statut", [...STATUTS_OBJET_VENDEUR])
     .order("publie_le", { ascending: false, nullsFirst: false })

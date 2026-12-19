@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { vendeurConnecte } from "@/lib/authVendeur";
 import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, controlerCreation, lireCreation, versAttributs } from "@/lib/creation";
 import { FORMATS_PHOTO, STOCKAGE_PHOTOS, TAILLE_PHOTO_MAX, type ReponsePreparation } from "@/lib/depot";
-import { PHOTOS_OBJET_MAX, lireObjetDuVendeur, type ObjetVendeur } from "@/lib/espaceVendeur";
+import { PHOTOS_OBJET_MAX, lireObjetDuVendeur, listerObjetsDuVendeur, type ObjetVendeur } from "@/lib/espaceVendeur";
 import { lireEntier } from "@/lib/filtres";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { supprimerDepotEtObjet, supprimerObjet } from "@/lib/suppressionDepot";
@@ -198,6 +198,45 @@ export async function supprimerDefinitivement(objetId: string): Promise<Reponse>
   for (const autre of depots?.slice(1) ?? []) await supprimerDepotEtObjet(autre.id as string);
 
   rafraichir(objet);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Ordre dans la boutique
+// ---------------------------------------------------------------------------
+
+/**
+ * Enregistre l'ordre des objets en ligne dans la boutique publique. Un objet
+ * absent de la liste reçue (mis en ligne entre-temps) garde sa place actuelle.
+ */
+export async function ordonnerObjets(objetIds: string[]): Promise<Reponse> {
+  const vendeur = await vendeurConnecte();
+  if (!vendeur) return refus(SESSION_EXPIREE);
+  if (!Array.isArray(objetIds)) return refus("L’ordre reçu est illisible.");
+
+  const enLigne = new Map(
+    (await listerObjetsDuVendeur(vendeur)).filter((objet) => objet.statut === "publie").map((objet) => [objet.id, objet]),
+  );
+  const changements = [...new Set(objetIds.map(String))]
+    .filter((id) => enLigne.has(id))
+    .map((id, i) => ({ id, rang: i + 1 }))
+    .filter(({ id, rang }) => enLigne.get(id)?.rangBoutique !== rang);
+
+  const base = supabaseAdmin();
+  for (let i = 0; i < changements.length; i += 20) {
+    const reponses = await Promise.all(
+      changements
+        .slice(i, i + 20)
+        .map(({ id, rang }) => base.from("objets").update({ rang_boutique: rang }).eq("id", id)),
+    );
+    const error = reponses.find((reponse) => reponse.error)?.error;
+    if (error) {
+      // La colonne manque tant que la mise à jour SQL du 19 décembre 2026 n'est pas passée.
+      if (/rang_boutique/.test(error.message)) return refus("Le choix de l’ordre n’est pas encore activé sur le site. Écrivez-nous.");
+      return refus(`Enregistrement de l’ordre impossible : ${error.message}`);
+    }
+  }
+  revalidatePath("/espace-professionnel/mon-espace");
   return { ok: true };
 }
 

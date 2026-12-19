@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { demoMarchands, demoObjets, demoUnivers } from "@/data/demo";
 import { slugifier } from "./slug";
+import { parRangBoutique } from "./ordreBoutique";
 import { UNIVERS_CREATIONS, lireCreation, trouverSpecialite } from "./creation";
 import { supabase, supabaseConfigure } from "./supabase";
 import type { CarteObjet, Catalogue, Marchand, Objet, ObjetComplet, Univers } from "./types";
@@ -77,6 +78,8 @@ type LigneObjet = {
   livraison: string | null;
   publie_le: string | null;
   created_at: string;
+  /** Absent tant que la mise à jour SQL du 19 décembre 2026 (ordre de la boutique) n'est pas passée. */
+  rang_boutique?: number | null;
 };
 
 /** Codes d'erreur renvoyés quand une table n'existe pas encore dans la base. */
@@ -159,6 +162,7 @@ async function lireSupabase(): Promise<{ univers: Univers[]; marchands: Marchand
       etat: o.etat ?? undefined,
       livraison: o.livraison ?? undefined,
       publieLe: o.publie_le ?? o.created_at,
+      rangBoutique: o.rang_boutique ?? undefined,
     })),
   };
 }
@@ -232,12 +236,12 @@ export async function getDuMemeMarchand(objet: ObjetComplet, nombre: number): Pr
     .slice(0, nombre);
 }
 
-/** Un marchand visible et ses objets en vente (page boutique), du plus récent au plus ancien. */
+/** Un marchand visible et ses objets en vente (page boutique), dans l'ordre choisi par le vendeur. */
 export async function getBoutique(slug: string): Promise<{ marchand: Marchand; objets: ObjetComplet[] } | undefined> {
   const catalogue = await chargerCatalogue();
   const marchand = catalogue.marchands.find((m) => m.slug === slug);
   if (!marchand) return undefined;
-  return { marchand, objets: catalogue.objets.filter((o) => o.marchandId === marchand.id) };
+  return { marchand, objets: catalogue.objets.filter((o) => o.marchandId === marchand.id).sort(parRangBoutique) };
 }
 
 export type Talent = {

@@ -80,6 +80,8 @@ export type Objet = {
   livraison?: string;
   /** Date de mise en ligne (format ISO). */
   publieLe: string;
+  /** Place choisie par le vendeur dans sa boutique (1 = premier) ; absente si jamais classé. */
+  rangBoutique?: number;
 };
 
 /** Un objet accompagné de son univers et de son marchand. */

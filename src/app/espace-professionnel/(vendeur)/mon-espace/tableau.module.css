@@ -240,6 +240,85 @@
 }
 
 /* La colonne de l'objet garde assez de place pour le nom ; le reste défile sur téléphone. */
-.tableau td:first-child {
+.tableau .colonneObjet {
   min-width: 260px;
+}
+
+/* Cases à cocher : toute la cellule, ou presque, réagit au clic. */
+.tableau .colonneCase {
+  width: 52px;
+  padding: 0 0 0 var(--space-xs);
+}
+
+.zoneCase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.case {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+
+/* Actions sur les objets cochés ; la hauteur ne change pas quand les boutons apparaissent. */
+.barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  min-height: 40px;
+  margin-bottom: var(--space-md);
+}
+
+.barreTexte {
+  margin: 0;
+  font: var(--type-caption-md);
+  color: var(--mute);
+}
+
+.barreActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  font: var(--type-caption-md);
+  color: var(--ink);
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.action:hover:not(:disabled) {
+  background: var(--soft-cloud);
+}
+
+.action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.actionSupprimer,
+.erreur {
+  color: var(--erreur);
+}
+
+.erreur {
+  margin: 0 0 var(--space-md);
+  font: var(--type-caption-md);
 }

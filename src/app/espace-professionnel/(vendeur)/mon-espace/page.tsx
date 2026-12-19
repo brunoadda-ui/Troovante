@@ -5,6 +5,7 @@ import { ETIQUETTES_OBJET, listerObjetsDuVendeur } from "@/lib/espaceVendeur";
 import Button from "@/components/ui/Button";
 import { formatPrix } from "@/lib/format";
 import { LIEN_DEPOT_VENDEUR } from "@/lib/liensVendeur";
+import { parRangBoutique } from "@/lib/ordreBoutique";
 import s from "../../vendeur.module.css";
 import TableauObjets, { type LigneObjet } from "./TableauObjets";
 import t from "./tableau.module.css";
@@ -20,7 +21,11 @@ export default async function PageMonEspace() {
   const refuses = depots.filter((depot) => depot.statut === "refuse");
   const vignettes = await liensPhotosPrivees([...enAttente, ...refuses].flatMap((depot) => depot.photosOrigine.slice(0, 1)));
 
-  // Dans l’ordre : dépôts en attente, objets publiés (en ligne, retirés, vendus), dépôts non retenus.
+  // Les objets en ligne suivent l’ordre de la boutique ; les objets vendus ou retirés n’y figurent plus.
+  const enLigne = objets.filter((objet) => objet.statut === "publie").sort(parRangBoutique);
+  const horsLigne = objets.filter((objet) => objet.statut !== "publie");
+
+  // Dans l’ordre : dépôts en attente, objets en ligne, objets retirés ou vendus, dépôts non retenus.
   const lignes: LigneObjet[] = [
     ...enAttente.map((depot) => ({
       cle: depot.id,
@@ -31,7 +36,7 @@ export default async function PageMonEspace() {
       date: date.format(new Date(depot.creeLe)),
       prix: formatPrix(depot.prixSouhaite),
     })),
-    ...objets.map((objet) => ({
+    ...[...enLigne, ...horsLigne].map((objet) => ({
       cle: objet.id,
       titre: objet.nom,
       photo: objet.photos[0]?.src,

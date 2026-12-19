@@ -61,6 +61,9 @@ alter table public.objets drop constraint if exists objets_statut_check;
 alter table public.objets add constraint objets_statut_check
   check (statut in ('brouillon', 'en_validation', 'publie', 'vendu', 'refuse', 'retire'));
 
+-- Ordre choisi par le vendeur dans sa boutique (1 = premier ; vide = jamais classé, affiché avant les autres).
+alter table public.objets add column if not exists rang_boutique integer;
+
 create index if not exists objets_univers_idx on public.objets (univers_slug);
 create index if not exists objets_marchand_idx on public.objets (marchand_id);
 create index if not exists objets_publication_idx on public.objets (statut, publie_le desc);
