@@ -6,7 +6,7 @@ import { exigerAdmin } from "@/lib/auth";
 import { listerDepotsDuVendeur, type StatutDepot } from "@/lib/depots";
 import { formatPrix } from "@/lib/format";
 import { liensJustificatifs, lireVendeur, mouvementsTickets, nomPublic, soldeTickets, type MouvementTickets } from "@/lib/vendeurs";
-import { changerActivation, changerTickets, changerValidation, modifierVendeur } from "../../../actionsVendeurs";
+import { changerActivation, changerEmail, changerTickets, changerValidation, modifierVendeur } from "../../../actionsVendeurs";
 import s from "../../../admin.module.css";
 import ChampsVendeur from "../ChampsVendeur";
 import FormulaireAction from "../FormulaireAction";
@@ -234,6 +234,26 @@ export default async function PageVendeur({ params }: Props) {
             <h2 className={s.subtitle}>Coordonnées</h2>
             <FormulaireAction action={modifierVendeur} caches={{ id: vendeur.id }} bouton="Enregistrer les modifications">
               <ChampsVendeur vendeur={vendeur} />
+            </FormulaireAction>
+          </div>
+
+          <div className={s.block}>
+            <h2 className={s.subtitle}>E-mail de connexion</h2>
+            <FormulaireAction
+              action={changerEmail}
+              caches={{ id: vendeur.id }}
+              bouton="Changer l’adresse"
+              variante="secondary"
+              confirmation={`Changer l’adresse de connexion de ${nomPublic(vendeur)} ? L’ancienne ne fonctionnera plus.`}
+            >
+              <label className={f.field}>
+                Adresse e-mail
+                <span className={f.hint}>
+                  Le vendeur se connecte avec elle et y reçoit les e-mails du site. Son mot de passe ne change pas :
+                  prévenez-le, et vérifiez qu’il a accès à cette boîte.
+                </span>
+                <input key={vendeur.email} type="email" name="email" required maxLength={160} defaultValue={vendeur.email} autoComplete="off" />
+              </label>
             </FormulaireAction>
           </div>
 

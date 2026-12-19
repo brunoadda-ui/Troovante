@@ -225,6 +225,75 @@ export async function nouveauCode(vendeurId: string): Promise<ReponseCode> {
 }
 
 // ---------------------------------------------------------------------------
+// E-mail de connexion
+// ---------------------------------------------------------------------------
+
+/** Vrai si un compte de connexion (acheteur, vendeur ou espace privé) porte déjà cette adresse. */
+async function adressePrise(email: string): Promise<boolean> {
+  const parPage = 1000;
+  for (let page = 1; ; page++) {
+    const { data, error } = await supabaseAdmin().auth.admin.listUsers({ page, perPage: parPage });
+    if (error) throw new Error(`Lecture des comptes impossible : ${error.message}`);
+    if (data.users.some((compte) => compte.email?.toLowerCase() === email)) return true;
+    if (data.users.length < parPage) return false;
+  }
+}
+
+/**
+ * Change l'adresse avec laquelle le vendeur se connecte. Elle est notée à deux endroits, qui doivent
+ * rester identiques : le compte de connexion (Supabase Auth) et la fiche du vendeur, où partent les
+ * e-mails du site. Son mot de passe, sa boutique, ses objets et ses tickets ne changent pas.
+ */
+export async function changerEmail(_precedent: EtatFormulaire, formulaire: FormData): Promise<EtatFormulaire> {
+  await exigerAdmin();
+  const vendeur = await lireVendeur(champ(formulaire, "id", 40));
+  if (!vendeur) return erreur("Ce vendeur est introuvable.");
+
+  const email = champ(formulaire, "email", 160).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erreur("Cette adresse e-mail ne semble pas valide.");
+  if (email === vendeur.email.toLowerCase()) return erreur("C’est déjà l’adresse de connexion de ce vendeur.");
+  if (estAdmin(email) || estAdmin(vendeur.email)) {
+    return erreur("Une adresse de l’espace privé ne peut pas être modifiée ni attribuée à un vendeur ici.");
+  }
+
+  const base = supabaseAdmin();
+  const deja = await base.from("vendeurs").select("id").eq("email", email).maybeSingle();
+  if (deja.error) return erreur(`Lecture des vendeurs impossible : ${deja.error.message}`);
+  if (deja.data) return erreur("Un autre vendeur utilise déjà cette adresse e-mail.");
+
+  // Supabase refuse aussi une adresse déjà prise, mais par une erreur 500 sans motif : on vérifie avant.
+  try {
+    if (await adressePrise(email)) {
+      return erreur("Cette adresse a déjà un compte TROOVANTE (peut-être un compte acheteur). Choisissez-en une autre.");
+    }
+  } catch (probleme) {
+    return erreur(probleme instanceof Error ? probleme.message : String(probleme));
+  }
+
+  // Sans compte de connexion (supprimé dans Supabase), seule la fiche change : « Nouveau code » le recréera.
+  if (vendeur.userId) {
+    const compte = await base.auth.admin.updateUserById(vendeur.userId, { email, email_confirm: true });
+    if (compte.error) return erreur(`Changement de l’adresse impossible : ${compte.error.message}`);
+  }
+
+  const maj = await base.from("vendeurs").update({ email }).eq("id", vendeur.id);
+  if (maj.error) {
+    if (vendeur.userId) {
+      const retour = await base.auth.admin.updateUserById(vendeur.userId, { email: vendeur.email, email_confirm: true });
+      if (retour.error) {
+        console.error("Retour à l'ancienne adresse de connexion impossible :", retour.error.message);
+        return erreur(`Le vendeur se connecte désormais avec ${email}, mais sa fiche garde l’ancienne adresse : ${maj.error.message}`);
+      }
+    }
+    return erreur(`Enregistrement impossible, l’adresse n’a pas changé : ${maj.error.message}`);
+  }
+
+  revalidatePath(`/admin/vendeurs/${vendeur.id}`);
+  revalidatePath("/admin/vendeurs");
+  return ok(`Adresse changée : le vendeur se connecte maintenant avec ${email}. Son mot de passe reste le même.`);
+}
+
+// ---------------------------------------------------------------------------
 // Tickets, coordonnées, activation
 // ---------------------------------------------------------------------------
 
