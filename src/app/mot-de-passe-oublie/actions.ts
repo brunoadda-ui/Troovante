@@ -18,6 +18,8 @@ const MDP_MIN = 8;
 const MDP_MAX = 72;
 const erreur = (message: string): EtatAcces => ({ statut: "erreur", message });
 const PANNE = "Le serveur a rencontré un problème. Réessayez dans un instant.";
+const SANS_COMPTE =
+  "Aucun compte TROOVANTE n’existe à cette adresse. Vérifiez qu’il s’agit exactement de celle donnée à l’inscription.";
 
 /** Une demande par adresse et par minute, pour qu'on ne puisse pas inonder une boîte aux lettres. */
 const dernieresDemandes = new Map<string, number>();
@@ -32,7 +34,6 @@ export async function demanderLien(_precedent: EtatAcces, formulaire: FormData):
   const email = String(formulaire.get("email") ?? "").trim().toLowerCase().slice(0, 160);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erreur("Cette adresse e-mail ne semble pas valide.");
 
-  // Même réponse que l'adresse ait un compte ou non : on ne révèle pas qui est inscrit.
   const envoye: EtatAcces = { statut: "ok", retour: `${LIEN_OUBLI}?envoye=1` };
 
   const maintenant = Date.now();
@@ -43,8 +44,13 @@ export async function demanderLien(_precedent: EtatAcces, formulaire: FormData):
 
   try {
     const { data, error } = await supabaseAdmin().auth.admin.generateLink({ type: "recovery", email });
-    // Aucun compte à cette adresse : on n'envoie rien, sans le dire.
-    if (error || !data.properties?.hashed_token) return envoye;
+    // Aucun compte à cette adresse : on le dit, sinon la personne attend un e-mail qui ne
+    // viendra jamais. L'inscription signale déjà les adresses connues : rien de plus n'est révélé.
+    if (error?.code === "user_not_found") {
+      dernieresDemandes.delete(email);
+      return erreur(SANS_COMPTE);
+    }
+    if (error || !data.properties?.hashed_token) throw new Error(error?.message ?? "Lien de réinitialisation absent");
 
     const lien = `${adresseSite()}${LIEN_NOUVEAU}?jeton=${encodeURIComponent(data.properties.hashed_token)}`;
     const envoi = await envoyerEmail({

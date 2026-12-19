@@ -26,7 +26,7 @@ export default async function PageOubli({ searchParams }: Props) {
 
   if (envoye) {
     return (
-      <CarteAcces titre="Vérifiez vos e-mails" sousTitre="Si un compte TROOVANTE existe à cette adresse, un e-mail vient de partir." pied={retourConnexion}>
+      <CarteAcces titre="Vérifiez vos e-mails" sousTitre="Un e-mail vient de partir à l’adresse de votre compte." pied={retourConnexion}>
         <p className={a.aide}>
           Ouvrez-le et cliquez sur « Choisir un nouveau mot de passe ». Le lien est valable une heure. Pensez à regarder
           dans les courriers indésirables.
@@ -38,7 +38,7 @@ export default async function PageOubli({ searchParams }: Props) {
   return (
     <CarteAcces
       titre="Mot de passe oublié"
-      sousTitre="Indiquez l’adresse de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe."
+      sousTitre="Indiquez l’adresse exacte donnée à l’inscription : nous vous envoyons un lien pour choisir un nouveau mot de passe."
       pied={retourConnexion}
     >
       <FormulaireCarte action={demanderLien} retour="" bouton="Recevoir le lien" boutonEnCours="Envoi…">
