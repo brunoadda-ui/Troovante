@@ -104,8 +104,14 @@ const champ = (formulaire: FormData, nom: string, longueurMax: number) =>
 /** La colonne « prenom » manque tant que la mise à jour SQL du 18 décembre 2026 n'est pas passée. */
 const sansColonnePrenom = (message: string) => /prenom/i.test(message);
 
+/** Les colonnes publiques « telephone » et « email » manquent tant que la mise à jour SQL du 19 décembre 2026 n'est pas passée. */
+const sansColonnesContact = (message: string) => /column/i.test(message) && /telephone|email/i.test(message);
+
+const telephoneValide = (numero: string) => /^\+?\d{6,}$/.test(numero.replace(/[\s.\-()]/g, ""));
+
 /**
  * Le vendeur met à jour le nom de sa boutique et ses coordonnées de contact.
+ * Le téléphone du compte reste privé ; seuls les champs « publics » s'affichent sur le site.
  * L'adresse de la boutique (lien public) ne change pas avec le nom.
  */
 export async function modifierCoordonnees(_precedent: EtatCoordonnees, formulaire: FormData): Promise<EtatCoordonnees> {
@@ -118,6 +124,8 @@ export async function modifierCoordonnees(_precedent: EtatCoordonnees, formulair
   const telephone = champ(formulaire, "telephone", 40);
   const ville = champ(formulaire, "ville", 120);
   const adresse = champ(formulaire, "adresse", 200);
+  const telephonePublic = champ(formulaire, "telephonePublic", 40);
+  const emailPublic = champ(formulaire, "emailPublic", 160);
   if (!boutique) return { statut: "erreur", message: "Indiquez le nom de votre boutique." };
   if (!/[\p{L}\p{N}]/u.test(boutique)) {
     return { statut: "erreur", message: "Le nom de la boutique doit contenir au moins une lettre ou un chiffre." };
@@ -126,6 +134,12 @@ export async function modifierCoordonnees(_precedent: EtatCoordonnees, formulair
   if (!nom) return { statut: "erreur", message: "Indiquez votre nom." };
   if (!/\d{6,}/.test(telephone.replace(/[\s.\-+()]/g, ""))) {
     return { statut: "erreur", message: "Indiquez un numéro de téléphone valide." };
+  }
+  if (telephonePublic && !telephoneValide(telephonePublic)) {
+    return { statut: "erreur", message: "Le téléphone public ne semble pas valide." };
+  }
+  if (emailPublic && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailPublic)) {
+    return { statut: "erreur", message: "L’e-mail public ne semble pas valide." };
   }
 
   const base = supabaseAdmin();
@@ -137,12 +151,22 @@ export async function modifierCoordonnees(_precedent: EtatCoordonnees, formulair
   }
   if (error) return { statut: "erreur", message: `Enregistrement impossible : ${error.message}` };
 
-  // Nom, ville et adresse publics : ceux de la boutique, affichés sur le site.
+  // Nom et coordonnées publics : ceux de la boutique, affichés sur le site.
   if (vendeur.marchandId) {
-    const maj = await base
+    const publiques = { nom: boutique, ville: ville || null, adresse: adresse || null };
+    let maj = await base
       .from("marchands")
-      .update({ nom: boutique, ville: ville || null, adresse: adresse || null })
+      .update({ ...publiques, telephone: telephonePublic || null, email: emailPublic || null })
       .eq("id", vendeur.marchandId);
+    if (maj.error && sansColonnesContact(maj.error.message)) {
+      maj = await base.from("marchands").update(publiques).eq("id", vendeur.marchandId);
+      if (!maj.error && (telephonePublic || emailPublic)) {
+        return {
+          statut: "erreur",
+          message: "Le téléphone et l’e-mail publics ne sont pas encore activés sur le site. Le reste est enregistré.",
+        };
+      }
+    }
     if (maj.error) {
       return {
         statut: "erreur",

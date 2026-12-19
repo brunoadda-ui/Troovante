@@ -42,6 +42,9 @@ export type Marchand = {
   presentation?: string;
   /** Adresse de la galerie ou de l'atelier, saisie par le vendeur et visible de tous. */
   adresse?: string;
+  /** Téléphone et e-mail publics, saisis par le vendeur ; jamais ceux, privés, de son compte. */
+  telephone?: string;
+  email?: string;
   /** Photo de profil de la boutique (adresse publique), envoyée par le vendeur. */
   photo?: string;
   /** Spécialités du menu Talents (« artisan-d-art/ceramique ») ; vide si la boutique n'est pas un talent. */

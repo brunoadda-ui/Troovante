@@ -120,6 +120,7 @@
 
 /* Carte du marchand, entièrement cliquable : mène à sa page boutique. */
 .marchand {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -137,7 +138,7 @@
   border-color: var(--stone);
 }
 
-.marchand:focus-visible {
+.marchand:has(.marchandNom:focus-visible) {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -145,18 +146,23 @@
 .marchandTexte {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   flex: 1 1 auto;
   min-width: 0;
 }
 
 .marchandNom {
   font: var(--type-button-md);
+  color: inherit;
+  outline: none;
 }
 
-.marchandAdresse {
-  font: var(--weight-regular) var(--text-size-sm) / var(--leading-body) var(--font-body);
-  color: var(--charcoal);
+/* Toute la carte est cliquable. */
+.marchandNom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
 }
 
 .marchandFleche {

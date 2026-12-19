@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin } from "lucide-react";
 import ObjetCard from "@/components/ObjetCard/ObjetCard";
 import AvatarMarchand from "@/components/ui/AvatarMarchand";
+import ContactMarchand from "@/components/ui/ContactMarchand";
 import { getBoutique, versCarte } from "@/lib/catalogue";
 import { compter } from "@/lib/format";
 import { resumeTalents } from "@/lib/talents";
@@ -22,13 +22,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** Page publique d'un marchand : son nom, son adresse, sa présentation et tous ses objets en vente. */
+/** Page publique d'un marchand : son nom, ses coordonnées, sa présentation et tous ses objets en vente. */
 export default async function PageBoutique({ params }: Props) {
   const { slug } = await params;
   const boutique = await getBoutique(slug);
   if (!boutique) notFound();
   const { marchand, objets } = boutique;
-  const adresse = marchand.adresse || marchand.ville;
   const talents = resumeTalents(marchand.talents);
 
   return (
@@ -47,12 +46,7 @@ export default async function PageBoutique({ params }: Props) {
             {talents && <p className={s.talents}>{talents}</p>}
           </div>
         </div>
-        {adresse && (
-          <p className={s.adresse}>
-            <MapPin size={16} strokeWidth={1.5} aria-hidden="true" />
-            {adresse}
-          </p>
-        )}
+        <ContactMarchand marchand={marchand} />
         {marchand.presentation && <p className={s.presentation}>{marchand.presentation}</p>}
       </header>
 

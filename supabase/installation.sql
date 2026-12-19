@@ -140,6 +140,10 @@ alter table public.marchands add column if not exists adresse text;
 -- Photo de profil de la boutique, envoyée par le vendeur (mise à jour du 18 décembre 2026).
 alter table public.marchands add column if not exists photo text;
 
+-- Téléphone et e-mail publics de la boutique, saisis par le vendeur (mise à jour du 19 décembre 2026).
+alter table public.marchands add column if not exists telephone text;
+alter table public.marchands add column if not exists email text;
+
 -- ---------- Les vendeurs (comptes de l'espace vendeur) ----------
 -- Table privée. Un vendeur se connecte avec son e-mail et un code d'accès
 -- personnel, créé par TROOVANTE : c'est le mot de passe de son compte

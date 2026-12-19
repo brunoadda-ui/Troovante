@@ -5,6 +5,7 @@ import { ChevronRight } from "lucide-react";
 import DemandeObjet from "@/components/Demande/DemandeObjet";
 import ObjetCard from "@/components/ObjetCard/ObjetCard";
 import AvatarMarchand from "@/components/ui/AvatarMarchand";
+import ContactMarchand from "@/components/ui/ContactMarchand";
 import DisclosureRow from "@/components/ui/DisclosureRow";
 import { site } from "@/data/site";
 import { getDuMemeMarchand, getObjetParSlug, versCarte } from "@/lib/catalogue";
@@ -165,18 +166,19 @@ export default async function PageObjet({ params }: Props) {
             </div>
           </div>
 
-          {/* Le marchand : photo, nom et adresse, toute la carte mène à sa boutique. */}
+          {/* Le marchand : photo, nom et coordonnées. Le lien du nom couvre toute la carte et mène
+              à sa boutique ; le téléphone et l'e-mail gardent leur propre lien. */}
           {objet.marchand && (
-            <Link href={lienBoutique(objet.marchand.slug)} className={s.marchand}>
+            <div className={s.marchand}>
               <AvatarMarchand nom={objet.marchand.nom} photo={objet.marchand.photo} taille={48} />
               <span className={s.marchandTexte}>
-                <span className={s.marchandNom}>{objet.marchand.nom}</span>
-                {(objet.marchand.adresse || objet.marchand.ville) && (
-                  <span className={s.marchandAdresse}>{objet.marchand.adresse || objet.marchand.ville}</span>
-                )}
+                <Link href={lienBoutique(objet.marchand.slug)} className={s.marchandNom}>
+                  {objet.marchand.nom}
+                </Link>
+                <ContactMarchand marchand={objet.marchand} />
               </span>
               <ChevronRight size={20} strokeWidth={1.5} aria-hidden="true" className={s.marchandFleche} />
-            </Link>
+            </div>
           )}
         </div>
       </div>

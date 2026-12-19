@@ -42,19 +42,6 @@
   text-wrap: balance;
 }
 
-.adresse {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  margin: 0;
-  font: var(--type-caption-md);
-  color: var(--mute);
-}
-
-.adresse svg {
-  flex: 0 0 auto;
-}
-
 .presentation {
   margin: var(--space-xs) 0 0;
   font: var(--type-body-md);

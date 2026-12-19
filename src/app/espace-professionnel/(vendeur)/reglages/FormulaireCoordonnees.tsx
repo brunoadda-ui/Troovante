@@ -7,12 +7,30 @@ import { estRedirection } from "@/lib/redirection";
 import { modifierCoordonnees, type EtatCoordonnees } from "../../actionsReglages";
 import s from "./reglages.module.css";
 
-type Props = { boutique: string; prenom: string; nom: string; telephone: string; ville?: string; adresse?: string };
+type Props = {
+  boutique: string;
+  prenom: string;
+  nom: string;
+  telephone: string;
+  ville?: string;
+  adresse?: string;
+  telephonePublic?: string;
+  emailPublic?: string;
+};
 
 const INITIAL: EtatCoordonnees = { statut: "initial" };
 
 /** Nom de la boutique et coordonnées du vendeur. En cas de refus, la saisie reste en place. */
-export default function FormulaireCoordonnees({ boutique, prenom, nom, telephone, ville, adresse }: Props) {
+export default function FormulaireCoordonnees({
+  boutique,
+  prenom,
+  nom,
+  telephone,
+  ville,
+  adresse,
+  telephonePublic,
+  emailPublic,
+}: Props) {
   const [etat, setEtat] = useState<EtatCoordonnees>(INITIAL);
   const [enCours, demarrer] = useTransition();
 
@@ -52,13 +70,21 @@ export default function FormulaireCoordonnees({ boutique, prenom, nom, telephone
       <label className={f.field}>
         Téléphone
         <input name="telephone" type="tel" defaultValue={telephone} required maxLength={40} autoComplete="tel" />
+        <span className={f.hint}>Réservé à TROOVANTE : ce numéro n’est pas affiché sur le site.</span>
       </label>
       <label className={f.field}>
         Ville
         <input name="ville" defaultValue={ville ?? ""} maxLength={120} autoComplete="address-level2" />
       </label>
+
+      <hr className={s.separateur} />
+      <h3 className={s.petitTitre}>Coordonnées visibles sur le site</h3>
+      <p className={s.aide}>
+        Facultatives. Ce que vous remplissez ici s’affiche, pour tous les visiteurs, sous la fiche de vos objets et sur
+        votre page boutique.
+      </p>
       <label className={f.field}>
-        Adresse de la boutique (visible sur le site)
+        Adresse complète
         <input
           name="adresse"
           defaultValue={adresse ?? ""}
@@ -66,10 +92,15 @@ export default function FormulaireCoordonnees({ boutique, prenom, nom, telephone
           autoComplete="street-address"
           placeholder="12 rue Jacob, 75006 Paris"
         />
-        <span className={f.hint}>
-          Facultative. Elle s’affiche sous la fiche de vos objets et sur votre page boutique. Sans adresse, seule la
-          ville apparaît.
-        </span>
+        <span className={f.hint}>Sans adresse, seule la ville apparaît.</span>
+      </label>
+      <label className={f.field}>
+        Téléphone public
+        <input name="telephonePublic" type="tel" defaultValue={telephonePublic ?? ""} maxLength={40} autoComplete="off" />
+      </label>
+      <label className={f.field}>
+        E-mail public
+        <input name="emailPublic" type="email" defaultValue={emailPublic ?? ""} maxLength={160} autoComplete="off" />
       </label>
       {etat.statut === "erreur" && (
         <p className={f.error} role="alert">

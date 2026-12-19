@@ -12,12 +12,20 @@ export const metadata: Metadata = { title: "Administration" };
 
 const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" });
 
-/** Adresse, photo et talents publics de la boutique (vides tant que les mises à jour SQL ne sont pas passées). */
-async function boutiquePublique(marchandId?: string): Promise<{ adresse?: string; photo?: string; talents: string[] }> {
+/** Coordonnées, photo et talents publics de la boutique (vides tant que les mises à jour SQL ne sont pas passées). */
+type BoutiquePublique = { adresse?: string; telephone?: string; email?: string; photo?: string; talents: string[] };
+
+async function boutiquePublique(marchandId?: string): Promise<BoutiquePublique> {
   if (!marchandId) return { talents: [] };
   const { data } = await supabaseAdmin().from("marchands").select("*").eq("id", marchandId).maybeSingle();
-  const ligne = data as { adresse?: string | null; photo?: string | null; talents?: string[] | null } | null;
-  return { adresse: ligne?.adresse ?? undefined, photo: ligne?.photo ?? undefined, talents: ligne?.talents ?? [] };
+  const ligne = data as { [cle in "adresse" | "telephone" | "email" | "photo"]?: string | null } & { talents?: string[] | null } | null;
+  return {
+    adresse: ligne?.adresse ?? undefined,
+    telephone: ligne?.telephone ?? undefined,
+    email: ligne?.email ?? undefined,
+    photo: ligne?.photo ?? undefined,
+    talents: ligne?.talents ?? [],
+  };
 }
 
 const MOTIFS = { offert: "Ajout par TROOVANTE", publication: "Mise en ligne", correction: "Correction" } as const;
@@ -58,6 +66,8 @@ export default async function PageReglagesVendeur() {
             telephone={vendeur.telephone}
             ville={vendeur.ville}
             adresse={boutique.adresse}
+            telephonePublic={boutique.telephone}
+            emailPublic={boutique.email}
           />
         </section>
 
