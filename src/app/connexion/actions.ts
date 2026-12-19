@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { acheteurDuCompte } from "@/lib/acheteurs";
 import { chiffresSeuls, rechercherEntreprise, type ResultatRecherche } from "@/lib/annuaireEntreprises";
 import { ADMINS } from "@/lib/auth";
@@ -8,6 +9,7 @@ import { clientSessionAcheteur, connexionAcheteurConfiguree } from "@/lib/authAc
 import { LIEN_ESPACE_VENDEUR, clientSessionVendeur, connexionVendeurConfiguree } from "@/lib/authVendeur";
 import { normaliserCode } from "@/lib/codeAcces";
 import { PROFILS } from "@/lib/depot";
+import { alerterNouveauVendeur } from "@/lib/emailsAdmin";
 import {
   FORMATS_JUSTIFICATIF,
   STOCKAGE_JUSTIFICATIFS,
@@ -294,6 +296,22 @@ export async function inscrireVendeur(_precedent: EtatAcces, formulaire: FormDat
       });
       if (!credit.ok) console.error("Ticket de bienvenue non ajouté :", credit.message);
     }
+
+    // TROOVANTE est prévenue par e-mail, après la réponse : le professionnel n'attend pas l'envoi.
+    const vendeurId = vendeur.data.id as string;
+    after(() =>
+      alerterNouveauVendeur({
+        vendeurId,
+        boutique: affiche,
+        contact: `${prenom} ${nom}`,
+        profil: PROFILS.find((p) => p.valeur === profil)?.label ?? profil,
+        email,
+        telephone,
+        ville,
+        entreprise: entreprise ? `${entreprise.nom} (SIREN ${entreprise.siren})` : undefined,
+        justificatifJoint: Object.keys(justificatif).length > 0,
+      }),
+    );
 
     // Pas de connexion tout de suite : le compte attend la validation de TROOVANTE.
     return { statut: "ok", retour: LIEN_INSCRIPTION_ENVOYEE };
