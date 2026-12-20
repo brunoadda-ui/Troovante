@@ -10,7 +10,6 @@ import { STOCKAGE_DEPOTS, STOCKAGE_PHOTOS, estMarqueeIA } from "@/lib/depot";
 import { lireDepot } from "@/lib/depots";
 import { cleSous, lireEntier } from "@/lib/filtres";
 import { emailObjetPublie, emailObjetRefuse } from "@/lib/emailsVendeur";
-import { detourer } from "@/lib/detourage";
 import { mettreEnSituation } from "@/lib/miseEnSituation";
 import { confirmerAjout, marquerIA, mettreEnPrincipale, preparerAjout, supprimerPhoto } from "@/lib/photosDepot";
 import { slugifier } from "@/lib/slug";
@@ -166,11 +165,11 @@ async function publierSansControle(formulaire: FormData): Promise<EtatPublicatio
     Object.assign(attributs, versAttributs(creation));
   }
 
-  // Photos retenues : uniquement parmi celles du dépôt (détourée en tête), puis les mises en situation Photoroom.
+  // Photos retenues : uniquement parmi celles du dépôt, mises en situation en tête.
   const cochees = new Set(formulaire.getAll("photo").map(String));
   const retenues = [
-    ...depot.photosOrigine.filter((chemin) => cochees.has(chemin)).map((chemin) => ({ chemin, situation: estMarqueeIA(chemin) })),
     ...depot.photosSituation.filter((chemin) => cochees.has(chemin)).map((chemin) => ({ chemin, situation: true })),
+    ...depot.photosOrigine.filter((chemin) => cochees.has(chemin)).map((chemin) => ({ chemin, situation: estMarqueeIA(chemin) })),
   ];
   if (retenues.length === 0) return erreur("Gardez au moins une photo.");
 
@@ -274,17 +273,6 @@ export async function relancerMiseEnSituation(formulaire: FormData) {
 
   // Ne lève jamais d'erreur : le résultat (image ou motif d'échec) est noté dans le dépôt.
   await mettreEnSituation(depot.id, champ(formulaire, "decor", 40) || undefined);
-}
-
-/**
- * Détoure (ou détoure à nouveau) la photo 1 du vendeur sur fond blanc et la place en tête du dépôt.
- * Renvoie le motif d'un échec, ou rien.
- */
-export async function relancerDetourage(depotId: string): Promise<string | undefined> {
-  await exigerAdmin();
-  const depot = await lireDepot(depotId);
-  if (depot?.statut !== "nouveau") return "Ce dépôt n’est plus à traiter : ses photos ne se modifient plus ici.";
-  return detourer(depot.id);
 }
 
 /** Ajout de photos à un dépôt, en deux temps comme au dépôt : autorisations, puis rattachement. */

@@ -259,7 +259,7 @@ export default function FichePublication({ depotId, initiale, univers, photos, v
       <fieldset className={s.group}>
         <legend className={s.groupLabel}>
           Photos à publier{" "}
-          <span className={f.optional}>(dans cet ordre sur la fiche : la détourée, les photos du vendeur, puis les mises en situation)</span>
+          <span className={f.optional}>(les mises en situation passent en premier sur la fiche)</span>
         </legend>
         <div className={s.photos}>
           {photos.map((photo, rang) => (

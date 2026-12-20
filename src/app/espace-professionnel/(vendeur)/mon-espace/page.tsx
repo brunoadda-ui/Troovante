@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { exigerVendeur } from "@/lib/authVendeur";
-import { photosDuVendeur } from "@/lib/depot";
 import { liensPhotosPrivees, listerDepotsDuVendeur } from "@/lib/depots";
 import { ETIQUETTES_OBJET, listerObjetsDuVendeur } from "@/lib/espaceVendeur";
 import Button from "@/components/ui/Button";
@@ -20,7 +19,7 @@ export default async function PageMonEspace() {
   const [objets, depots] = await Promise.all([listerObjetsDuVendeur(vendeur), listerDepotsDuVendeur(vendeur.id)]);
   const enAttente = depots.filter((depot) => depot.statut === "nouveau");
   const refuses = depots.filter((depot) => depot.statut === "refuse");
-  const vignettes = await liensPhotosPrivees([...enAttente, ...refuses].flatMap((depot) => photosDuVendeur(depot.photosOrigine).slice(0, 1)));
+  const vignettes = await liensPhotosPrivees([...enAttente, ...refuses].flatMap((depot) => depot.photosOrigine.slice(0, 1)));
 
   // Les objets en ligne suivent l’ordre de la boutique ; les objets vendus ou retirés n’y figurent plus.
   const enLigne = objets.filter((objet) => objet.statut === "publie").sort(parRangBoutique);
@@ -31,7 +30,7 @@ export default async function PageMonEspace() {
     ...enAttente.map((depot) => ({
       cle: depot.id,
       titre: depot.titre,
-      photo: vignettes[photosDuVendeur(depot.photosOrigine)[0]],
+      photo: vignettes[depot.photosOrigine[0]],
       statut: "En attente de validation",
       dateLibelle: "Déposé le",
       date: date.format(new Date(depot.creeLe)),
@@ -51,7 +50,7 @@ export default async function PageMonEspace() {
     ...refuses.map((depot) => ({
       cle: depot.id,
       titre: depot.titre,
-      photo: vignettes[photosDuVendeur(depot.photosOrigine)[0]],
+      photo: vignettes[depot.photosOrigine[0]],
       statut: "Non retenu",
       dateLibelle: "Déposé le",
       date: date.format(new Date(depot.creeLe)),

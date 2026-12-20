@@ -20,12 +20,12 @@ export function dimensionsEnTexte(depot: Depot): string {
 }
 
 /**
- * Photos publiées sans relecture : toutes celles du dépôt (détourée en tête), puis la dernière mise
- * en situation automatique, sauf si une image marquée IA a été ajoutée à la main : elle la remplace.
+ * Photos publiées sans relecture : toutes celles du dépôt, plus la dernière mise en
+ * situation automatique, sauf si une image marquée IA a été ajoutée à la main : elle la remplace.
  */
 function photosParDefaut(depot: Depot): string[] {
   const faiteALaMain = depot.photosOrigine.some(estMarqueeIA);
-  return [...depot.photosOrigine, ...(faiteALaMain ? [] : depot.photosSituation.slice(0, 1))];
+  return [...(faiteALaMain ? [] : depot.photosSituation.slice(0, 1)), ...depot.photosOrigine];
 }
 
 /**
