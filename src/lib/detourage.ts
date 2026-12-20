@@ -1,43 +1,20 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 import { PREFIXE_DETOUREE, STOCKAGE_DEPOTS, estDetouree } from "./depot";
 import { lireDepot } from "./depots";
 import { supabaseAdmin } from "./supabaseAdmin";
 
 /**
- * Détourage de la photo 1 d'un dépôt sur fond blanc. Photoroom découpe l'objet
- * tel quel, sans le redessiner (service « Remove Background », formule Basic à
- * 0,02 $ l'image, cinq fois moins chère que l'édition d'image). Le site le
- * centre ensuite lui-même sur fond blanc, avec une marge égale, dans le format
- * 4:5 de la photo principale d'une fiche. L'image est placée en tête des
- * photos du dépôt : c'est elle qui ouvrira la fiche. Le vendeur ne la voit pas
- * avant la publication (voir `photosDuVendeur`).
+ * Détourage de la photo 1 d'un dépôt sur fond blanc, par Photoroom. L'objet
+ * est découpé tel quel (il n'est pas redessiné) puis centré, avec une marge
+ * égale, dans le format 4:5 de la photo principale d'une fiche. L'image est
+ * placée en tête des photos du dépôt : c'est elle qui ouvrira la fiche.
+ * Le vendeur ne la voit pas avant la publication (voir `photosDuVendeur`).
  *
- * Référence : https://docs.photoroom.com/remove-background-api-basic-plan
+ * Référence : https://docs.photoroom.com/image-editing-api-plus-plan
  */
 
-const PHOTOROOM_URL = "https://sdk.photoroom.com/v1/segment";
-
-/** Format de la photo détourée (4:5) et marge laissée autour de l'objet, de chaque côté. */
-const LARGEUR = 1600;
-const HAUTEUR = 2000;
-const MARGE = 0.1;
-
-/** Pose l'objet découpé (PNG transparent, ajusté au plus près) au centre d'une image blanche 4:5. */
-async function poserSurFondBlanc(decoupe: ArrayBuffer): Promise<Buffer> {
-  const objet = await sharp(Buffer.from(decoupe))
-    .resize({
-      width: Math.round(LARGEUR * (1 - 2 * MARGE)),
-      height: Math.round(HAUTEUR * (1 - 2 * MARGE)),
-      fit: "inside",
-    })
-    .toBuffer();
-  return sharp({ create: { width: LARGEUR, height: HAUTEUR, channels: 3, background: "#ffffff" } })
-    .composite([{ input: objet, gravity: "center" }])
-    .jpeg({ quality: 92 })
-    .toBuffer();
-}
+const PHOTOROOM_URL = "https://image-api.photoroom.com/v2/edit";
 const clePhotoroom = process.env.PHOTOROOM_API_KEY?.trim() || undefined;
 
 /** Garde-fou de coût : au-delà de ce nombre de dépôts reçus dans la journée, le détourage automatique s'arrête. */
@@ -58,14 +35,16 @@ export async function detourer(depotId: string): Promise<string | undefined> {
 
   try {
     const base = supabaseAdmin();
-    const photo = await base.storage.from(STOCKAGE_DEPOTS).download(source);
-    if (photo.error) throw new Error(`photo d'origine illisible (${photo.error.message})`);
+    // Photoroom vient chercher la photo lui-même, par une adresse valable dix minutes.
+    const lien = await base.storage.from(STOCKAGE_DEPOTS).createSignedUrl(source, 600);
+    if (lien.error) throw new Error(`photo d'origine illisible (${lien.error.message})`);
 
     const formulaire = new FormData();
-    formulaire.append("image_file", photo.data, source.split("/").pop());
-    // Objet sur fond transparent, ajusté au plus près : le cadrage est fait ici.
-    formulaire.append("format", "png");
-    formulaire.append("crop", "true");
+    formulaire.append("imageUrl", lien.data.signedUrl);
+    formulaire.append("background.color", "FFFFFF");
+    formulaire.append("padding", "0.1");
+    formulaire.append("outputSize", "1600x2000");
+    formulaire.append("export.format", "jpeg");
     const reponse = await fetch(PHOTOROOM_URL, {
       method: "POST",
       headers: { "x-api-key": clePhotoroom },
@@ -79,7 +58,7 @@ export async function detourer(depotId: string): Promise<string | undefined> {
     const chemin = `${depotId}/${PREFIXE_DETOUREE}${randomUUID()}.jpg`;
     const envoi = await base.storage
       .from(STOCKAGE_DEPOTS)
-      .upload(chemin, await poserSurFondBlanc(await reponse.arrayBuffer()), { contentType: "image/jpeg" });
+      .upload(chemin, await reponse.arrayBuffer(), { contentType: "image/jpeg" });
     if (envoi.error) throw new Error(`enregistrement de l'image impossible (${envoi.error.message})`);
 
     // Relu juste avant d'écrire : TROOVANTE a pu changer les photos pendant le détourage.
