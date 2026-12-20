@@ -128,7 +128,7 @@
   position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: var(--soft-cloud);
+  background: #ffffff;
   border-radius: 24px;
 }
 
@@ -144,10 +144,11 @@
   opacity: 1;
 }
 
-/* Photo entière sur fond gris clair, comme dans le modèle. */
+/* Photo entière sur fond blanc : un objet détouré se fond dans le cadre,
+   sans bandes grises de chaque côté (même en mode sombre). */
 .carte .grande {
   height: 100%;
-  background: var(--soft-cloud);
+  background: #ffffff;
 }
 
 .etiquette {
