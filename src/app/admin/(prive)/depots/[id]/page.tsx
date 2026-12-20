@@ -5,10 +5,11 @@ import Button from "@/components/ui/Button";
 import f from "@/components/ui/form.module.css";
 import { exigerAdmin } from "@/lib/auth";
 import { getUnivers } from "@/lib/catalogue";
-import { PHOTOS_MAX_ADMIN, PROFILS, estMarqueeIA } from "@/lib/depot";
+import { PHOTOS_MAX_ADMIN, PROFILS, estDetouree, estMarqueeIA } from "@/lib/depot";
 import { liensPhotosPrivees, lireDepot } from "@/lib/depots";
 import { formatPrix } from "@/lib/format";
 import { lienTelephone } from "@/data/site";
+import { detourageConfigure } from "@/lib/detourage";
 import { DECORS, decorParDefaut, photoroomConfigure } from "@/lib/miseEnSituation";
 import { dimensionsEnTexte } from "@/lib/publicationDirecte";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
@@ -17,6 +18,7 @@ import { changerStatutDepot } from "../../../actions";
 import s from "../../../admin.module.css";
 import ActionsPhoto from "./ActionsPhoto";
 import AjoutPhotos from "./AjoutPhotos";
+import BoutonDetourage from "./BoutonDetourage";
 import FichePublication from "./FichePublication";
 import RelanceSituation from "./RelanceSituation";
 import SupprimerDepot from "../SupprimerDepot";
@@ -69,13 +71,14 @@ export default async function PageDepot({ params }: Props) {
                 <a href={liens[principale]} target="_blank" rel="noreferrer" className={s.photoLarge}>
                   <Image
                     src={liens[principale]}
-                    alt="Photo principale envoyée par le professionnel"
+                    alt={estDetouree(principale) ? "Photo 1 détourée sur fond blanc" : "Photo principale envoyée par le professionnel"}
                     fill
                     unoptimized
                     sizes="(min-width: 900px) 45vw, 100vw"
                     className={s.photoImg}
                   />
                   {estMarqueeIA(principale) && <span className={s.badgeIA}>IA</span>}
+                  {estDetouree(principale) && <span className={s.badgeIA}>Détourée</span>}
                 </a>
                 {modifiable && (
                   <ActionsPhoto
@@ -103,6 +106,7 @@ export default async function PageDepot({ params }: Props) {
                             className={s.photoImg}
                           />
                           {estMarqueeIA(chemin) && <span className={s.badgeIA}>IA</span>}
+                          {estDetouree(chemin) && <span className={s.badgeIA}>Détourée</span>}
                         </a>
                         {modifiable && (
                           <ActionsPhoto depotId={depot.id} chemin={chemin} promouvable ia={estMarqueeIA(chemin)} />
@@ -112,13 +116,16 @@ export default async function PageDepot({ params }: Props) {
                 )}
               </div>
             )}
+            {modifiable && detourageConfigure && (
+              <BoutonDetourage depotId={depot.id} dejaFait={depot.photosOrigine.some(estDetouree)} />
+            )}
             {modifiable && depot.photosOrigine.length < PHOTOS_MAX_ADMIN && (
               <AjoutPhotos depotId={depot.id} places={PHOTOS_MAX_ADMIN - depot.photosOrigine.length} />
             )}
             <p className={s.muted}>
               Cliquer sur une photo l’ouvre en grand.
               {modifiable &&
-                " La photo principale sert à la mise en situation. « Marquer IA » signale une image générée ailleurs (Lovable, Gemini…) : elle garde sa place et la fiche affichera la mention IA."}
+                " La photo 1 est détourée sur fond blanc par le site dès la réception du dépôt (le vendeur ne la voit pas) : elle ouvrira la fiche. « Marquer IA » signale une image générée ailleurs (Lovable, Gemini…) : elle garde sa place et la fiche affichera la mention IA."}
             </p>
           </div>
 
@@ -266,18 +273,19 @@ export default async function PageDepot({ params }: Props) {
                 univers={univers.map((u) => ({ slug: u.slug, nom: u.nom, filtres: u.filtres }))}
                 vendeur={vendeur ? nomPublic(vendeur) : undefined}
                 photos={[
-                  // Seule la mise en situation la plus récente est cochée d'office.
-                  ...depot.photosSituation.map((chemin, rang) => ({
-                    chemin,
-                    lien: liens[chemin],
-                    situation: true,
-                    cochee: rang === 0,
-                  })),
                   ...depot.photosOrigine.map((chemin) => ({
                     chemin,
                     lien: liens[chemin],
                     situation: estMarqueeIA(chemin),
                     cochee: true,
+                  })),
+                  // Mises en situation Photoroom, en secours : la plus récente n'est cochée d'office
+                  // que si aucune image marquée IA (Lovable, Gemini…) n'a été ajoutée.
+                  ...depot.photosSituation.map((chemin, rang) => ({
+                    chemin,
+                    lien: liens[chemin],
+                    situation: true,
+                    cochee: rang === 0 && !depot.photosOrigine.some(estMarqueeIA),
                   })),
                 ]}
               />

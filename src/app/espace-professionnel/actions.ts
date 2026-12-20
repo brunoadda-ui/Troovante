@@ -31,6 +31,7 @@ import {
 } from "@/lib/depot";
 import { alerterNouveauDepot } from "@/lib/emailsAdmin";
 import { cleSous, lireEntier } from "@/lib/filtres";
+import { detourerAuto } from "@/lib/detourage";
 import { mettreEnSituationAuto } from "@/lib/miseEnSituation";
 import { supabaseAdmin, supabaseAdminConfigure } from "@/lib/supabaseAdmin";
 import { nomComplet, soldeTickets, type Vendeur } from "@/lib/vendeurs";
@@ -253,7 +254,9 @@ export async function enregistrerDepot(formulaire: FormData): Promise<ReponseDep
     return refus(ECHEC);
   }
 
-  // La mise en situation, si elle est demandée, part une fois la réponse envoyée : le professionnel n'attend pas.
+  // Le détourage de la photo 1 (toujours) et la mise en situation (si elle est demandée) partent
+  // une fois la réponse envoyée : le professionnel n'attend pas.
+  after(() => detourerAuto(depotId));
   if (situationDemandee) after(() => mettreEnSituationAuto(depotId));
 
   // TROOVANTE est prévenue par e-mail, après la réponse : le vendeur n'attend pas l'envoi.

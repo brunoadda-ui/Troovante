@@ -8,7 +8,7 @@ export const STOCKAGE_PHOTOS = "photos";
 
 export const PHOTOS_MAX = 5;
 
-/** Dans l'admin, on peut ajouter jusqu'à 2 images (détourage, mise en situation) aux 5 photos du vendeur. */
+/** Dans l'admin, 2 images s'ajoutent aux 5 photos du vendeur : le détourage (fait par le site au dépôt) et la mise en situation. */
 export const PHOTOS_MAX_ADMIN = PHOTOS_MAX + 2;
 
 /** Début du nom de fichier d'une photo ajoutée à la main et marquée comme générée par l'IA. */
@@ -16,6 +16,15 @@ const PREFIXE_IA = "ia-";
 
 /** Vrai si la photo du dépôt (chemin dans le stockage) est marquée comme générée par l'IA. */
 export const estMarqueeIA = (chemin: string) => (chemin.split("/").pop() ?? "").startsWith(PREFIXE_IA);
+
+/** Début du nom de fichier de la photo détourée sur fond blanc par le site, à la réception du dépôt. */
+export const PREFIXE_DETOUREE = "detouree-";
+
+/** Vrai pour la photo détourée automatiquement : elle n'est montrée qu'à TROOVANTE avant la publication. */
+export const estDetouree = (chemin: string) => (chemin.split("/").pop() ?? "").startsWith(PREFIXE_DETOUREE);
+
+/** Les photos du dépôt telles que le vendeur les a envoyées, sans la photo détourée par le site. */
+export const photosDuVendeur = (photos: string[]) => photos.filter((chemin) => !estDetouree(chemin));
 
 /** Le chemin de la même photo, marquée IA ou non. */
 export function cheminMarqueIA(chemin: string, ia: boolean): string {
