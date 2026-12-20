@@ -32,6 +32,7 @@ export default async function PageMonEspace() {
       titre: depot.titre,
       photo: vignettes[depot.photosOrigine[0]],
       statut: "En attente de validation",
+      enAttente: true,
       dateLibelle: "Déposé le",
       date: date.format(new Date(depot.creeLe)),
       prix: formatPrix(depot.prixSouhaite),

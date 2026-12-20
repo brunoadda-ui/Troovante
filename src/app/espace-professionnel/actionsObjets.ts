@@ -4,11 +4,11 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { vendeurConnecte } from "@/lib/authVendeur";
 import { EXEMPLAIRES_MAX, TECHNIQUE_MAX, controlerCreation, lireCreation, versAttributs } from "@/lib/creation";
-import { FORMATS_PHOTO, STOCKAGE_PHOTOS, TAILLE_PHOTO_MAX, type ReponsePreparation } from "@/lib/depot";
+import { FORMATS_PHOTO, STOCKAGE_DEPOTS, STOCKAGE_PHOTOS, TAILLE_PHOTO_MAX, type ReponsePreparation } from "@/lib/depot";
 import { PHOTOS_OBJET_MAX, lireObjetDuVendeur, listerObjetsDuVendeur, type ObjetVendeur } from "@/lib/espaceVendeur";
 import { lireEntier } from "@/lib/filtres";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { supprimerDepotEtObjet, supprimerObjet } from "@/lib/suppressionDepot";
+import { supprimerDepotEtObjet, supprimerObjet, viderDossier } from "@/lib/suppressionDepot";
 import type { PhotoObjet } from "@/lib/types";
 import { bougerTickets, soldeTickets, TICKETS_ILLIMITES, type Vendeur } from "@/lib/vendeurs";
 
@@ -198,6 +198,38 @@ export async function supprimerDefinitivement(objetId: string): Promise<Reponse>
   for (const autre of depots?.slice(1) ?? []) await supprimerDepotEtObjet(autre.id as string);
 
   rafraichir(objet);
+  return { ok: true };
+}
+
+/**
+ * Supprime définitivement un dépôt du vendeur connecté tant qu'il est en attente
+ * de validation, avec ses photos. Aucun ticket n'est en jeu : il n'est décompté
+ * qu'à la publication. Si TROOVANTE vient de publier ou de refuser le dépôt, rien n'est effacé.
+ */
+export async function supprimerDepotEnAttente(depotId: string): Promise<Reponse> {
+  const vendeur = await vendeurConnecte();
+  if (!vendeur) return refus(SESSION_EXPIREE);
+
+  const base = supabaseAdmin();
+  // La condition sur le statut se vérifie dans la base, au moment même de l'effacement.
+  const { data, error } = await base
+    .from("depots")
+    .delete()
+    .eq("id", String(depotId).slice(0, 40))
+    .eq("vendeur_id", vendeur.id)
+    .eq("statut", "nouveau")
+    .select("id");
+  if (error) return refus(`Suppression impossible : ${error.message}`);
+  if (!data?.length) {
+    revalidatePath("/espace-professionnel/mon-espace");
+    return refus("Ce dépôt n’est plus en attente : il vient d’être validé ou n’existe plus. Rechargez la page.");
+  }
+
+  const photos = await viderDossier(STOCKAGE_DEPOTS, data[0].id as string);
+  if (photos) console.error("Photos privées du dépôt supprimé par le vendeur non effacées :", photos);
+
+  revalidatePath("/espace-professionnel/mon-espace");
+  revalidatePath("/admin", "layout");
   return { ok: true };
 }
 

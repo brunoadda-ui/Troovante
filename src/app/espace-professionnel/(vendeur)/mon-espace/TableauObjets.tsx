@@ -8,7 +8,7 @@ import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, ChevronRight, Searc
 import { compter } from "@/lib/format";
 import { deplacerDansOrdre, type Deplacement } from "@/lib/ordreBoutique";
 import { estRedirection } from "@/lib/redirection";
-import { ordonnerObjets, supprimerDefinitivement } from "../../actionsObjets";
+import { ordonnerObjets, supprimerDefinitivement, supprimerDepotEnAttente } from "../../actionsObjets";
 import s from "./tableau.module.css";
 
 /** Minuscules sans accents, pour que « lampe » trouve « Lampe » et « epoque » trouve « Époque ». */
@@ -45,6 +45,8 @@ export type LigneObjet = {
   prix: string;
   /** Page de gestion de l'objet ; absente pour un dépôt pas encore publié. */
   href?: string;
+  /** Dépôt en attente de validation : le vendeur peut encore le supprimer. */
+  enAttente?: boolean;
   note?: string;
 };
 
@@ -76,9 +78,11 @@ export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }
   const cherche = normaliser(recherche);
   const lignes = cherche ? rangees.filter((ligne) => normaliser(ligne.titre).includes(cherche)) : rangees;
 
-  // Un dépôt pas encore publié n'a pas de page de gestion : il ne se coche pas.
-  const cochables = lignes.filter((ligne) => ligne.href);
-  const choisies = rangees.filter((ligne) => ligne.href && coches.has(ligne.cle));
+  // Se cochent : les objets publiés (avec leur page de gestion) et les dépôts en attente, qui peuvent être supprimés.
+  // Un dépôt refusé reste tel quel.
+  const cochable = (ligne: LigneObjet) => Boolean(ligne.href || ligne.enAttente);
+  const cochables = lignes.filter(cochable);
+  const choisies = rangees.filter((ligne) => cochable(ligne) && coches.has(ligne.cle));
   const toutCoche = cochables.length > 0 && cochables.every((ligne) => coches.has(ligne.cle));
   const cocher = (cles: string[], oui: boolean) =>
     setCoches((avant) => {
@@ -115,16 +119,25 @@ export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }
   const supprimer = () => {
     const noms = choisies.slice(0, 10).map((ligne) => `• ${ligne.titre}`);
     if (choisies.length > 10) noms.push(`… et ${choisies.length - 10} de plus`);
+    const depots = choisies.filter((ligne) => ligne.enAttente).length;
+    const consequence =
+      depots === choisies.length
+        ? "Le dépôt et ses photos seront effacés avant leur validation par TROOVANTE."
+        : depots > 0
+          ? "Les fiches, les dépôts en attente et toutes leurs photos seront effacés."
+          : "Les fiches et toutes leurs photos seront effacées du site.";
     const question =
       `Supprimer définitivement ${compter(choisies.length, "objet", "objets")} ?\n\n${noms.join("\n")}\n\n` +
-      "Les fiches et toutes leurs photos seront effacées du site. Il ne sera pas possible de revenir en arrière.";
+      `${consequence} Il ne sera pas possible de revenir en arrière.`;
     if (!window.confirm(question)) return;
     demarrerSuppression(async () => {
       setErreur(null);
       try {
         for (const [i, ligne] of choisies.entries()) {
           setProgression(`Suppression ${i + 1} sur ${choisies.length}…`);
-          const reponse = await supprimerDefinitivement(ligne.cle);
+          const reponse = ligne.enAttente
+            ? await supprimerDepotEnAttente(ligne.cle)
+            : await supprimerDefinitivement(ligne.cle);
           if (!reponse.ok) {
             setErreur(`« ${ligne.titre} » n’a pas été supprimé. ${reponse.message}`);
             break;
@@ -159,18 +172,22 @@ export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }
         </button>
       )}
     </div>
-    {toutes.some((ligne) => ligne.href) && (
+    {toutes.some(cochable) && (
       <div className={s.barre} role="group" aria-label="Actions sur les objets cochés">
         <p className={s.barreTexte} aria-live="polite">
           {progression ??
             (choisies.length > 0
               ? compter(choisies.length, "objet coché", "objets cochés")
-              : "Cochez un ou plusieurs objets pour les supprimer ou changer leur place dans votre boutique.")}
+              : toutes.some((ligne) => ligne.href)
+                ? "Cochez un ou plusieurs objets pour les supprimer ou changer leur place dans votre boutique."
+                : "Cochez un dépôt en attente pour le supprimer avant sa validation.")}
           {rangement && !progression && " · Enregistrement…"}
         </p>
         {choisies.length > 0 && (
           <div className={s.barreActions}>
-            {DEPLACEMENTS.map(({ sens, label, Icone }) => (
+            {/* Seuls les objets en ligne changent de place : rien à ranger pour un dépôt en attente. */}
+            {choisies.some((ligne) => ligne.actif) &&
+              DEPLACEMENTS.map(({ sens, label, Icone }) => (
               <button
                 key={sens}
                 type="button"
@@ -236,7 +253,7 @@ export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }
           {lignes.map((ligne) => (
             <tr key={ligne.cle} className={ligne.href ? s.ligneLien : undefined}>
               <td className={s.colonneCase}>
-                {ligne.href && (
+                {cochable(ligne) && (
                   <label className={s.zoneCase}>
                     <input
                       type="checkbox"
