@@ -55,8 +55,8 @@ type Props = { lignes: LigneObjet[]; legende?: string };
 /**
  * La liste des objets du vendeur, en tableau : photo et nom, statut, date,
  * prix, puis le lien pour gérer l'objet. Les objets cochés se suppriment
- * ensemble ou changent de place dans la boutique (objets en ligne seulement). Sur téléphone, le tableau défile
- * de côté plutôt que de cacher des colonnes, et « Gérer » reste fixe à droite.
+ * ensemble ou changent de place dans la boutique (objets en ligne seulement). Sur téléphone et tablette,
+ * chaque ligne devient une carte entièrement cliquable (voir tableau.module.css).
  */
 export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }: Props) {
   const [recherche, setRecherche] = useState("");
@@ -227,6 +227,9 @@ export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }
                   onChange={(e) => cocher(cochables.map((ligne) => ligne.cle), e.target.checked)}
                   aria-label="Tout cocher"
                 />
+                <span className={s.toutCocher} aria-hidden="true">
+                  Tout cocher
+                </span>
               </label>
             </th>
             <th scope="col">Objet</th>
@@ -283,10 +286,10 @@ export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }
                   </span>
                 </div>
               </td>
-              <td>
+              <td className={s.colonneStatut}>
                 <span className={`${s.pastille} ${ligne.actif ? s.pastilleActive : ""}`}>{ligne.statut}</span>
               </td>
-              <td className={s.discret}>
+              <td className={`${s.discret} ${s.colonneDate}`}>
                 {ligne.date && (
                   <>
                     {ligne.dateLibelle && <span className={s.dateLibelle}>{ligne.dateLibelle}</span>}
@@ -294,7 +297,7 @@ export default function TableauObjets({ lignes: toutes, legende = "Vos objets" }
                   </>
                 )}
               </td>
-              <td className={`${s.droite} ${s.prix}`}>{ligne.prix}</td>
+              <td className={`${s.droite} ${s.prix} ${s.colonnePrix}`}>{ligne.prix}</td>
               <td className={`${s.droite} ${s.colonneGerer}`}>
                 {ligne.href && (
                   <Link href={ligne.href} className={s.gerer} aria-label={`Gérer « ${ligne.titre} »`} tabIndex={-1}>

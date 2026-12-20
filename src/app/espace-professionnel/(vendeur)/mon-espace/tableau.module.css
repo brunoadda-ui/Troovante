@@ -323,55 +323,152 @@
   font: var(--type-caption-md);
 }
 
-/* Écran étroit : « Gérer » reste collé au bord droit pendant que le tableau défile dessous. */
-@media (max-width: 899px) {
-  .tableau .colonneGerer {
-    position: sticky;
-    right: 0;
-    z-index: 1;
-    padding: 0;
-    background: var(--canvas);
-  }
-
-  /* Trait de séparation (une bordure de cellule ne suivrait pas le défilement). */
-  .tableau .colonneGerer::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 1px;
-    background: var(--hairline);
-  }
-
-  .ligneLien:hover .colonneGerer {
-    background: var(--soft-cloud);
-  }
-
-  /* Toute la largeur de la colonne réagit au doigt. */
-  .gerer {
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 var(--space-sm);
-  }
+/* Texte « Tout cocher » : seulement au-dessus des cartes (téléphone et tablette). */
+.toutCocher {
+  display: none;
 }
 
-/* Téléphone : colonnes resserrées, pour lire le nom de l'objet sans faire défiler. */
-@media (max-width: 639px) {
-  .tableau th,
+/*
+ * Téléphone et tablette (iPad debout compris) : chaque ligne devient une carte.
+ * Plus rien à faire glisser. Toute la carte ouvre la page de l'objet : le lien
+ * du nom s'étend sur la carte entière, la case à cocher reste au-dessus.
+ */
+@media (max-width: 1023px) {
+  .cadre {
+    overflow: visible;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .tableau,
+  .tableau tbody {
+    display: block;
+    min-width: 0;
+  }
+
+  /* En-tête : il ne reste que « Tout cocher ». */
+  .tableau thead tr {
+    display: flex;
+    margin-bottom: var(--space-sm);
+  }
+
+  .tableau th {
+    display: none;
+    border: 0;
+  }
+
+  .tableau th.colonneCase {
+    display: block;
+    width: auto;
+    padding: 0;
+  }
+
+  .tableau th .zoneCase {
+    justify-content: flex-start;
+    gap: var(--space-sm);
+    width: auto;
+    padding-left: 13px;
+  }
+
+  .toutCocher {
+    display: inline;
+    font: var(--type-caption-md);
+    color: var(--charcoal);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .tableau tbody tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "case objet objet"
+      "case statut prix"
+      "case date gerer";
+    align-items: center;
+    gap: var(--space-xs) var(--space-sm);
+    margin-bottom: var(--space-sm);
+    padding: var(--space-md) var(--space-md) var(--space-md) 0;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-sm);
+  }
+
+  .tableau tbody tr:last-child {
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
   .tableau td {
-    padding: var(--space-sm);
+    padding: 0;
+  }
+
+  .tableau td.vide {
+    display: block;
+    grid-column: 1 / -1;
+    padding: var(--space-lg);
   }
 
   .tableau .colonneCase {
-    width: 44px;
+    grid-area: case;
+    align-self: start;
+    width: auto;
     padding: 0;
   }
 
   .tableau .colonneObjet {
-    min-width: 210px;
-    padding-left: 0;
+    grid-area: objet;
+    min-width: 0;
+    margin-bottom: var(--space-xs);
   }
 
-  .objet {
-    gap: var(--space-sm);
+  .tableau .colonneStatut {
+    grid-area: statut;
+  }
+
+  .tableau .colonnePrix {
+    grid-area: prix;
+  }
+
+  .tableau .colonneDate {
+    grid-area: date;
+    white-space: normal;
+  }
+
+  .tableau .colonneGerer {
+    grid-area: gerer;
+  }
+
+  /* La date et son libellé sur une seule ligne : « Déposé le 12 déc. 2026 ». */
+  .dateLibelle {
+    display: inline;
+  }
+
+  .dateLibelle::after {
+    content: " ";
+  }
+
+  .vignette {
+    width: 72px;
+  }
+
+  /* Le lien du nom couvre toute la carte. */
+  .ligneLien .nom::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  /* La case à cocher passe au-dessus du lien étendu. */
+  .tableau tbody .zoneCase {
+    position: relative;
+    z-index: 1;
+  }
+
+  .gerer {
+    color: var(--charcoal);
   }
 }
