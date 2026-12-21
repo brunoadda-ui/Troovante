@@ -209,7 +209,7 @@
   position: relative;
   width: 72px;
   aspect-ratio: 1 / 1;
-  background: var(--soft-cloud);
+  background: #ffffff;
 }
 
 .thumbImg {
@@ -300,14 +300,14 @@
   position: relative;
   display: block;
   aspect-ratio: 1 / 1;
-  background: var(--soft-cloud);
+  background: #ffffff;
 }
 
 .photoLarge {
   position: relative;
   display: block;
   aspect-ratio: 4 / 3;
-  background: var(--soft-cloud);
+  background: #ffffff;
 }
 
 /* Mises en situation : au format 4:5 de la fiche. */
@@ -315,7 +315,7 @@
   position: relative;
   display: block;
   aspect-ratio: 4 / 5;
-  background: var(--soft-cloud);
+  background: #ffffff;
 }
 
 .photoImg {

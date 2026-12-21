@@ -236,7 +236,7 @@
   display: block;
   width: 64px;
   aspect-ratio: 1 / 1;
-  background: var(--soft-cloud);
+  background: #ffffff;
 }
 
 .vignetteImg {
@@ -345,7 +345,7 @@
   position: relative;
   display: block;
   aspect-ratio: 4 / 5;
-  background: var(--soft-cloud);
+  background: #ffffff;
 }
 
 .photoImg {

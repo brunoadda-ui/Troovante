@@ -235,7 +235,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  background: var(--soft-cloud);
+  background: #ffffff;
 }
 
 .photoImg {
@@ -244,7 +244,7 @@
 
 /* Photo montrée en entier (grande photo d'une fiche) : fond blanc autour si elle est plus large ou plus haute que le cadre. */
 .photoEntiere {
-  background: var(--canvas);
+  background: #ffffff;
 }
 
 .photoEntiere .photoImg {
