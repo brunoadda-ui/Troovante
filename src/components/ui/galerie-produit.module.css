@@ -103,16 +103,19 @@
   outline-offset: 2px;
 }
 
-/* Toutes les vignettes ont la même forme (3 × 4, celle des photos prises au téléphone).
-   Une photo d'un autre format, comme un détourage plus large que haut, y est montrée
-   entière et centrée sur fond blanc, sans être coupée. */
+/* Chaque vignette prend la forme de sa photo : l'objet est montré en entier,
+   sans être coupé ni entouré de bandes. */
 .carte .vignettePhoto {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
   background: #ffffff;
+}
+
+/* Mode sombre : la photo n'est pas assombrie, pour que son fond blanc
+   se confonde avec le cadre blanc (sans voile gris sur un objet détouré). */
+:global(:root[data-theme="sombre"]) .carte .vignettePhoto {
+  filter: none;
 }
 
 /* ---------- Grande photo ---------- */
@@ -222,13 +225,13 @@
     overflow-y: hidden;
   }
 
-  /* Sur téléphone, les vignettes gardent la même forme, en plus petit. */
+  /* Sur téléphone, les vignettes ont toutes la même hauteur ; la largeur suit la photo. */
   .vignette {
     width: auto;
   }
 
   .carte .vignettePhoto {
-    width: 60px;
+    width: auto;
     height: 80px;
   }
 }

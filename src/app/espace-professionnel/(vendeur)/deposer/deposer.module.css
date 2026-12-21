@@ -530,3 +530,8 @@
   text-wrap: pretty;
 }
 
+/* Mode sombre : la photo n'est pas assombrie, pour que son fond blanc
+   se confonde avec le cadre blanc (sans voile gris sur un objet détouré). */
+:global(:root[data-theme="sombre"]) .photo img {
+  filter: none;
+}

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
+import type { CSSProperties, SyntheticEvent } from "react";
 import s from "./ui.module.css";
 
 type Props = {
@@ -16,16 +16,18 @@ type Props = {
   entiere?: boolean;
   className?: string;
   style?: CSSProperties;
+  /** Appelé quand la photo est chargée (pour lire ses proportions). */
+  onLoad?: (e: SyntheticEvent<HTMLImageElement>) => void;
 };
 
-export default function Photo({ src, alt, legende, ratio, sizes, priority, entiere, className, style }: Props) {
+export default function Photo({ src, alt, legende, ratio, sizes, priority, entiere, className, style, onLoad }: Props) {
   return (
     <div
       className={[s.photo, entiere && s.photoEntiere, className].filter(Boolean).join(" ")}
       style={{ ...(ratio ? { aspectRatio: ratio } : null), ...style }}
     >
       {src ? (
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={s.photoImg} />
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={s.photoImg} onLoad={onLoad} />
       ) : (
         <div className={s.photoCaption} aria-hidden="true">
           {legende}

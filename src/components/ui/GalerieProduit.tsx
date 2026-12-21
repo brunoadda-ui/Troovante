@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
@@ -33,6 +33,13 @@ const TAILLE_GRANDE = "(min-width: 800px) 40vw, 100vw";
  */
 export default function GalerieProduit({ photos, nom, slug, retour, depart = 0, onChangement }: Props) {
   const [rang, setRang] = useState(depart);
+  // Proportions (largeur / hauteur) de chaque photo, lues à son chargement : le cadre de la
+  // grande photo prend la forme de la photo affichée, sans bandes sur les côtés ni bord coupé.
+  const [formes, setFormes] = useState<Record<number, number>>({});
+  const noterForme = (i: number) => (e: SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: l, naturalHeight: h } = e.currentTarget;
+    if (l && h) setFormes((f) => (f[i] === l / h ? f : { ...f, [i]: l / h }));
+  };
   const vignettes = useRef<(HTMLButtonElement | null)[]>([]);
   const total = photos.length;
 
@@ -95,14 +102,14 @@ export default function GalerieProduit({ photos, nom, slug, retour, depart = 0, 
         )}
 
         <div className={s.principale}>
-          <div className={s.cadre}>
+          <div className={s.cadre} style={formes[rang] ? { aspectRatio: String(formes[rang]) } : undefined}>
             {total === 0 ? (
               <Photo alt={nom} legende="Photo à venir" sizes={TAILLE_GRANDE} className={s.grande} />
             ) : (
               /* Toutes les grandes photos sont chargées d'avance : le passage de l'une à l'autre est immédiat. */
               photos.map((photo, i) => (
                 <div key={photo.src} className={s.calque} data-visible={i === rang} aria-hidden={i !== rang}>
-                  <Photo src={photo.src} alt={photo.alt ?? nom} sizes={TAILLE_GRANDE} priority={i === 0} entiere className={s.grande} />
+                  <Photo src={photo.src} alt={photo.alt ?? nom} sizes={TAILLE_GRANDE} priority={i === 0} entiere className={s.grande} onLoad={noterForme(i)} />
                 </div>
               ))
             )}
