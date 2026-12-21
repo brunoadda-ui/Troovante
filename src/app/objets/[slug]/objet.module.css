@@ -39,6 +39,22 @@
   min-width: 0;
 }
 
+/* Compteur de favoris, sous la carte des photos. */
+.favoris {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0 var(--space-xs);
+  font: var(--type-caption-md);
+  color: var(--mute);
+}
+
+.favoris svg {
+  flex: 0 0 auto;
+  color: var(--erreur);
+}
+
 /* Cadre compact, aux mêmes contours que la carte des photos ; une seule famille de caractères (Inter). */
 .details {
   display: flex;

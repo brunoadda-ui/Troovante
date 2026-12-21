@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Heart } from "lucide-react";
 import DemandeObjet from "@/components/Demande/DemandeObjet";
 import ObjetCard from "@/components/ObjetCard/ObjetCard";
 import AvatarMarchand from "@/components/ui/AvatarMarchand";
@@ -11,6 +11,7 @@ import { site } from "@/data/site";
 import { getDuMemeMarchand, getObjetParSlug, versCarte } from "@/lib/catalogue";
 import { UNIVERS_CREATIONS, lireCreation, trouverSpecialite } from "@/lib/creation";
 import { cleSous, urlListe, urlOption, valeurSous } from "@/lib/filtres";
+import { nombreDeFavoris } from "@/lib/acheteurs";
 import { formatPrix } from "@/lib/format";
 import { lienBoutique } from "@/lib/liensVendeur";
 import { lienTalent } from "@/lib/talents";
@@ -35,7 +36,7 @@ export default async function PageObjet({ params }: Props) {
   if (!objet) notFound();
 
   const prix = formatPrix(objet.prix);
-  const duMemeMarchand = await getDuMemeMarchand(objet, 500);
+  const [duMemeMarchand, favoris] = await Promise.all([getDuMemeMarchand(objet, 500), nombreDeFavoris(objet.slug)]);
 
   // Fil d'Ariane : univers, puis la première caractéristique de l'objet (sa catégorie).
   const groupe = objet.univers.filtres[0];
@@ -133,6 +134,13 @@ export default async function PageObjet({ params }: Props) {
                 : `/univers/${objet.univers.slug}`
             }
           />
+          {/* Compteur des acheteurs (avec un compte) qui ont mis l'objet en favori ; caché à 0. */}
+          {favoris > 0 && (
+            <p className={s.favoris}>
+              <Heart size={14} strokeWidth={2} aria-hidden="true" fill="currentColor" />
+              {favoris === 1 ? "1 personne a ajouté cet objet à ses favoris" : `${favoris} personnes ont ajouté cet objet à leurs favoris`}
+            </p>
+          )}
         </div>
 
         <div className={s.colonne}>

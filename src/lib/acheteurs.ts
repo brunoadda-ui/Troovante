@@ -141,6 +141,20 @@ export async function retirerFavori(acheteurId: string, slug: string): Promise<v
   if (error) throw new Error(`Suppression du favori impossible : ${error.message}`);
 }
 
+/**
+ * Nombre d'acheteurs (avec un compte) qui ont mis l'objet en favori, pour le compteur
+ * public de la fiche. Ne révèle pas qui. En cas d'erreur, 0 : la fiche s'affiche quand même.
+ */
+export async function nombreDeFavoris(slug: string): Promise<number> {
+  if (!slugValide(slug)) return 0;
+  const { count, error } = await supabaseAdmin()
+    .from("favoris")
+    .select("acheteur_id", { count: "exact", head: true })
+    .eq("objet_slug", slug);
+  if (error) return 0;
+  return count ?? 0;
+}
+
 export async function compterFavoris(acheteurIds: string[]): Promise<Record<string, number>> {
   if (acheteurIds.length === 0) return {};
   const { data, error } = await supabaseAdmin().from("favoris").select("acheteur_id").in("acheteur_id", acheteurIds);
