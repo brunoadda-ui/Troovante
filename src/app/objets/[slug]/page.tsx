@@ -134,7 +134,7 @@ export default async function PageObjet({ params }: Props) {
                 : `/univers/${objet.univers.slug}`
             }
           />
-          {/* Compteur des acheteurs (avec un compte) qui ont mis l'objet en favori ; caché à 0. */}
+          {/* Compteur des personnes, avec ou sans compte, qui ont mis l'objet en favori ; caché à 0. */}
           {favoris > 0 && (
             <p className={s.favoris}>
               <Heart size={14} strokeWidth={2} aria-hidden="true" fill="currentColor" />

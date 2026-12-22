@@ -62,8 +62,8 @@ export function useEstMonte(): boolean {
 }
 
 /**
- * Quand un acheteur est connecté, chaque changement est aussi enregistré dans
- * son compte (branché par `src/lib/compteClient.ts`).
+ * Chaque changement est aussi enregistré sur le site : dans le compte de
+ * l'acheteur connecté, sinon anonymement pour le compteur des fiches (branché par `src/lib/compteClient.ts`).
  */
 let synchro: ((slug: string, actif: boolean) => void) | null = null;
 

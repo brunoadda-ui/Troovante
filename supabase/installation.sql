@@ -61,9 +61,6 @@ alter table public.objets drop constraint if exists objets_statut_check;
 alter table public.objets add constraint objets_statut_check
   check (statut in ('brouillon', 'en_validation', 'publie', 'vendu', 'refuse', 'retire'));
 
--- Ordre choisi par le vendeur dans sa boutique (1 = premier ; vide = jamais classé, affiché avant les autres).
-alter table public.objets add column if not exists rang_boutique integer;
-
 create index if not exists objets_univers_idx on public.objets (univers_slug);
 create index if not exists objets_marchand_idx on public.objets (marchand_id);
 create index if not exists objets_publication_idx on public.objets (statut, publie_le desc);
@@ -290,6 +287,22 @@ create table if not exists public.favoris (
 );
 
 create index if not exists favoris_objet_idx on public.favoris (objet_slug);
+
+-- ---------- Les favoris des visiteurs sans compte (compteur des fiches) ----------
+-- Un visiteur est représenté par un numéro tiré au hasard dans son navigateur :
+-- ni nom, ni e-mail, ni adresse IP. Les favoris d'un objet supprimé partent avec lui.
+create table if not exists public.favoris_visiteurs (
+  visiteur_id  uuid not null,
+  objet_slug   text not null references public.objets (slug) on update cascade on delete cascade,
+  created_at   timestamptz not null default now(),
+  primary key (visiteur_id, objet_slug)
+);
+
+create index if not exists favoris_visiteurs_objet_idx on public.favoris_visiteurs (objet_slug);
+
+-- Table lisible seulement par le serveur du site (clé secrète). Aucune règle publique.
+alter table public.favoris_visiteurs enable row level security;
+grant all on public.favoris_visiteurs to service_role;
 
 -- Une demande d'achat ou une question est désormais rattachée au compte de l'acheteur.
 alter table public.demandes add column if not exists acheteur_id uuid references public.acheteurs (id) on delete set null;

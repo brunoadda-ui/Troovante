@@ -142,17 +142,18 @@ export async function retirerFavori(acheteurId: string, slug: string): Promise<v
 }
 
 /**
- * Nombre d'acheteurs (avec un compte) qui ont mis l'objet en favori, pour le compteur
- * public de la fiche. Ne révèle pas qui. En cas d'erreur, 0 : la fiche s'affiche quand même.
+ * Nombre de personnes qui ont mis l'objet en favori (acheteurs connectés et visiteurs sans
+ * compte), pour le compteur public de la fiche. Ne révèle pas qui. Une lecture impossible
+ * compte pour 0 : la fiche s'affiche quand même.
  */
 export async function nombreDeFavoris(slug: string): Promise<number> {
   if (!slugValide(slug)) return 0;
-  const { count, error } = await supabaseAdmin()
-    .from("favoris")
-    .select("acheteur_id", { count: "exact", head: true })
-    .eq("objet_slug", slug);
-  if (error) return 0;
-  return count ?? 0;
+  const base = supabaseAdmin();
+  const [acheteurs, visiteurs] = await Promise.all([
+    base.from("favoris").select("objet_slug", { count: "exact", head: true }).eq("objet_slug", slug),
+    base.from("favoris_visiteurs").select("objet_slug", { count: "exact", head: true }).eq("objet_slug", slug),
+  ]);
+  return (acheteurs.error ? 0 : (acheteurs.count ?? 0)) + (visiteurs.error ? 0 : (visiteurs.count ?? 0));
 }
 
 export async function compterFavoris(acheteurIds: string[]): Promise<Record<string, number>> {

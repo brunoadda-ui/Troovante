@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { ADMINS } from "@/lib/auth";
 import { ROLE_ACHETEUR, acheteurConnecte, clientSessionAcheteur, connexionAcheteurConfiguree } from "@/lib/authAcheteur";
 import { acheteurDuCompte, ajouterFavoris, retirerFavori, slugValide } from "@/lib/acheteurs";
+import { remplacerFavorisVisiteur, visiteurValide } from "@/lib/favorisVisiteurs";
 import { retourSur } from "@/lib/liensAcheteur";
 import { cleSupabase, urlSupabase } from "@/lib/supabase";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
@@ -316,6 +317,21 @@ export async function enregistrerFavori(slug: string, actif: boolean): Promise<b
     return true;
   } catch (probleme) {
     console.error("Enregistrement d'un favori impossible :", probleme);
+    return false;
+  }
+}
+
+/**
+ * Favoris d'un visiteur sans compte acheteur, pour le compteur des fiches. Ouvert à tous :
+ * n'écrit que sous le numéro anonyme donné. Liste vide : ses favoris ne sont plus comptés.
+ */
+export async function enregistrerFavorisVisiteur(visiteurId: string, slugs: string[]): Promise<boolean> {
+  if (!visiteurValide(visiteurId) || !Array.isArray(slugs)) return false;
+  try {
+    await remplacerFavorisVisiteur(visiteurId, slugs);
+    return true;
+  } catch (probleme) {
+    console.error("Enregistrement des favoris d'un visiteur impossible :", probleme);
     return false;
   }
 }
