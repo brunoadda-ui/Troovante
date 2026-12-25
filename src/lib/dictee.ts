@@ -26,11 +26,39 @@ function constructeur(): Constructeur | undefined {
 
 const sansAbonnement = () => () => {};
 
+/** Message court, affiché dans le champ. */
 function messageErreur(erreur: string): string {
-  if (erreur === "not-allowed" || erreur === "service-not-allowed") return "Autorisez le micro pour dicter";
+  if (erreur === "not-allowed") return "Micro refusé";
+  if (erreur === "network") return "Connexion internet nécessaire";
   if (erreur === "audio-capture") return "Aucun micro détecté";
   if (erreur === "no-speech") return "Je n’ai rien entendu";
   return "Dictée indisponible";
+}
+
+/**
+ * Sur iPhone et iPad, le réglage à changer pour que la dictée marche ; vide ailleurs.
+ * « not-allowed » : le micro est refusé au navigateur. « service-not-allowed » : la
+ * reconnaissance vocale d'Apple est coupée, ou inaccessible hors de Safari.
+ */
+function aideErreur(erreur: string): string {
+  const { userAgent, maxTouchPoints } = navigator;
+  // L'iPad se présente comme un Mac, mais lui a un écran tactile.
+  const apple = /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
+  if (!apple) return "";
+
+  const depuisIcone = (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const horsSafari = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo|FBAN|FBAV|Instagram/.test(userAgent);
+
+  if (erreur === "service-not-allowed") {
+    if (depuisIcone) return "Ouvrez le site dans Safari plutôt que depuis l’icône de l’écran d’accueil.";
+    if (horsSafari) return "Ouvrez le site dans Safari : la dictée peut être bloquée dans cette application.";
+    return "Dans Réglages, activez Siri, puis Général → Clavier → Dictée. Rechargez ensuite la page.";
+  }
+  if (erreur === "not-allowed") {
+    if (horsSafari) return "Dans les Réglages de l’iPhone, autorisez le micro pour cette application, ou ouvrez le site dans Safari.";
+    return "Dans Réglages → Apps → Safari → Micro, choisissez « Autoriser ». Rechargez ensuite la page.";
+  }
+  return "";
 }
 
 type Options = {
@@ -48,6 +76,7 @@ export function useDictee({ surTexte, surFin }: Options) {
   );
   const [ecoute, setEcoute] = useState(false);
   const [message, setMessage] = useState("");
+  const [aide, setAide] = useState("");
   const enCours = useRef<Reconnaissance | null>(null);
 
   /** Abandonne la dictée sans lancer la recherche. */
@@ -56,6 +85,7 @@ export function useDictee({ surTexte, surFin }: Options) {
     enCours.current = null;
     setEcoute(false);
     setMessage("");
+    setAide("");
     r?.abort();
   }, []);
 
@@ -84,10 +114,7 @@ export function useDictee({ surTexte, surFin }: Options) {
         .trim();
       surTexte(entendu);
     };
-    r.onerror = (e) => {
-      erreur = e.error;
-    };
-    r.onend = () => {
+    const finir = () => {
       // Dictée abandonnée entre-temps : on ne lance rien.
       if (enCours.current !== r) return;
       enCours.current = null;
@@ -97,10 +124,18 @@ export function useDictee({ surTexte, surFin }: Options) {
         surFin();
       } else {
         setMessage(messageErreur(erreur || "no-speech"));
+        setAide(aideErreur(erreur));
       }
     };
+    // Une erreur met fin à la dictée : on n'attend pas « end », pour ne jamais rester sur « Je vous écoute… ».
+    r.onerror = (e) => {
+      erreur = e.error;
+      finir();
+    };
+    r.onend = finir;
     enCours.current = r;
     setMessage("Je vous écoute…");
+    setAide("");
     setEcoute(true);
     try {
       r.start();
@@ -114,5 +149,5 @@ export function useDictee({ surTexte, surFin }: Options) {
   /** Un second clic sur le micro termine la phrase et lance la recherche. */
   const terminer = () => enCours.current?.stop();
 
-  return { disponible, ecoute, message, demarrer, terminer, annuler };
+  return { disponible, ecoute, message, aide, demarrer, terminer, annuler };
 }

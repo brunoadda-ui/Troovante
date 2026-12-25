@@ -202,6 +202,14 @@
   animation: ecoute 1.4s ease-out infinite;
 }
 
+/* Comment débloquer le micro, sous le champ. */
+.aideMicro {
+  max-width: 520px;
+  margin: 0;
+  font: var(--weight-regular) 14px / 1.5 var(--font-ui);
+  color: var(--ash);
+}
+
 @keyframes ecoute {
   from {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 35%, transparent);

@@ -10,6 +10,8 @@ type Props = {
   /** Texte déjà recherché, à réafficher dans le champ. */
   valeur?: string;
   className?: string;
+  /** Affiche sous le champ comment débloquer le micro (page de recherche ; la barre n'a pas la place). */
+  avecAide?: boolean;
 };
 
 /**
@@ -17,9 +19,9 @@ type Props = {
  * dedans. La touche Entrée ouvre la page de résultats. Le micro permet de dicter :
  * les mots s'écrivent en direct, puis la recherche part toute seule.
  */
-export default function SearchPill({ placeholder, valeur, className }: Props) {
+export default function SearchPill({ placeholder, valeur, className, avecAide = false }: Props) {
   const champ = useRef<HTMLInputElement>(null);
-  const { disponible, ecoute, message, demarrer, terminer, annuler } = useDictee({
+  const { disponible, ecoute, message, aide, demarrer, terminer, annuler } = useDictee({
     surTexte: (texte) => {
       if (champ.current) champ.current.value = texte;
     },
@@ -73,6 +75,11 @@ export default function SearchPill({ placeholder, valeur, className }: Props) {
       <span className="visually-hidden" role="status">
         {message}
       </span>
+      {avecAide && aide && (
+        <p className={s.aideMicro} role="status">
+          {aide}
+        </p>
+      )}
     </form>
   );
 }

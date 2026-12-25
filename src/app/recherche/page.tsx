@@ -34,6 +34,7 @@ export default async function PageRecherche({ searchParams }: Props) {
           placeholder="Un objet, un style, une époque, un marchand"
           valeur={etat.q}
           className={s.search}
+          avecAide
         />
       </div>
 
