@@ -2,6 +2,14 @@
   "visuel": {
     "photos": [
       {
+        "src": "/images/accueil-interieur9.jpg",
+        "alt": "Salon chaleureux aux tons terracotta, table basse ronde en bois, bougies, fauteuil et canapé clairs sous une suspension en rotin",
+        "largeur": 1280,
+        "hauteur": 720,
+        "cadrageX": 50,
+        "cadrageY": 50
+      },
+      {
         "src": "/images/accueil-interieur8.jpg",
         "alt": "Salon aux tons terracotta, chauffeuse et pouf orange, sculpture en bronze, étagères éclairées et grande plante",
         "largeur": 1344,
