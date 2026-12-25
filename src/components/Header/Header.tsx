@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { ArrowRight, ChevronDown, Heart, Menu, Search, User, X } from "lucide-react";
+import EtiquetteRubrique from "@/components/ui/EtiquetteRubrique";
 import IconButton from "@/components/ui/IconButton";
 import Photo from "@/components/ui/Photo";
 import SearchPill from "@/components/ui/SearchPill";
@@ -321,7 +322,7 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
                         className={s.col}
                         style={{ animationDelay: `${40 + i * 50}ms`, gridColumn: estLongue(col) ? "span 2" : undefined }}
                       >
-                        <span className={s.colLabel}>{col.label}</span>
+                        <EtiquetteRubrique label={col.label} />
                         <div
                           className={col.pastilles ? s.pastilles : estLongue(col) ? s.colLiensDouble : s.colLiens}
                           style={
@@ -415,7 +416,7 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
                         <div className={s.mobileSous}>
                           {lien.entree.colonnes.map((col) => (
                             <div key={col.label} className={s.mobileGroupe}>
-                              <span className={s.mobileGroupeTitre}>{col.label}</span>
+                              <EtiquetteRubrique label={col.label} />
                               <div className={col.pastilles ? s.pastilles : s.mobileGroupeLiens}>
                                 {col.liens.map((sous) => (
                                   <Link

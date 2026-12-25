@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useState, useTransition } from "react";
 import { ChevronDown, ChevronUp, SlidersHorizontal } from "lucide-react";
+import EtiquetteRubrique from "@/components/ui/EtiquetteRubrique";
 import { aDesFiltres, cleSous, lireEntier, urlListe, valeurSous, type EtatListe } from "@/lib/filtres";
 import { slugifier } from "@/lib/slug";
 import type { GroupeFiltres } from "@/lib/types";
@@ -111,7 +112,7 @@ export default function FilterPanel({ chemin, groupes, etat }: Props) {
         {groupes.map((groupe) => (
           <div key={groupe.cle} role="group" aria-label={groupe.label} className={s.filterGroup}>
             <div className={s.filterLegend}>
-              <span>{groupe.label}</span>
+              <EtiquetteRubrique label={groupe.label} />
               <ChevronUp size={18} strokeWidth={1.5} aria-hidden="true" />
             </div>
             {groupe.options.map((option) => {

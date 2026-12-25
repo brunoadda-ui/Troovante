@@ -1,0 +1,10 @@
+/* Fond neutre et contour fin : seules les lettres sont en couleur, la même pour toutes les rubriques. */
+.etiquette {
+  width: fit-content;
+  padding: 5px 14px;
+  font: 600 13px / 1.5 var(--font-ui);
+  letter-spacing: 0.02em;
+  color: var(--terracotta);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: var(--radius-full);
+}

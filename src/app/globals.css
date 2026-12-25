@@ -37,6 +37,9 @@
   --erreur-trait: #f1d0ca;
   --succes: #2f6f3e;
 
+  /* Titres de rubrique (Catégories, Matière, Style) : couleur des lettres. */
+  --terracotta: #a83f1c;
+
   /* Toujours blanc / toujours noir, quel que soit le thème : texte posé sur une photo. */
   --blanc: #ffffff;
   --noir: #111111;
@@ -130,6 +133,8 @@
   --erreur-fond: #2c1714;
   --erreur-trait: #5c2a24;
   --succes: #7cc78f;
+
+  --terracotta: #f3b9a2;
 
   color-scheme: dark;
 }
