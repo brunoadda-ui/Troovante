@@ -12,8 +12,11 @@ import { brancherSynchro, ecrireFavoris, favorisActuels } from "./favoris";
  * navigateur et ceux du compte sont réunis.
  */
 
-/** `vendeur` : quand un vendeur est connecté dans ce navigateur, de quoi remplir son menu. */
-export type VendeurClient = { nom: string; email: string; initiales: string; tickets: string };
+/**
+ * `vendeur` : quand un vendeur est connecté dans ce navigateur, de quoi remplir son menu.
+ * `boutique` : slug de sa page publique, absent si elle n'est pas visible.
+ */
+export type VendeurClient = { nom: string; email: string; initiales: string; tickets: string; boutique?: string };
 export type EtatCompteClient = { charge: boolean; connecte: boolean; prenom?: string; vendeur?: VendeurClient };
 
 const AVANT_CHARGEMENT: EtatCompteClient = { charge: false, connecte: false };

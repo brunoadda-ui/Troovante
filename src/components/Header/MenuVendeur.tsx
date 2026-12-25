@@ -12,7 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { BadgeCheck, CirclePlus, Inbox, LayoutGrid, LogOut, Settings } from "lucide-react";
+import { BadgeCheck, CirclePlus, Inbox, LayoutGrid, LogOut, Settings, Store } from "lucide-react";
 import { deconnecterVendeur, type VendeurClient } from "@/lib/compteClient";
 import {
   LIEN_ADHESION,
@@ -20,6 +20,7 @@ import {
   LIEN_DEPOT_VENDEUR,
   LIEN_ESPACE_VENDEUR,
   LIEN_REGLAGES_VENDEUR,
+  lienBoutique,
 } from "@/lib/liensVendeur";
 import s from "./MenuVendeur.module.css";
 
@@ -41,7 +42,7 @@ const ENTREES = [
 
 /**
  * Le petit bonhomme d'un vendeur connecté : un rond à ses initiales, qui ouvre
- * le menu de son espace (objets, dépôt, demandes, réglages, déconnexion).
+ * le menu de son espace (boutique, objets, dépôt, demandes, réglages, déconnexion).
  * Se referme par Échap, par un clic ailleurs, ou en choisissant une entrée.
  */
 export default function MenuVendeur({ vendeur, transparent = false, carte, onOuverture }: Props) {
@@ -187,6 +188,20 @@ export default function MenuVendeur({ vendeur, transparent = false, carte, onOuv
             </div>
 
             <div className={s.separateur} role="separator" />
+
+            {/* Sa page publique, telle que la voient les acheteurs. */}
+            {vendeur.boutique && (
+              <Link
+                href={lienBoutique(vendeur.boutique)}
+                role="menuitem"
+                tabIndex={-1}
+                className={s.entree}
+                onClick={() => fermer()}
+              >
+                <Store size={18} strokeWidth={1.5} aria-hidden="true" />
+                Voir ma boutique
+              </Link>
+            )}
 
             {ENTREES.map(({ href, label, Icone }) => (
               <Link
