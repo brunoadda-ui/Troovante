@@ -42,8 +42,8 @@ export default async function Accueil() {
   const texteCourant = police(apparence.policeTexte);
   const apparenceAccueil = {
     "--font-campaign": titres,
-    "--type-heading-lg": `500 ${tailleFluide(apparence.tailleTitres)} / 1.18 ${titres}`,
-    "--type-heading-xl": `500 ${tailleFluide(Math.round(apparence.tailleTitres * 1.35))} / 1.12 ${titres}`,
+    "--type-heading-lg": `600 ${tailleFluide(apparence.tailleTitres)} / 1.3 ${titres}`,
+    "--type-heading-xl": `600 ${tailleFluide(Math.round(apparence.tailleTitres * 1.35))} / 1.2 ${titres}`,
     "--font-body": texteCourant,
     "--font-ui": texteCourant,
     "--type-body-md": `400 ${apparence.tailleTexte}px / 1.5 ${texteCourant}`,

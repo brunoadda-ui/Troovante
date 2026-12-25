@@ -19,8 +19,8 @@ import { variablePolice, type ClePolice } from "./reglages/types";
 /**
  * Les polices proposées dans les réglages de l'accueil. Elles sont servies
  * par le site lui-même ; le navigateur ne télécharge que celles qui sont
- * réellement utilisées sur la page. Seules les trois polices d'origine sont
- * préchargées.
+ * réellement utilisées sur la page. Seule Inter, la police du site, est
+ * préchargée.
  */
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -30,8 +30,15 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
+  preload: false,
 });
-const jost = Jost({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-jost", display: "swap" });
+const jost = Jost({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-jost",
+  display: "swap",
+  preload: false,
+});
 
 const playfair = Playfair_Display({
   subsets: ["latin"],

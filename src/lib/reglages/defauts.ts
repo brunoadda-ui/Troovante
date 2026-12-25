@@ -9,7 +9,7 @@ import type { ReglagesAccueil, StyleTexte } from "./types";
 const blanc = "#ffffff";
 
 const styleSurtitre: StyleTexte = {
-  police: "jost",
+  police: "inter",
   taille: 14,
   graisse: 400,
   italique: false,
@@ -41,7 +41,7 @@ export const REGLAGES_ORIGINE: ReglagesAccueil = {
     titre: {
       afficher: true,
       texte: "Chaque objet raconte,\nvotre univers se redessine",
-      style: { ...styleSurtitre, police: "cormorant", taille: 50, graisse: 500, capitales: false, espacement: 0 },
+      style: { ...styleSurtitre, police: "inter", taille: 42, graisse: 600, capitales: false, espacement: 0 },
       interligne: 110,
       largeur: 32,
       ombre: 0,
@@ -55,8 +55,8 @@ export const REGLAGES_ORIGINE: ReglagesAccueil = {
     },
   },
   apparence: {
-    policeTitres: "cormorant",
-    tailleTitres: 28,
+    policeTitres: "inter",
+    tailleTitres: 24,
     policeTexte: "inter",
     tailleTexte: 16,
     couleurAccent: "#8a5a3b",
@@ -104,7 +104,7 @@ export const REGLAGES_ORIGINE: ReglagesAccueil = {
       { cle: "talents", afficher: true, libelle: "TALENTS" },
       { cle: "espace-professionnel", afficher: true, libelle: "ADHÉSION" },
     ],
-    nom: { police: "jost", taille: 29, graisse: 500, espacement: 21, decalage: 100 },
-    liensStyle: { police: "jost", taille: 17, graisse: 400 },
+    nom: { police: "inter", taille: 29, graisse: 500, espacement: 21, decalage: 100 },
+    liensStyle: { police: "inter", taille: 17, graisse: 400 },
   },
 };

@@ -42,7 +42,7 @@
 
 .title {
   margin: 0;
-  font: var(--weight-medium) 44px / 1.05 var(--font-campaign);
+  font: var(--type-heading-xl);
   text-wrap: pretty;
 }
 
@@ -360,7 +360,7 @@
 
 @media (max-width: 639px) {
   .title {
-    font-size: 40px;
+    font-size: 22px;
   }
 
   .tiles,

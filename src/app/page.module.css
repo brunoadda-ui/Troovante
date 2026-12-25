@@ -118,7 +118,7 @@
 }
 
 .styleTitle {
-  font: var(--weight-medium) 34px / 1.05 var(--font-campaign);
+  font: 600 26px / 1.2 var(--font-campaign);
 }
 
 /* ---------- Nos marchands ---------- */
@@ -196,7 +196,7 @@
   }
 
   .marchandsTitle {
-    font-size: 28px;
+    font-size: 24px;
   }
 
   .stats {

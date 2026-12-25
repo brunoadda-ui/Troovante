@@ -10,7 +10,7 @@
 
 .title {
   margin: 0;
-  font: var(--weight-medium) clamp(36px, 3.4vw, 54px) / 1.05 var(--font-campaign);
+  font: 600 clamp(26px, 2.6vw, 40px) / 1.2 var(--font-campaign);
   text-wrap: pretty;
 }
 

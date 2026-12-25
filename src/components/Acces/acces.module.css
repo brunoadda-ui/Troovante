@@ -66,11 +66,6 @@
 
 .titre {
   margin: var(--space-xs) 0 0;
-  font: var(--weight-medium) 34px / 1.1 var(--font-serif);
-  letter-spacing: -0.01em;
-}
-
-.titreInter {
   font: 600 30px / 1.15 var(--font-heading);
   letter-spacing: -0.02em;
 }

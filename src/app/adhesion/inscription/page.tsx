@@ -28,7 +28,6 @@ export default async function PageInscriptionVendeur() {
   return (
     <CarteAcces
       large
-      titreInter
       titre="Devenir vendeur"
       sousTitre="Marchands et créateurs : demandez l’ouverture de votre espace. Nous vérifions votre entreprise, puis vous pourrez déposer vos objets."
       pied={

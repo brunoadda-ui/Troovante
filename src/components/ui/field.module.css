@@ -268,7 +268,7 @@
 
 .sectionTitle {
   margin: 0;
-  font: var(--weight-medium) 30px / 1.15 var(--font-serif);
+  font: 600 24px / 1.25 var(--font-heading);
   color: var(--ink);
 }
 

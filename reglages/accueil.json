@@ -51,7 +51,7 @@
       "afficher": true,
       "texte": "Antiquités • Design • Créateurs",
       "style": {
-        "police": "jost",
+        "police": "inter",
         "taille": 14,
         "graisse": 400,
         "italique": false,
@@ -65,9 +65,9 @@
       "afficher": true,
       "texte": "Chaque objet raconte,\nvotre univers se redessine",
       "style": {
-        "police": "cormorant",
-        "taille": 50,
-        "graisse": 500,
+        "police": "inter",
+        "taille": 42,
+        "graisse": 600,
         "italique": false,
         "souligne": false,
         "capitales": false,
@@ -82,7 +82,7 @@
       "afficher": true,
       "texte": "Découvrir la sélection",
       "style": {
-        "police": "jost",
+        "police": "inter",
         "taille": 16,
         "graisse": 400,
         "italique": false,
@@ -96,8 +96,8 @@
     }
   },
   "apparence": {
-    "policeTitres": "cormorant",
-    "tailleTitres": 28,
+    "policeTitres": "inter",
+    "tailleTitres": 24,
     "policeTexte": "inter",
     "tailleTexte": 16,
     "couleurAccent": "#8a5a3b",
@@ -207,7 +207,7 @@
       }
     ],
     "nom": {
-      "police": "jost",
+      "police": "inter",
       "taille": 29,
       "graisse": 500,
       "espacement": 21,
