@@ -16,6 +16,8 @@ function imagesSupabase(): URL[] {
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: imagesSupabase(),
+    // Site local seulement : une photo remplacée sous le même nom restait l’ancienne pendant 4 heures.
+    ...(process.env.NODE_ENV === "development" ? { minimumCacheTTL: 5 } : {}),
   },
   experimental: {
     // Site local seulement : les pages attendaient des messages de débogage envoyés à part, par la

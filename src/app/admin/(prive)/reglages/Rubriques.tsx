@@ -364,6 +364,7 @@ export function EditeurSections({ valeur, onChange, liens }: Editeur<ReglagesSec
 
       <details className={s.details}>
         <summary>Les trois engagements</summary>
+        <p className={s.aide}>Un engagement dont le titre est vide n’apparaît pas sur l’accueil.</p>
         {valeur.engagements.map((e, rang) => (
           <div key={rang} className={s.sousGroupe}>
             <Texte

@@ -64,6 +64,8 @@ export default async function Accueil() {
     engagements: () => (
       <div className={`container ${s.engagements}`}>
         {sections.engagements.map(({ titre: titreEngagement, texte }, rang) => {
+          // Un engagement sans titre est retiré de l'accueil ; les autres gardent leur icône.
+          if (!titreEngagement.trim()) return null;
           const Icone = ICONES_ENGAGEMENTS[rang] ?? SearchCheck;
           return (
             <div key={rang} className={s.engagement}>
