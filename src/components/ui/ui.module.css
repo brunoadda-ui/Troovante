@@ -169,6 +169,49 @@
   opacity: 1;
 }
 
+/* Micro de dictée, au bout du champ ; il se remplit et pulse pendant l'écoute. */
+.micro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin-right: -10px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.micro:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.micro[aria-pressed="true"] {
+  color: var(--canvas);
+  background: var(--ink);
+  animation: ecoute 1.4s ease-out infinite;
+}
+
+@keyframes ecoute {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .micro[aria-pressed="true"] {
+    animation: none;
+  }
+}
+
 /* ---------- PromoBadge ---------- */
 
 .badge {

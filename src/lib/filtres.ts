@@ -162,13 +162,36 @@ const normaliser = (texte: string) =>
     .toLowerCase()
     .replace(/œ/g, "oe");
 
+/** Mots d'une phrase parlée (« je cherche une lampe en laiton ») qui ne décrivent pas l'objet. */
+const MOTS_IGNORES = new Set(
+  (
+    "a ai aimerais au aux avec avez avoir bonjour ce cherche chercher d dans de des du elle en est et il j je l la le les " +
+    "m me merci moi montre montrer montrez objet objets ou par plait pour qu que qui recherche rechercher s souhaite souhaiterais " +
+    "sur svp te trouve trouver trouvez tu un une veux voir voudrais vous y"
+  ).split(" "),
+);
+
+/** La dictée écrit « 18e siècle », les fiches « XVIIIe siècle ». */
+const SIECLES: Record<string, string> = { 15: "xve", 16: "xvie", 17: "xviie", 18: "xviiie", 19: "xixe", 20: "xxe", 21: "xxie" };
+
+/** Les mots utiles d'une recherche, chacun avec ses autres écritures acceptées (singulier, siècle). */
+function motsCherches(q: string): string[][] {
+  const tous = normaliser(q).split(/[^a-z0-9]+/).filter(Boolean);
+  const utiles = tous.filter((mot) => !MOTS_IGNORES.has(mot));
+  return (utiles.length > 0 ? utiles : tous).map((mot) => {
+    const siecle = SIECLES[/^(\d{2})(?:e|eme|ieme)$/.exec(mot)?.[1] ?? ""];
+    if (siecle) return [mot, siecle];
+    return mot.length > 3 && /[sx]$/.test(mot) ? [mot, mot.slice(0, -1)] : [mot];
+  });
+}
+
 /**
- * Recherche plein texte : chaque mot saisi doit se retrouver dans le nom de
+ * Recherche plein texte : chaque mot utile doit se retrouver dans le nom de
  * l'objet, son origine, son marchand, son univers ou ses caractéristiques.
  * Les objets dont le nom contient les mots passent en premier.
  */
 export function rechercher<T extends ObjetComplet>(objets: T[], q: string): T[] {
-  const mots = normaliser(q).split(/[^a-z0-9]+/).filter(Boolean);
+  const mots = motsCherches(q);
   if (mots.length === 0) return [];
 
   const trouves: { objet: T; score: number }[] = [];
@@ -188,12 +211,12 @@ export function rechercher<T extends ObjetComplet>(objets: T[], q: string): T[] 
     );
 
     let score = 0;
-    const tousPresents = mots.every((mot) => {
-      if (nom.includes(mot)) {
+    const tousPresents = mots.every((ecritures) => {
+      if (ecritures.some((mot) => nom.includes(mot))) {
         score += 2;
         return true;
       }
-      if (reste.includes(mot)) {
+      if (ecritures.some((mot) => reste.includes(mot))) {
         score += 1;
         return true;
       }

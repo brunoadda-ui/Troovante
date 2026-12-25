@@ -330,7 +330,12 @@
   width: 0;
 }
 
-.tools .searchDesktop:focus-within {
+/* Le micro n'apparaît qu'une fois le champ déplié. */
+.tools .searchDesktop:not(:focus-within, [data-ecoute="true"]) button {
+  display: none;
+}
+
+.tools .searchDesktop:is(:focus-within, [data-ecoute="true"]) {
   position: absolute;
   top: 0;
   /* Juste à gauche du bouton Favoris. */
@@ -345,7 +350,7 @@
   cursor: text;
 }
 
-.tools .searchDesktop:focus-within input {
+.tools .searchDesktop:is(:focus-within, [data-ecoute="true"]) input {
   width: 100%;
 }
 
