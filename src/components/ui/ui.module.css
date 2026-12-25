@@ -129,7 +129,7 @@
   width: var(--search-width, 260px);
   color: var(--ink);
   background: var(--soft-cloud);
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   transition:
     width 150ms var(--ease-press),
@@ -139,8 +139,8 @@
 .search:focus-within {
   width: var(--search-width-focus, 340px);
   background: var(--canvas);
-  border-color: var(--ink);
-  box-shadow: var(--focus-ring);
+  /* Un seul trait fin signale que le champ est actif. */
+  border-color: color-mix(in srgb, var(--ink) 45%, var(--canvas));
 }
 
 .search svg {
@@ -155,6 +155,11 @@
   color: var(--ink);
   background: transparent;
   border: none;
+  outline: none;
+}
+
+/* Le trait est déjà porté par le champ entier : pas de second cadre autour du texte. */
+.searchInput:focus-visible {
   outline: none;
 }
 

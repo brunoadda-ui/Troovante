@@ -348,6 +348,8 @@
   color: var(--ink);
   background: var(--canvas);
   cursor: text;
+  /* Fond opaque tout de suite : les liens de la barre ne transparaissent pas dessous. */
+  transition: none;
 }
 
 .tools .searchDesktop:is(:focus-within, [data-ecoute="true"]) input {

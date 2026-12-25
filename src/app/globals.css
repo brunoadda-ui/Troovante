@@ -104,7 +104,6 @@
   --radius-full: 9999px;
 
   /* ---- élévation et mouvement ---- */
-  --focus-ring: 0 0 0 12px var(--soft-cloud);
   --press-opacity: 0.5;
   --duration-press: 120ms;
   --ease-press: cubic-bezier(0.4, 0, 0.2, 1);

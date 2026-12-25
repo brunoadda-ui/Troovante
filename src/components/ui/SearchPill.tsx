@@ -13,7 +13,7 @@ type Props = {
 };
 
 /**
- * Champ de recherche : il s'élargit et passe en contour noir quand on clique
+ * Champ de recherche : il s'élargit et prend un contour fin quand on clique
  * dedans. La touche Entrée ouvre la page de résultats. Le micro permet de dicter :
  * les mots s'écrivent en direct, puis la recherche part toute seule.
  */
