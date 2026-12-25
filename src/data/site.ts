@@ -83,7 +83,6 @@ export const piedDePage: { label: string; liens: LienPied[] }[] = [
     label: "TROOVANTE",
     liens: [
       { label: "Notre sélection" },
-      { label: "Nos experts" },
       { label: "Journal" },
       { label: "Recrutement" },
     ],

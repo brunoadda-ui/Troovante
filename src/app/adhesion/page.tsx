@@ -41,9 +41,9 @@ const ETAPES = [
   },
   {
     num: "3",
-    titre: "Nos experts valident",
+    titre: "Nous relisons l’annonce",
     texte:
-      "Nous relisons la description, vérifions l’époque et l’état annoncés, et revenons vers vous s’il manque une information. Rien n’est publié sans cette relecture.",
+      "Nous relisons la description et revenons vers vous s’il manque une information. Rien n’est publié sans cette relecture.",
   },
   {
     num: "4",

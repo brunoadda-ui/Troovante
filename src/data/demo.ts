@@ -25,7 +25,7 @@ export const demoUnivers: Univers[] = [
     titre: "Mobilier ancien",
     accroche: "",
     intro:
-      "Commodes estampillées, buffets de campagne, bergères et guéridons : du XVIIIe siècle aux éditions des années 60. Chaque meuble a été vu, daté et vérifié chez le marchand avant d’arriver ici.",
+      "Commodes estampillées, buffets de campagne, bergères et guéridons : du XVIIIe siècle aux éditions des années 60.",
     image: "/images/univers/mobilier-enfilade.webp",
     tuiles: [],
     filtres: [
@@ -101,7 +101,7 @@ export const demoUnivers: Univers[] = [
     titre: "Arts de la table",
     accroche: "",
     intro:
-      "Services en faïence, verres taillés, argenterie poinçonnée et ménagères complètes. Nous vérifions le nombre de pièces, les poinçons et l’état de chaque ensemble avant la mise en ligne.",
+      "Services en faïence, verres taillés, argenterie poinçonnée et ménagères complètes.",
     image: "/images/univers/arts-de-la-table.webp",
     tuiles: [],
     filtres: [

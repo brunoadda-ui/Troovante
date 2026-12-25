@@ -634,7 +634,7 @@ export default function FormulaireDepot({ univers, illimite = false, createur = 
         <FormSection
           id="depot-partie-engagement"
           titre="Votre engagement"
-          description="Rien n’est publié sans la validation de nos experts."
+          description="Rien n’est publié sans notre validation."
         >
           <ChoiceCard
             name="droit_de_vendre"

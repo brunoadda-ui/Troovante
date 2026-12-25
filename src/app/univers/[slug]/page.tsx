@@ -96,8 +96,8 @@ export default async function PageUnivers({ params, searchParams }: Props) {
                 {total === 0
                   ? "Aucune pièce ne correspond à ces filtres"
                   : total === 1
-                    ? "1 pièce unique, vérifiée par nos experts"
-                    : `${formatNombre(total)} pièces uniques, vérifiées par nos experts`}
+                    ? "1 pièce unique"
+                    : `${formatNombre(total)} pièces uniques`}
               </div>
             </div>
             <TriSelect chemin={chemin} etat={etat} />

@@ -67,7 +67,7 @@ export const REGLAGES_ORIGINE: ReglagesAccueil = {
     ordre: ["engagements", "univers", "nouveautes", "styles", "marchands"],
     masquees: [],
     engagements: [
-      { titre: "Vérifié par nos experts", texte: "Époque, matériaux et état contrôlés avant mise en ligne." },
+      { titre: "", texte: "" },
       { titre: "Exclusif à TROOVANTE", texte: "Un seul exemplaire, vendu ici et nulle part ailleurs." },
       {
         titre: "Expédié par le marchand",

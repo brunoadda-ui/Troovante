@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!objet) return {};
   const exemplaires = lireCreation(objet.attributs)?.exemplaires || "Pièce unique";
   const description =
-    objet.histoire?.split("\n")[0] ?? `${objet.nom} — ${objet.origine}. ${exemplaires}, vérifiée par nos experts.`;
+    objet.histoire?.split("\n")[0] ?? `${objet.nom} — ${objet.origine}. ${exemplaires}.`;
   return { title: objet.nom, description };
 }
 

@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s — ${site.nom}`,
     },
     description:
-      "Antiquités et objets anciens choisis, datés et vérifiés par nos experts, proposés par des marchands et des créateurs professionnels.",
+      "Antiquités et objets anciens proposés par des marchands et des créateurs professionnels.",
     // Contenu de démonstration : le site ne doit pas être référencé avant le lancement.
     robots: { index: false, follow: false },
   };

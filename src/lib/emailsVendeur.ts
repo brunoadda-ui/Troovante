@@ -14,7 +14,7 @@ type Resultat = { ok: true } | { ok: false; message: string };
 /** « Votre objet est en ligne », avec le lien vers sa fiche. */
 export function emailObjetPublie(a: string, nomObjet: string, slug: string): Promise<Resultat> {
   const lien = `${adresseSite()}/objets/${slug}`;
-  const intro = `Votre objet « ${nomObjet} » a été vérifié et il est maintenant en ligne.`;
+  const intro = `Votre objet « ${nomObjet} » a été validé et il est maintenant en ligne.`;
   return envoyerEmail({
     a,
     sujet: `Votre objet « ${nomObjet} » est en ligne sur Troovante`,

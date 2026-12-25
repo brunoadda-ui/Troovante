@@ -447,7 +447,6 @@ export default function Header({ menu, telephone, lienTelephone, barre }: Props)
               </nav>
 
               <div className={s.mobilePied}>
-                <span>Nos experts</span>
                 <span>Aide</span>
                 <span>Se connecter</span>
                 <a href={lienTelephone} className={s.mobileTelephone}>
